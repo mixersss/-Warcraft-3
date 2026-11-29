@@ -42,6 +42,8 @@ class LootDiagnosticsTests(unittest.TestCase):
             table = resource/'ITEMINFO.BIN';table.write_bytes(raw)
             log = base/'LOG/owner56_gems.log';log.parent.mkdir()
             log.write_bytes(b'old\n'*10000+b'last native failure\n')
+            probe_log=log.with_name('owner93_loot_probe.log')
+            probe_log.write_bytes(b'probe1 id=6467 native_result=0\n')
             output = base/'report.json'
             with patch.object(diagnose_loot,'running_servers',return_value=([],None)), \
                     patch('sys.argv',['diagnose_loot.py','--server',str(exe),'--output',str(output)]):
@@ -52,8 +54,10 @@ class LootDiagnosticsTests(unittest.TestCase):
             result = report['resources'][0]
             self.assertEqual(result['issues'],[])
             self.assertEqual(result['item_bin']['missing_trophy_ids'],[])
-            self.assertEqual(result['logs'][0]['last_lines'][-1],'last native failure')
-            self.assertEqual(len(result['logs'][0]['last_lines']),40)
+            logs={Path(entry['path']).name:entry['last_lines'] for entry in result['logs']}
+            self.assertEqual(logs['owner56_gems.log'][-1],'last native failure')
+            self.assertEqual(len(logs['owner56_gems.log']),40)
+            self.assertEqual(logs['owner93_loot_probe.log'],['probe1 id=6467 native_result=0'])
             self.assertEqual(table.read_bytes(),raw)
             self.assertEqual(exe.read_bytes(),b'not executed')
 

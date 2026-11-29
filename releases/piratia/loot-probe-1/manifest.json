@@ -1,0 +1,16 @@
+{
+  "artifact": "Piratia-Loot-Probe-1.zip",
+  "sha256": "a32d86da91a4ca84130c57e0a6de58c712aa917b20fefdfcbe60845cb39e6bf5",
+  "diagnostics_only": true,
+  "rates_and_loot_mechanism_unchanged": true,
+  "native_engine_verified": false,
+  "contents_sha256": {
+    "INSTALL-LOOT-PROBE.cmd": "22199e6d2899dd16d6c25367a52a257de302028da850effbf879cddfeb9d1707",
+    "CHECK-LOOT.cmd": "67047a4dca6854ea56afc17fe9562353030bb1c3ed61a9290a969ccb7b091696",
+    "install_loot_probe.py": "888aa23be8124c3c368eb2ba894368ccb8adfd456d0c383b40bdb0d91b39653f",
+    "diagnose_loot.py": "845b6b33ed636d30e2679a6ccd60f5214ff878a97c5c893453b30e5222cae7ac",
+    "ground_loot_probe.lua": "ba4d662423715bc7307c6509d8ebf920b64143329a23c044fbda41dd029d21e0",
+    "loot-probe-facts.json": "e5e0bb89bb6bd2a9aaec262dd3d6ceb5863c27d29494fdfc1a1f27f84a336aed",
+    "README.md": "4f6230f6c4a79156f54dbb0cbb61f07868adca7b8458d3deb5ddc9e07073a5b4"
+  }
+}

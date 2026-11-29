@@ -123,7 +123,8 @@ def inspect_resource(resource):
         if not folder.is_dir():
             continue
         for path in folder.rglob('*'):
-            if not path.is_file() or 'owner56_gems' not in path.name.casefold() or path in seen:
+            if (not path.is_file() or not any(tag in path.name.casefold() for tag in
+                    ('owner56_gems','owner93_loot_probe')) or path in seen):
                 continue
             seen.add(path)
             # Read only a bounded tail, not an arbitrarily large log file.
@@ -156,7 +157,7 @@ def main():
             resource = base if child(base, 'ItemInfo.bin').is_file() else child(base, 'resource')
             if resource.resolve() not in resources:
                 resources.append(resource.resolve())
-        report = {'tool': 'Piratia-Loot-Diagnostics-1', 'server_files_changed': False,
+        report = {'tool': 'Piratia-Loot-Diagnostics-2', 'server_files_changed': False,
                   'processes': processes, 'process_query_warning': error, 'resources': [], 'errors': []}
         for resource in resources:
             try:
