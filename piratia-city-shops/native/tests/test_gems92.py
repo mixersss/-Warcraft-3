@@ -60,20 +60,34 @@ function LG() end
 
 
 class Gem92Tests(unittest.TestCase):
-    def test_forge_merchant_has_twelfth_transfer_button_and_accepts_its_location(self):
+    def test_forge_merchant_has_visible_first_transfer_and_working_confirmation_page(self):
         setup=SETUP+'''
-local count=0
-function Text() count=count+1 end
-function OwnerForge() count=0;for i=1,11 do Text() end end
-function get_menu_count() return count end
+local rows={}
+function Talk(page,text) rows[page]=rows[page] or {};table.insert(rows[page],{talk=text}) end
+function Text(page,text,func,arg) rows[page]=rows[page] or {};table.insert(rows[page],{text=text,func=func,arg=arg}) end
+function get_rows() return rows end
 '''
         test_native.NativeLuaTests().runlua(setup+personal_forge.forge_script()+'''
-OwnerForge();assert(get_menu_count()==12)
+OwnerForge();local pages=get_rows()
+for _,page in pairs(pages) do assert(#page<=12) end
+assert(pages[1][2].func==OwnerPersonalForgeAction and pages[1][2].arg==11)
+assert(pages[2][2].func==OwnerPersonalForgeAction and pages[2][2].arg==4)
 function GetChaPos() return 219750,270350 end
 local c={id=1,items={[0]={id=1,kind=1,forge=1121000000,attrs={}},[1]={id=2,kind=26,forge=0,attrs={}}}}
 assert(OwnerPersonalForgeAction(c,44,11)==1)
 assert(OwnerPersonalForgeAction(c,44,4)==1)
 assert(TansferNum(c.items[0].forge)==0 and TansferNum(c.items[1].forge)==1121000000)
+''')
+
+    def test_empty_head_apparel_accepts_transferred_gems_without_fusion(self):
+        self.lua('''
+local old={id=114,kind=1,forge=3129139159,attrs={}}
+local head={id=5200,kind=27,forge=0,attrs={}}
+local role={id=7,items={[0]=old,[1]=head}}
+assert(OwnerPersonalForgeAction(role,44,11)==1)
+assert(OwnerPersonalForgeAction(role,44,4)==1)
+assert(TansferNum(old.forge)==0 and TansferNum(head.forge)==3129139159)
+assert(head.attrs[7]==nil and head.id==5200)
 ''')
 
     def lua(self,code):

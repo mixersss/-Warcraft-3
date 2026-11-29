@@ -1,0 +1,11 @@
+{
+  "published93_copy_upgrade": true,
+  "probe1_upgrade": true,
+  "idempotent": true,
+  "shop_knowledge_restore": true,
+  "npc_records_unchanged": true,
+  "monster_tables_unchanged": true,
+  "old_scroll_npc_buyback": 500000,
+  "weapon75_records": 21,
+  "live_engine_verified": false
+}

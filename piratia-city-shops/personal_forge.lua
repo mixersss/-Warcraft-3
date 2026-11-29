@@ -151,8 +151,8 @@ local function request(role, mode, material_slot)
         end
         return {target=target}, "Усилить "..GetItemName(first).." до 110%."
     end
-    if not equipment(kind) or (first >= 5000 and first < 6000 and fusion == 0) then
-        return nil, "В ячейку 1 положи экипировку или слитую аппарель."
+    if not equipment(kind) or (first >= 5000 and first < 6000 and fusion == 0 and kind~=27) then
+        return nil, "В ячейку 1 положи экипировку, слитую аппарель или пустую аппарель головы."
     end
     local base = ForgeGroundStacks and ForgeGroundStacks[second]
     local stone
@@ -249,7 +249,7 @@ local function handle_action(role, npc, action)
     local x, y = GetChaPos(role)
     local near_private=(x-225750)^2+(y-277050)^2<=500^2
     local near_public=(x-219750)^2+(y-270350)^2<=500^2
-    if GetChaMapName(role) ~= "garner" or not (near_private or ((action==11 or action==4) and near_public)) then
+    if GetChaMapName(role) ~= "garner" or not (near_private or ((action==11 or action==4 or action==2 or action==6) and near_public)) then
         return notice(role, npc, "Подойди ближе к личной кузнице.")
     end
     if unavailable then return notice(role, npc, "Кузница остановлена после сбоя. Нужна проверка сервера.") end
@@ -317,7 +317,7 @@ local function handle_action(role, npc, action)
         return notice(role, npc, "На сервере недоступны функции обновления рюкзака.")
     end
     if not quote then return notice(role, npc, "Сначала снова проверь операцию.") end
-    if not near_private and not quote.transfer then return notice(role,npc,"Эта операция доступна у личной кузницы.") end
+    if not near_private and not quote.transfer and quote.mode~=2 then return notice(role,npc,"Эта операция доступна у личной кузницы.") end
     if quote.transfer then return transfer_confirm(role,npc,quote) end
     if quote.migration then return migrate(role,npc,quote) end
     if quote.combination then return confirm_combination(role,npc,quote) end
@@ -396,10 +396,35 @@ function OwnForgePrivate()
     for i=20,25 do Text(4,"Самоцвет",OwnerPersonalForgeAction,i) end
 end
 if type(OwnerForge)=="function" then
-    Owner92OriginalForgeMenu=Owner92OriginalForgeMenu or OwnerForge
     function OwnerForge()
-        Owner92OriginalForgeMenu()
-        Text(1,"Перенести ковку: ячейка 1 -> 2",OwnerPersonalForgeAction,11)
+        -- Talk itself consumes a classic SDK row: old 12-row menu + transfer
+        -- produced a thirteenth row. Keep the primary action visible first.
+        Talk(1,"Перенос: старая вещь в ячейке 1, новая в ячейке 2. После подтверждения старая потеряет всю ковку.")
+        Text(1,"Перенести ВСЕ самоцветы и гнёзда",OwnerPersonalForgeAction,11)
+        Text(1,"Ковка вещи/пустой головы: гем в ячейке 3",OwnerPersonalForgeAction,2)
+        Text(1,"Ковка вещи/пустой головы: гем в ячейке 4",OwnerPersonalForgeAction,6)
+        for page,stock in ipairs(OwnerNativeShops.forge.pages) do
+            Text(1,"Материалы для ковки "..page,OwnerOpenTrade,"forge",page)
+        end
+        Text(1,"Обычная ковка и другие услуги",JumpPage,5)
+        Text(1,"Закрыть",CloseTalk)
+        Talk(2,"Подтверждение операции")
+        Text(2,"Подтвердить",OwnerPersonalForgeAction,4)
+        Text(2,"Назад",JumpPage,1)
+        Talk(3,"Перенос самоцветов")
+        Text(3,"Назад",JumpPage,1)
+        Talk(5,"Обычные услуги кузнеца")
+        Text(5,"Вставить самоцветы",OpenForge)
+        Text(5,"Объединить самоцветы",OpenUnite)
+        Text(5,"Создать гнёзда",OpenMilling)
+        Text(5,"Извлечь самоцветы",OpenGetStone)
+        Text(5,"Слить аппарель",OpenFusion)
+        Text(5,"Усилить аппарель",OpenUpgrade)
+        Text(5,"Улучшить снаряжение",OpenItemTiChun)
+        Text(5,"Зарядить коралл",OpenItemEnergy)
+        Text(5,"Починить",OpenRepair)
+        Text(5,"Назад",JumpPage,1)
+        Text(5,"Закрыть",CloseTalk)
     end
 end
 -- OWNER_PERSONAL_FORGE_END

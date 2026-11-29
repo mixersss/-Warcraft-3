@@ -7,8 +7,8 @@ local function transfer_plan(role)
     end
     for _,item in ipairs({source,target}) do
         if not equipment(GetItemType(item)) or
-                (identify(item)>=5000 and identify(item)<6000 and GetItemAttr(item,ITEMATTR_VAL_FUSIONID)==0) then
-            return nil,"Нужны две вещи экипировки; чистую аппарель сначала слей с основой."
+                (identify(item)>=5000 and identify(item)<6000 and GetItemAttr(item,ITEMATTR_VAL_FUSIONID)==0 and GetItemType(item)~=27) then
+            return nil,"Нужны две вещи экипировки. Пустая аппарель головы тоже подходит; прочую аппарель сначала слей с основой."
         end
     end
     local value=packed(source)

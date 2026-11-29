@@ -51,6 +51,13 @@ def verify_shop_script(installer,current,catalog,receipt):
         start=enabled.index(START)
         variants.add(enabled[:start].rstrip(b'\n'))
         known_world={world, enabled[start:]}
+        frozen=Path(installer.ROOT).parent/'world-expansion-alpha93.lua'
+        if frozen.is_file():
+            old_world=frozen.read_bytes().replace(b'\r\n',b'\n').strip()
+            known_world.add(old_world)
+            probe=Path(installer.ROOT).parent/'ground_loot_probe.lua'
+            if probe.is_file():
+                known_world.add(old_world.replace(END,probe.read_bytes().replace(b'\r\n',b'\n').strip()+b'\n'+END))
         roll=re.compile(rb'(?m)^    if math\.random\(1,100\)>3 then return end\n'
                         rb'    Owner56GemStats\.rolls=Owner56GemStats\.rolls\+1\n'
                         rb'    Owner57GroundDrop\(dead,Owner56GemIDs\[math\.random\(1,8\)\],1\)')
@@ -70,6 +77,10 @@ def verify_shop_script(installer,current,catalog,receipt):
         import personal_forge
         personal=personal_forge.forge_script().encode('cp1251').replace(b'\r\n',b'\n')
         if outside.count(personal)==1:outside=outside.replace(personal,b'',1)
+        frozen=Path(installer.ROOT).parent/'personal-forge-alpha93.lua'
+        if frozen.is_file():
+            previous=frozen.read_bytes().replace(b'\r\n',b'\n')
+            if outside.count(previous)==1:outside=outside.replace(previous,b'',1)
     public=set(re.findall(rb'(?m)^function\s+(Owner\w*)\s*\(',owned))
     external=set(re.findall(rb'(?m)^\s*function\s+(Owner\w*)\s*\(',outside))
     # The expansion owns the drop hook; it does not serve NPC trade.

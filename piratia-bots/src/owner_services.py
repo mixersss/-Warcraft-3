@@ -7,7 +7,7 @@ from town import function_request
 from owner_shops import npc_near
 
 LABELS={1:'Swordsman',2:'Hunter',4:'Explorer',5:'Herbalist',8:'Champion',9:'Crusader',12:'Sharpshooter',13:'Cleric',14:'Seal Master',16:'Sea Voyager'}
-LOOT={1000,4915,684,860,861,862,863,864,865,866,1012}
+LOOT={1000,4915,684,1092,860,861,862,863,864,865,866,1012}
 
 class OwnerServices:
     def __init__(self,world,role,overlay,send):

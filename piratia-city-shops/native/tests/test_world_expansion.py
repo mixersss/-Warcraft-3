@@ -45,7 +45,7 @@ class ExpansionTests(unittest.TestCase):
             client = test_native.native.locate_client(client)
             text, binary = server/"ItemInfo.txt", server/"ItemInfo.bin"
             all_items = {**{i: 31 for i in expansion.SUPPLIES},
-                         **{i: 1 for i in expansion.WEAPONS}, 1591: 41, 684: 31}
+                         **{i: 1 for i in expansion.WEAPONS}, 1591: 41, 684: 31,1092:31}
             known = expansion.item_text(text.read_bytes(), all_items)
             for identity, kind in all_items.items():
                 if identity in known:
@@ -367,7 +367,7 @@ end
 function Owner56OriginalDropCheck()
     if not expected then assert(Owner56FallFilter==nil); return end
     assert(Owner56FallFilter[1] and Owner56FallFilter[3] and not Owner56FallFilter[7])
-    assert(not Owner56FallFilter[2] and not Owner56FallFilter[4] and not Owner56FallFilter[5])
+    assert(not Owner56FallFilter[2] and not Owner56FallFilter[4] and Owner56FallFilter[5])
     assert(not Owner56FallFilter[6] and not Owner56FallFilter[8] and not Owner56FallFilter[9])
     SetItemFall(3,4,7,10)
 end
@@ -400,6 +400,7 @@ assert(more[1][3].count==36 and more[2][3].count==2 and more[5][3].count==23)
 assert(OwnerNativeShops['equipment'].pages[pages_before+1][1].count==14)
 local drops={}
 local native_gems=0
+local scrolls={}
 ATTR_HP=1; ATTR_LV=2
 function IsPlayer(e) return e.player end
 function GetChaAttr(e, attr) if attr==ATTR_HP then return 0 else return e.level end end
@@ -407,6 +408,7 @@ function GetChaTypeID(e) return 42 end
 function Owner57GroundDrop(e,id,stack)
     drops[id]=stack
     if id==860 then native_gems=native_gems+1 end
+    scrolls[id]=(scrolls[id] or 0)+1
 end
 Owner56MonsterModels={[42]=true}
 expected=true
@@ -418,12 +420,12 @@ Check_Baoliao({player=1},{player=1,level=50},101,102,103,104,105,106,107,108,109
 assert(Owner56FallFilter==nil)
 local roll=0
 math.random=function(a,b)
-    if b==100 then roll=roll+1; return roll end
+    if b==100 then roll=roll+1; return math.floor((roll-1)/3)%100+1 end
     assert(a==1 and b==8)
     return 1
 end
 for kill=1,100 do Owner56GroundGem({player=0,level=50},{player=1}) end
-assert(roll==100 and native_gems==3)
+assert(roll==300 and native_gems==3 and scrolls[684]==10 and scrolls[1092]==5)
 assert(drops[1000]==99 and drops[860]==1 and not drops[5609] and drops[6460]==99)
 GetChaTypeID=function() return 43 end
 Owner56MonsterModels[43]=true

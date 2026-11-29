@@ -97,6 +97,22 @@ def make_overlay(cat,report):
   result['prices'].update({str(i):p for i,p in SUPPLIES.items()})
   result['names'].update({str(i):names.get(str(i),str(i)) for i in SUPPLIES})
  if report.get('healing_food_prices'):result['healing_food_prices']=report['healing_food_prices']
+ if report.get('equipment_weapons94'):
+  shop=next(s for s in cat['shops'] if s['key']=='equipment')
+  actor=next(n for n in rows if n.get('script_function')=='OwnerEquipment')
+  first=len(pages(shop))+1
+  import csv
+  with (ROOT/'item-database.csv').open(encoding='utf-8-sig') as stream:
+   equipment_names={row['id']:row['name_ru'] for row in csv.DictReader(stream)}
+  for i,p in report['equipment_weapons94'].items():
+   identity=int(i);actor['offers'].append(identity)
+   actor['menu_pages'][i]=first if 2331<=identity<=2344 else first+1
+   result['prices'][i]=p
+   result['names'][i]=equipment_names.get(i,i)
+  actor.setdefault('menu_labels',{}).update({str(first):'Abaddon weapons Lv75',str(first+1):'Lv75 Drakan / Colossus / Twilight'})
+ if report.get('scroll_drops94'):
+  result['prices']['1092']=1_000_000
+  result['scroll_drops94']=report['scroll_drops94']
  if report.get('gem_rules92'):result['gem_rules92']=report['gem_rules92']
  return result
 

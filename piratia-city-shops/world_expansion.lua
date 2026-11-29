@@ -66,10 +66,13 @@ local weapon_page = table.getn(equipment)+1
 equipment[weapon_page] = supply_page(
     {2331,2332,2333,2334,2335,2336,2337,2338,2339,2340,2341,2342,2343,2344},
     {},{},"equipment")
+local drakan_page=table.getn(equipment)+1
+equipment[drakan_page]=supply_page({114,116,118,120,151,110,112},{},{},"equipment")
 local prior_equipment=OwnerEquipment
 function OwnerEquipment()
     prior_equipment()
     Text(1,"Abaddon weapons Lv75",OwnerOpenTrade,"equipment",weapon_page)
+    Text(1,"Lv75 Drakan / Colossus / Twilight",OwnerOpenTrade,"equipment",drakan_page)
 end
 
 local masks={}
@@ -84,6 +87,15 @@ function Owner56GroundGem(dead, attacker)
     if Owner56MonsterModels and not Owner56MonsterModels[GetChaTypeID(dead)] then return end
     Owner56GemStats.kills=Owner56GemStats.kills+1
     Owner57GroundDrop(dead,1000,99)
+    -- Independent server rolls, outside MF_RAID/luck/x10. Original IDs only.
+    if math.random(1,100)<=10 then
+        Owner57GroundDrop(dead,684,99)
+        Owner56GemStats.new_scrolls=(Owner56GemStats.new_scrolls or 0)+1
+    end
+    if math.random(1,100)<=5 then
+        Owner57GroundDrop(dead,1092,99)
+        Owner56GemStats.old_scrolls=(Owner56GemStats.old_scrolls or 0)+1
+    end
     local model=GetChaTypeID(dead)
     local level=GetChaAttr(dead,ATTR_LV)
     local trophy=level_trophy(level)
@@ -102,7 +114,7 @@ end
 
 -- Ordinary drops use indices into the compact positive ID/rate list.
 -- Mission drops are evaluated separately by the engine.
-local replaced={[1000]=true}
+local replaced={[1000]=true,[684]=true,[1092]=true}
 local iterate=string.gmatch or string.gfind
 local function fields(line, delimiter)
     local values={}

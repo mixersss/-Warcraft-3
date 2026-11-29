@@ -14,7 +14,7 @@ from test_alpha56 import DROP_MOCKS, GROUND
 class ProbeInstallerTests(unittest.TestCase):
     def fixture(self,root):
         script=root/probe.SCRIPT;script.parent.mkdir(parents=True)
-        raw=b'-- original prefix\r\n'+world_expansion.world_script().replace(b'\n',b'\r\n')+b'\r\n-- original suffix\r\n'
+        raw=b'-- original prefix\r\n'+(probe.ROOT/'world-expansion-alpha93.lua').read_bytes().replace(b'\n',b'\r\n')+b'\r\n-- original suffix\r\n'
         script.write_bytes(raw)
         marker=root/'owner-city-shops-v2.json'
         marker.write_text(json.dumps({'installed_sha256':{probe.SCRIPT:probe.digest(raw)},'foreign':'preserved'}))

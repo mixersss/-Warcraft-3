@@ -132,7 +132,7 @@ class SmallBudgetTests(unittest.TestCase):
         w.skills={241:{'level':3}};w.bag={i:BagItem(863,1,0,0,1,1,0,True) for i in range(20)}
         rows=m.offers(p);self.assertEqual(len(rows),18)
         self.assertTrue(all(60000<=price<=150000 for _,price,_,_ in rows))
-        self.assertEqual(set(catalog.items),LOOT-{1000,4915})
+        self.assertEqual(set(catalog.items),LOOT-{1000,4915,1092})
         self.assertIn(bytes([18]),start_request('Gems',rows))
     def test_last_one_gold_can_buy_essential_infinite_coral_without_fake_charge(self):
         w,t,p=corals.CoralSupplyTests().make(food=0)

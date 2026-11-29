@@ -25,6 +25,8 @@ PRODUCTS = {
 }
 SUPPLIES = {i: price for offers in PRODUCTS.values() for i, price in offers.items()}
 WEAPONS = {i: 1_800_000 for i in range(2331, 2345)}
+WEAPONS.update({i:1_800_000 for i in (110,112,114,116,118,120,151)})
+SCROLL_PRICES={684:200_000,1092:1_000_000}
 START = b"-- WORLD_EXPANSION_BEGIN"
 END = b"-- WORLD_EXPANSION_END"
 VENDOR = b"ForgeSupply"
@@ -55,7 +57,7 @@ def client_price_records(raw):
     """Existing original client items only; no records or effects are invented."""
     import csv
     existing=table_bin(raw)
-    prices=SUPPLIES | WEAPONS | {684:200_000}
+    prices=SUPPLIES | WEAPONS | SCROLL_PRICES
     with (ROOT/'native/item-database.csv').open(encoding='utf-8-sig') as stream:
         kinds={int(row['id']):int(row['kind']) for row in csv.DictReader(stream) if row['kind']}
     return {i:{'kind':kinds[i],'price':price} for i,price in prices.items() if i in existing},sorted(set(prices)-existing.keys())
@@ -96,7 +98,7 @@ def make_item_tables(text, server, client, installed, *, retire_legacy=False):
     aliases = {i: (source, 31, 0, b" (Lv1)") for i, source in GEMS.items()}
     aliases.update({i: (source, 41, 2*price, level_suffix(i) if i in TROPHY_LEVELS else f" Trophy {price//100}".encode())
                     for i, (source, price) in TROPHIES.items()})
-    required = {source for source, _, _, _ in aliases.values()} | SUPPLIES.keys() | WEAPONS.keys() | {684}
+    required = {source for source, _, _, _ in aliases.values()} | SUPPLIES.keys() | WEAPONS.keys() | SCROLL_PRICES.keys()
     rows = item_text(text, required | aliases.keys() | LEGACY.keys())
     binaries = [table_bin(server), table_bin(client)]
     for table in (rows, *binaries):
@@ -191,7 +193,7 @@ def make_item_tables(text, server, client, installed, *, retire_legacy=False):
         results.append(struct.pack("<I",868)+b"".join(records))
     from price_tables import patch_binary, patch_text
     prices = {identity: {"kind": int(rows[identity][10]), "price": price}
-              for identity, price in (SUPPLIES | WEAPONS | {684: 200_000}).items()}
+              for identity, price in (SUPPLIES | WEAPONS | SCROLL_PRICES).items()}
     return patch_text(text, prices), *(patch_binary(data, prices) for data in results)
 
 def add_vendor(text, binary):
@@ -283,6 +285,10 @@ def plan(resource, client, encoding="cp1251", bot_assets=None, *, retire_legacy=
     if forge.MARKER in after:
         receipt = json.loads(after[forge.MARKER])
         receipt["world_expansion"] = True
+        receipt.pop('loot_probe1',None)
+        receipt['scroll_drops94']={'new_id':684,'new_chance':0.10,'old_id':1092,'old_chance':0.05,
+            'old_npc_buyback':500_000,'ground_only':True,'rate_multiplier_independent':True}
+        receipt['equipment_weapons94']={str(i):p for i,p in WEAPONS.items()}
         receipt['guaranteed_trophies_fix1']={'bands':[[40,49,4000],[50,59,5000],[60,69,6000],[70,79,7000]],'chance':1.0,'ground_only':True,'rate_multiplier_independent':True}
         receipt['guaranteed_trophies_fix1']['per_level_ids']={str(identity):level for identity,level in TROPHY_LEVELS.items()}
         receipt['gem_rules92']={'version':92,'multiplier':2,'all_wearables':True,
@@ -391,7 +397,7 @@ def main():
                 print("Таблицы трофеев оставлены без изменений: " + trophy_report["warning"])
             else:
                 print(f"Проверены трофеи: {trophy_report['managed']} видов мобов. "
-                      "Для уровней 40–79 гарантируется один отдельный поуровневый трофей на земле.")
+                      "Дополнительный дроп: Новый пергамент 10%, Старый 5%, независимо от рейтов.")
             restored, skipped = restore_spawns(resource)
             changes.update(restored)
             if not args.retire_legacy_ids and set(LEGACY) & item_text(

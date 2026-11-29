@@ -340,7 +340,7 @@ class HuntTravel:
    if self.plan and self.plan.get('mine_exit'):
     self.plan=None
   if w.own.values.get(0,0)<20:return False
-  if any(i[0] in (1000,4915,684,860,861,862,863,864,865,866,1012) and math.dist(policy.position(now),i[2])<=2000 and now-i[5]<5 for i in w.items.values()):return False
+  if any(i[0] in (1000,4915,684,1092,860,861,862,863,864,865,866,1012) and math.dist(policy.position(now),i[2])<=2000 and now-i[5]<5 for i in w.items.values()):return False
   returning=self.needs_town(policy,now)
   if not returning and not self.plan:
    self.plan=self.deeper_mine_plan(now,policy)

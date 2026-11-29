@@ -297,5 +297,13 @@ DelBagItem=function() return 0 end
 assert(action(c,nil,10)==1 and action(c,nil,4)==0)
 assert(c.items[2].count==1 and c.items[3].rank==7 and CheckBagItem(c,681)==3)
 
+-- A real paid gem operation on a clean head apparel is also exposed at the
+-- public forge; it must consume the gem and leave fusion/base identity alone.
+function GetChaPos(role) return 219750,270350 end
+local head={id=5200,kind=27,forge=0,attrs={}}
+local head_role={id=1044,items={[0]=head,[2]=stone(1,1)}}
+assert(action(head_role,nil,2)==1 and action(head_role,nil,4)==1)
+assert(head_role.items[2]==nil and head.forge>0 and head.attrs[1]==nil and head.id==5200)
+
 
 """)
