@@ -81,13 +81,15 @@ assert(TansferNum(c.items[0].forge)==0 and TansferNum(c.items[1].forge)==1121000
 
     def test_empty_head_apparel_accepts_transferred_gems_without_fusion(self):
         self.lua('''
+for _,identity in ipairs({5037,5287,5537,5553,5569,5577,5593,5661,5677}) do
 local old={id=114,kind=1,forge=3129139159,attrs={}}
-local head={id=5200,kind=27,forge=0,attrs={}}
+local head={id=identity,kind=20,forge=0,attrs={}}
 local role={id=7,items={[0]=old,[1]=head}}
 assert(OwnerPersonalForgeAction(role,44,11)==1)
 assert(OwnerPersonalForgeAction(role,44,4)==1)
 assert(TansferNum(old.forge)==0 and TansferNum(head.forge)==3129139159)
-assert(head.attrs[7]==nil and head.id==5200)
+assert(head.attrs[7]==nil and head.id==identity)
+end
 ''')
 
     def lua(self,code):

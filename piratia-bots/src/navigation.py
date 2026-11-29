@@ -242,11 +242,30 @@ class Navigation:
 
     def segment(self,start,end):
         """Native routes contain turns, not every A* grid cell (maximum 32)."""
+        if not hasattr(self,'local'):self.local=threading.local()
+        self.local.route_estimate=None
         if self.cell(start)!=self.cell(end):
             endpoint=self.position(self.cell(end))
-            if self.line_clear(start,endpoint):return [tuple(start),endpoint]
+            if self.line_clear(start,endpoint):
+                self.local.route_estimate=(self.cell(end),math.dist(start,endpoint))
+                return [tuple(start),endpoint]
         path=self.path(start,end)
         if len(path)<3:return path
+        # A spanning tree can take a long trip around its root between nearby
+        # branches. Bounded visibility probes shorten only a strictly checked
+        # prefix; every remaining tree edge and temporary obstacle stays valid.
+        if getattr(self,'route_atlas',None) and (len(path)-1)*100>max(1600,math.dist(start,end)*1.5):
+            offset=1
+            while offset<len(path)-1:
+                index=len(path)-1-offset
+                if self.line_clear(path[0],path[index]):
+                    path=[path[0],*path[index:]]
+                    break
+                offset*=2
+        # All original path edges are adjacent grid cells. A shortcut can only
+        # introduce the first longer edge. 142 is a conservative diagonal cm
+        # bound, avoiding another full traversal in every fleet decision.
+        self.local.route_estimate=(self.cell(end),math.dist(path[0],path[1])+142*max(0,len(path)-2))
         # Keep the first centred cell: arbitrary sub-cell start positions must
         # not change the angle of a checked diagonal around a wall.
         turns=[path[0]]
@@ -332,6 +351,9 @@ class Navigation:
     def end_turn(self):self.local.active=False
 
     def cancel_pending(self,goal=None):
+        trials=getattr(getattr(self,'local',None),'detour_trials',{})
+        for key in list(trials):
+            if goal is None or key[1]==self.cell(goal):trials.pop(key,None)
         if getattr(self,'incremental',False) and hasattr(self.local,'searches'):
             if goal is None:self.local.searches.clear()
             else:
@@ -369,6 +391,8 @@ class Navigation:
                 'yields':getattr(l,'yields',0),'expanded_nodes':getattr(l,'expansions',0),
                 'completed_searches':getattr(l,'finished',0),'pending_searches':len(getattr(l,'searches',{})),
                 'shared_route_hits':getattr(l,'shared_route_hits',0),
+                'bounded_detour_trials_pending':len(getattr(l,'detour_trials',{})),
+                'short_tree_detours_removed':getattr(l,'short_detours_removed',0),
                 'compiled_ground_route_hits':getattr(l,'atlas_hits',0),'compiled_ground_route_error':getattr(self,'atlas_error',None),
                 'pending_jobs':[{'start':list(self.position(k[0])),'goal':list(self.position(k[1])),
                                  'known_cells':len(s.costs),'expanded_cells':len(s.closed),'open_nodes':len(s.queue),
@@ -413,6 +437,32 @@ class Navigation:
         if atlas and math.dist(key[0],key[1])>=20:
             route=atlas.path(self,key[0],key[1])
             if route:
+                straight=math.dist(key[0],key[1])
+                if local.remaining>0 and straight<=400 and len(route)-1>max(50,straight*3):
+                    # Nearby tree branches may meet only at a distant root.
+                    # Try bounded local A*, retaining the valid tree on failure.
+                    trials=getattr(local,'detour_trials',None)
+                    if trials is None:trials=local.detour_trials=OrderedDict()
+                    if key not in trials:
+                        trials[key]=[Search(key[0],key[1],heuristic_weight=2),0]
+                        while len(trials)>4:trials.popitem(last=False)
+                    trial=trials[key];trial[1]+=1
+                    started=time.thread_time();pops=0
+                    def local_spend():
+                        nonlocal pops
+                        if (pops>=512 or local.remaining<=0
+                                or pops>=32 and time.thread_time()-started>=.006):
+                            raise RoutePending()
+                        pops+=1;local.remaining-=1;local.expansions+=1;local.turn_expanded+=1
+                    try:
+                        shorter=trial[0].advance(self,8192,local_spend)
+                    except RoutePending:
+                        if trial[1]<16:raise
+                        shorter=()
+                    trials.pop(key,None)
+                    if shorter and len(shorter)<len(route):
+                        route=shorter
+                        local.short_detours_removed=getattr(local,'short_detours_removed',0)+1
                 local.atlas_hits=getattr(local,'atlas_hits',0)+1
                 local.searches.pop(key,None)
                 return self._remember(key,route)

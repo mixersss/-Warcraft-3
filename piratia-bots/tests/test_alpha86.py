@@ -7,6 +7,7 @@ from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 from navigation import Navigation
+from route_search import RoutePending
 from regions import Regions
 from town import Town
 from xp_boosters import XPBoosters
@@ -21,20 +22,25 @@ class LiveBottleneckTests(unittest.TestCase):
         cls.assets=Path(__file__).resolve().parents[1]/'assets'
         cls.regions=Regions(cls.assets)
 
-    def test_new_direction_can_finish_report_route_after_first_budget_exhausts(self):
+    def test_long_tree_detour_finishes_after_bounded_shortcut_trials(self):
         nav=Navigation(self.assets/'garner-navigation.json')
         nav.enable_incremental()
         start,goal=(112250,276450),(99750,260650)
-        nav.begin_turn(expansions=120000)
-        try:
-            with patch('navigation.time.thread_time',return_value=0):
-                route=nav.path(start,goal)
-        finally:
-            nav.end_turn()
+        route=None
+        for _ in range(16):
+            nav.begin_turn()
+            try:
+                with patch('navigation.time.thread_time',return_value=0):
+                    route=nav.path(start,goal)
+            except RoutePending:pass
+            finally:nav.end_turn()
+            self.assertLessEqual(nav.local.turn_expanded,512)
+            if route:break
+        self.assertTrue(route)
         self.assertEqual((route[0],route[-1]),(start,goal))
         self.assertTrue(all(nav.line_clear(a,b) for a,b in zip(route,route[1:])))
         self.assertGreater(nav.planning_stats().get('compiled_ground_route_hits',0),0)
-        self.assertEqual(nav.planning_stats()['expanded_nodes'],0)
+        self.assertLessEqual(nav.planning_stats()['expanded_nodes'],8192)
 
     def test_empty_abandoned_one_has_no_farms_but_retains_exit(self):
         entrance=self.regions.mine_exit_entrance

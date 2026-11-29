@@ -47,9 +47,15 @@ class SkillPlan:
             key=getattr(self.world.own,'build_id',None) or DEFAULT.get(target)
             if key not in PROFILES or PROFILES[key]['job']!=target:key=DEFAULT.get(target)
             self.guide_id=key
-            return tuple(tuple(g) for g in self.guides['profiles'][key]['goals']) if key else ()
-        if target==12 and getattr(self.world.own,'build_id',None)=='sharpshooter_speed':
+            goals=tuple(tuple(g) for g in self.guides['profiles'][key]['goals']) if key else ()
+        if not self.guides and target==12 and getattr(self.world.own,'build_id',None)=='sharpshooter_speed':
             goals=((90,1),(75,4),(74,5),(90,4),(224,1),(74,10),(78,5),(90,10))
+        # Dual Shot / Venom Arrow require a bow. Never spend future gun-user
+        # points on them merely because the build was written for a bow.
+        # Existing skills/points remain authoritative; Headshot prerequisites
+        # are learned by next_steps through the ordinary paid/native pipeline.
+        if target==12 and getattr(self.world,'item_types',{}).get(self.world.own.equipment.get(9))==4:
+            goals=((96,1),)+tuple(g for g in goals if g[0] not in (90,224,96))+((96,10),)
         return goals
 
     def next_steps(self,now=0,paused=None):

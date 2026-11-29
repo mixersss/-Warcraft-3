@@ -686,6 +686,8 @@ class Hunter:
         if not self.region or not (funding or self.activity.hunting(self.clock)) or not hasattr(self.nav,'land_component'):return self.region
         component=self.nav.land_component(self.position(self.clock))
         if not component:return self.region
+        provider=getattr(self,'component_region_provider',None)
+        if provider:return provider(self.region,self.nav,component)
         key=(id(self.region),self.world.map,component)
         if getattr(self,'local_region_key',None)!=key:
             farms={}
@@ -800,7 +802,16 @@ class Hunter:
 
     def move_to_camp(self,goal,goals,now,origin):
         try:
-            return self.move_to(goal,now)
+            moved=self.move_to(goal,now)
+            estimate=getattr(getattr(self.nav,'local',None),'route_estimate',None)
+            episode=(tuple(goal),self.search_started)
+            if (estimate and estimate[0]==self.nav.cell(goal)
+                    and getattr(self,'camp_estimate_episode',None)!=episode):
+                speed=max(100,min(self.world.own.values.get(44,480),3000))
+                self.search_deadline=max(self.search_deadline,
+                    self.search_started+max(45,min(900,estimate[1]/speed*1.4+20)))
+                self.camp_estimate_episode=episode
+            return moved
         except RoutePending:
             ready=getattr(self.nav,'camp_route_ready',None)
             if (not self.fast_progression or not ready or now-self.search_started<25
@@ -1223,7 +1234,9 @@ class Hunter:
         if self.fast_progression and not busy:
             if self.target is not None or self.pending_action:
                 return .15+(bot_index%5)*.015
-            return .30+(bot_index%5)*.025
+            # Sleeping until a frame arrives does not delay native combat wakes.
+            # Avoid 1000+ expensive idle planning pulses/sec across the fleet.
+            return .70+(bot_index%5)*.035
         if network_pump is None or self.pending_action or self.target:return .25
         return 1.0 if busy else .65+(bot_index%5)*.03
 
@@ -1940,6 +1953,21 @@ class Hunter:
         if self.region and self.world.map!='garner' and own.values.get(LV,1)<=3:
             self.change('ожидание перехода в Аргент: старт на Forest Spirit');self.next_action=now+1;return
         self.change('выбирает известный лагерь' if self.fast_progression else 'поиск свободного места фарма')
+        # Combat, required drops and urgent maintenance have already run above.
+        # Keep a valid productive destination briefly instead of rebuilding and
+        # sorting thousands of farm points in each of 400 travelling clients.
+        signature=(self.world.map,id(self.region),own.values.get(LV,1),
+                   tuple(sorted(self.supply_funding_models or ())),bool(self.raising_travel_funds))
+        if (self.fast_progression and self.search_goal and now<self.search_deadline
+                and now<getattr(self,'camp_selection_until',0)
+                and getattr(self,'camp_selection_signature',None)==signature
+                and distance(self.position(now),self.search_goal)>=300
+                and self.goal_blacklist.get(self.search_goal,0)<=now):
+            if self.move_to_camp(self.search_goal,[self.search_goal],now,self.position(now)):return
+            self.goal_blacklist[self.search_goal]=now+45
+            self.clear_zone()
+        self.camp_selection_signature=signature
+        self.camp_selection_until=now+5
         if self.region:
             models=self.planned_models()
             farms=self.local_hunting_region()['farms']
@@ -2054,6 +2082,8 @@ class Hunter:
                     'coordinates':[[round(p[0]/100,2),round(p[1]/100,2)] for p in points]})
         paused=self.paused_camp
         return {'sites':sites,'current_goal_cm':self.search_goal,'camp_choices_cm':self.camp_choices,
+                'camp_route_deadline_remaining_seconds':max(0,self.search_deadline-self.clock) if self.search_goal else 0,
+                'camp_route_length_estimate_cm':getattr(getattr(self.nav,'local',None),'route_estimate',None),
                 'switches_to_ready_route':self.camp_route_switches,
                 'mine_sector_cm':self.mine_goal,'mine_sector_arrived':self.mine_arrived is not None,
                 'paused_camp':{'map':paused[0],'goal_cm':paused[1]} if paused and paused[2]>self.clock else None,'nearby_recovery':self.search_recovery,'camp_route_priority':self.camp_route_active(self.clock),
@@ -2121,6 +2151,7 @@ def hunt(client, seconds, stop, report, navigation, tell=print, bot_name='', cha
     region_for=getattr(navigation,'hunting_region',getattr(navigation,'get',lambda name:None))
     policy.mechanics=getattr(navigation,'mechanics',None)
     policy.region=region_for(world.map)
+    policy.component_region_provider=getattr(navigation,'component_region',None)
     if policy.region and policy.region['spawns']:policy.home=policy.nav.nearest(policy.region['spawns'][0],12) or policy.home
     policy.npc_knowledge=getattr(navigation,'npc_knowledge',None)
     policy.equipment=Equipment(world,catalog,client.wire.send,tell)
@@ -2608,7 +2639,7 @@ def hunt(client, seconds, stop, report, navigation, tell=print, bot_name='', cha
         while time.monotonic() < deadline and not stop.is_set():
             try:
                 source=network_pump or client.wire
-                poll_deadline=min(deadline,time.monotonic()+.15)
+                poll_deadline=min(deadline,time.monotonic()+.5)
                 if next_think:poll_deadline=min(poll_deadline,next_think)
                 release=policy.acknowledged_attack_release()
                 if release is not None and release>time.monotonic():
@@ -2639,7 +2670,6 @@ def hunt(client, seconds, stop, report, navigation, tell=print, bot_name='', cha
                 combat_wake=policy.wake_for_combat(now)
             if combat_wake or now>=next_think:
                 think_started=now
-                next_think=now+policy.decision_interval(bot_index,network_pump)
                 think_cpu_started=time.thread_time()
                 if hasattr(navigation,'directory'):
                     navigation.directory.update(bot_name,bot_index,world.map,world.position(),world.own.values.get(0,1),time.monotonic())
@@ -2683,6 +2713,10 @@ def hunt(client, seconds, stop, report, navigation, tell=print, bot_name='', cha
                 elapsed=time.monotonic()-think_started
                 think_stats['max_seconds']=max(think_stats['max_seconds'],elapsed)
                 think_stats['total_seconds']+=elapsed
+                # Under contention a decision can exceed its normal interval.
+                # Start the idle wait at completion, avoiding a permanently
+                # overdue timer. New combat/ack frames still wake immediately.
+                next_think=time.monotonic()+policy.decision_interval(bot_index,network_pump)
             if now>=next_snapshot:
                 snapshot(now)
                 next_snapshot=now+15

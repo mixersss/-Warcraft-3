@@ -79,10 +79,11 @@ def verify_shop_script(installer,current,catalog,receipt):
         import personal_forge
         personal=personal_forge.forge_script().encode('cp1251').replace(b'\r\n',b'\n')
         if outside.count(personal)==1:outside=outside.replace(personal,b'',1)
-        frozen=Path(installer.ROOT).parent/'personal-forge-alpha93.lua'
-        if frozen.is_file():
-            previous=frozen.read_bytes().replace(b'\r\n',b'\n')
-            if outside.count(previous)==1:outside=outside.replace(previous,b'',1)
+        for name in ('personal-forge-alpha93.lua','personal-forge-alpha94.lua'):
+            frozen=Path(installer.ROOT).parent/name
+            if frozen.is_file():
+                previous=frozen.read_bytes().replace(b'\r\n',b'\n')
+                if outside.count(previous)==1:outside=outside.replace(previous,b'',1)
     public=set(re.findall(rb'(?m)^function\s+(Owner\w*)\s*\(',owned))
     external=set(re.findall(rb'(?m)^\s*function\s+(Owner\w*)\s*\(',outside))
     # The expansion owns the drop hook; it does not serve NPC trade.

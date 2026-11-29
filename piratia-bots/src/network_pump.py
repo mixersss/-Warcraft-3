@@ -17,7 +17,7 @@ class NetworkPump:
     def run(self):
         try:
             while not self.stopping.is_set():
-                try:command,payload=self.client.wire.receive(time.monotonic()+.25)
+                try:command,payload=self.client.wire.receive(time.monotonic()+.5)
                 except TimeoutError:
                     if time.monotonic()-self.client.wire.last_send>2:self.client.wire.heartbeat()
                     continue

@@ -5,8 +5,8 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT.parent / 'releases' / 'piratia' / 'auto-bots-94'
-NAME = 'Piratia-Auto-Bots-Alpha94'
+OUT = ROOT.parent / 'releases' / 'piratia' / 'auto-bots-95'
+NAME = 'Piratia-Auto-Bots-Alpha95'
 
 
 def main():
@@ -30,6 +30,7 @@ def main():
     sources += [ROOT/'knowledge/ALPHA91.md',ROOT/'knowledge/ALPHA91-ANALYSIS.md',ROOT/'knowledge/fleet-alpha90-fix9-audit.json',ROOT/'knowledge/level-source-coverage91.json',ROOT/'knowledge/camp-cache-benchmark91.json']
     sources += [ROOT/'knowledge/ALPHA92.md',ROOT/'knowledge/ALPHA92-ANALYSIS.md',ROOT/'knowledge/fleet-alpha91-audit.json',ROOT/'knowledge/route-replay92.json',ROOT/'knowledge/report-encoding92.json',ROOT/'knowledge/real-resource-check92.json',ROOT/'knowledge/upgrade91-check92.json',ROOT/'knowledge/gem-calc-check92.json',ROOT/'tools/build_route_atlas.py']
     sources += [ROOT/'knowledge/ALPHA93.md',ROOT/'knowledge/tooltip-check93.json',ROOT/'knowledge/upgrade92-check93.json',ROOT/'knowledge/ALPHA94.md',ROOT/'knowledge/upgrade93-check94.json']
+    sources += [ROOT/'knowledge/ALPHA95.md',ROOT/'knowledge/fleet-alpha93-audit95.json',ROOT/'knowledge/upgrade94-check95.json']
     sources += sorted((ROOT / 'src').glob('*.py'))
     sources += sorted((ROOT / 'src').glob('*.ps1'))
     sources += sorted((ROOT / 'tests').glob('test_*.py'))
@@ -463,8 +464,9 @@ def main():
     manifest.update(alpha92={'bot_tests':1105,'native_tests':73,'legacy_tests':12,'runtime_limit':400,'gem_seller_roles':160,'argent_stall_capacity':96,'compiled_ground_maps':['garner','magicsea','darkblue','eastgoaf'],'compact_diagnostics_same_data':True,'gem_bonus_multiplier':2,'universal_registered_gems':16,'forge_transfer':True,'drop_chance_unchanged':True,'private_reports_bundled':False,'live_windows_verified':False}, status='Alpha92 adds checked compiled ground routes, reduces report overhead and stalls, and introduces universal doubled gems and safe forge transfer.')
     manifest.update(alpha93={'bot_tests':1107,'native_tests':78,'legacy_tests':12,'runtime_limit':400,'known_owned_virtual_item_types':116,'per_level_trophy_ids':[6450,6489],'trophy_levels':[40,79],'trophy_npc_prices':[4000,5000,6000,7000],'chance':1.0,'gem_extra_chance_unchanged':0.03,'legacy_gem_tooltips_fixed':True,'live_windows_verified':False}, status='Alpha93 fixes short descriptions for regular and legacy gems, guarantees unique ground trophies for levels40-79, and recognizes all owned virtual inventory IDs.')
     manifest.update(alpha94={'bot_tests':1107,'native_tests':87,'legacy_tests':12,'runtime_limit':400,'new_scroll_chance':0.10,'old_scroll_chance':0.05,'old_scroll_npc_buyback':500000,'scroll_rate_independent':True,'visible_transfer_menu':True,'empty_head_apparel_forge':True,'drakan_weapons75':True,'live_windows_verified':False},status='Alpha94: visible forge transfer, clean head apparel gem forging, Drakan75 weapons and independent original-ID scroll drops.')
+    manifest.update(alpha95={'bot_tests':1114,'native_tests':89,'runtime_limit':400,'audit_reports':400,'shared_static_component_farms':True,'bounded_tree_detour_search':True,'route_length_camp_deadline':True,'idle_interval_after_decision':True,'gun_specific_future_skill_plan':True,'actual_headwear_kind':20,'all_stalls_or_xp_blocks_fixed_live':False,'live_windows_verified':False},status='Alpha95: bounded shorter camp routes, route-aware deadlines, shared farm views, reduced idle contention, gun training and real type20 head apparel forging.')
     (OUT / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
-    (OUT / 'README.md').write_bytes((ROOT / 'knowledge/ALPHA94.md').read_bytes())
+    (OUT / 'README.md').write_bytes((ROOT / 'knowledge/ALPHA95.md').read_bytes())
     print(artifact)
     print(manifest['sha256'])
 

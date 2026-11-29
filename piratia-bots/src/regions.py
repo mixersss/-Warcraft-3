@@ -65,6 +65,7 @@ class Regions:
         self.map_catalog=json.loads(catalog.read_text(encoding='utf-8')).get('maps',{}) if catalog.exists() else {}
         self.navigation_lock=threading.Lock()
         self.region_lock=threading.Lock()
+        self.component_regions={}
         from hunt_observations import HuntObservations
         self.hunt_observations=HuntObservations(self.assets.parent/'data/hunting-observations.json')
         self.observed_regions={}
@@ -155,6 +156,21 @@ class Regions:
             result=dict(region,farms=farms)
             self.observed_regions[name]=(points,result)
             return result
+
+    def component_region(self,region,nav,component):
+        """Share immutable static farm filtering, not per-bot obstacles/goals."""
+        key=(id(region),id(nav),component)
+        with self.region_lock:
+            cached=self.component_regions.get(key)
+        if cached and cached[0] is region:return cached[1]
+        farms={}
+        for model,record in region['farms'].items():
+            points=[p for p in record['points'] if nav.land_component(p)==component]
+            if points:farms[model]=dict(record,points=points)
+        result=dict(region,farms=farms)
+        with self.region_lock:
+            if len(self.component_regions)>=64:self.component_regions.pop(next(iter(self.component_regions)))
+            return self.component_regions.setdefault(key,(region,result))[1]
 
     def hunting_arrival_sites(self,map_name,arrival):
         return {model:options[0][0] for model,options in self.hunting_arrival_camps(map_name,arrival).items()}

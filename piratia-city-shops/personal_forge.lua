@@ -151,7 +151,9 @@ local function request(role, mode, material_slot)
         end
         return {target=target}, "Усилить "..GetItemName(first).." до 110%."
     end
-    if not equipment(kind) or (first >= 5000 and first < 6000 and fusion == 0 and kind~=27) then
+    -- ItemInfo type20 is headwear (including Lance hats); type27 is Carsise
+    -- body armour, not a hat. Keep previously permitted type27 compatible.
+    if not equipment(kind) or (first >= 5000 and first < 6000 and fusion == 0 and kind~=20 and kind~=27) then
         return nil, "В ячейку 1 положи экипировку, слитую аппарель или пустую аппарель головы."
     end
     local base = ForgeGroundStacks and ForgeGroundStacks[second]

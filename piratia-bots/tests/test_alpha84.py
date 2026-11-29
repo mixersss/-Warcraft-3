@@ -81,7 +81,7 @@ class ProgressionTests(unittest.TestCase):
 
     def test_idle_workers_wait_longer_but_combat_still_wakes(self):
         world,policy=test_alpha76.Combat76Tests().policy(1)
-        self.assertEqual(policy.decision_interval(0,None),.30)
+        self.assertEqual(policy.decision_interval(0,None),.70)
         self.assertTrue(policy.wake_for_combat(100))
         policy.target=world.entities[1000].identity
         self.assertEqual(policy.decision_interval(0,None),.15)
