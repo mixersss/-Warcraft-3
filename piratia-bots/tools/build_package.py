@@ -5,8 +5,8 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT.parent / 'releases' / 'piratia' / 'auto-bots-91'
-NAME = 'Piratia-Auto-Bots-Alpha91'
+OUT = ROOT.parent / 'releases' / 'piratia' / 'auto-bots-92'
+NAME = 'Piratia-Auto-Bots-Alpha92'
 
 
 def main():
@@ -28,6 +28,7 @@ def main():
     sources += [ROOT/'knowledge/ALPHA61.md',ROOT/'knowledge/ALPHA61-INSTALL.md',ROOT/'knowledge/fleet-alpha60-audit.json']
     sources += [ROOT / 'knowledge/ALPHA62.md',ROOT / 'knowledge/ALPHA63.md',ROOT / 'knowledge/ALPHA64.md',ROOT / 'knowledge/ALPHA65.md',ROOT / 'knowledge/ALPHA66.md',ROOT / 'knowledge/ALPHA67.md',ROOT / 'knowledge/ALPHA68.md',ROOT / 'knowledge/ALPHA69.md',ROOT / 'knowledge/ALPHA70.md',ROOT / 'knowledge/ALPHA71.md',ROOT / 'knowledge/ALPHA72.md',ROOT / 'knowledge/ALPHA73.md',ROOT / 'knowledge/ALPHA73-MAP-AUDIT.md',ROOT / 'knowledge/ALPHA74.md',ROOT / 'knowledge/ALPHA75.md',ROOT / 'knowledge/ALPHA76.md',ROOT / 'knowledge/ALPHA77.md',ROOT / 'knowledge/ALPHA78.md',ROOT / 'knowledge/ALPHA79.md',ROOT / 'knowledge/ALPHA80.md',ROOT / 'knowledge/ALPHA81.md',ROOT / 'knowledge/ALPHA82.md',ROOT / 'knowledge/ALPHA83.md',ROOT / 'knowledge/ALPHA84.md',ROOT / 'knowledge/ALPHA85.md',ROOT / 'knowledge/ALPHA86.md',ROOT / 'knowledge/ALPHA87.md',ROOT / 'knowledge/ALPHA88.md',ROOT / 'knowledge/ALPHA89.md',ROOT / 'knowledge/ALPHA90.md']
     sources += [ROOT/'knowledge/ALPHA91.md',ROOT/'knowledge/ALPHA91-ANALYSIS.md',ROOT/'knowledge/fleet-alpha90-fix9-audit.json',ROOT/'knowledge/level-source-coverage91.json',ROOT/'knowledge/camp-cache-benchmark91.json']
+    sources += [ROOT/'knowledge/ALPHA92.md',ROOT/'knowledge/ALPHA92-ANALYSIS.md',ROOT/'knowledge/fleet-alpha91-audit.json',ROOT/'knowledge/route-replay92.json',ROOT/'knowledge/report-encoding92.json',ROOT/'knowledge/real-resource-check92.json',ROOT/'knowledge/upgrade91-check92.json',ROOT/'knowledge/gem-calc-check92.json',ROOT/'tools/build_route_atlas.py']
     sources += sorted((ROOT / 'src').glob('*.py'))
     sources += sorted((ROOT / 'src').glob('*.ps1'))
     sources += sorted((ROOT / 'tests').glob('test_*.py'))
@@ -458,8 +459,9 @@ def main():
     manifest.update(alpha90={'minimum_server_revision':60,'world_expansion_installer':True,'installer_fix':3,'live_windows_verified':False},
                     status='Alpha90 Fix3 restores normal gems, adds forge combinations and curates normal monster loot.')
     manifest.update(alpha91={'bot_tests':1095,'native_tests':67,'legacy_tests':12,'runtime_limit':400,'gem_seller_roles':200,'seller_shift_seconds':[600,900],'healing_food_prices_updated':True,'fairy_and_booster_confirmation_nonblocking':True,'real_inventory_and_native_progress_required':True,'private_reports_bundled':False,'live_windows_verified':False}, status='Alpha91 repairs XP/maintenance/trade starvation, improves HP/SP recovery, and audits portal/ticket escape limits.')
+    manifest.update(alpha92={'bot_tests':1105,'native_tests':73,'legacy_tests':12,'runtime_limit':400,'gem_seller_roles':160,'argent_stall_capacity':96,'compiled_ground_maps':['garner','magicsea','darkblue','eastgoaf'],'compact_diagnostics_same_data':True,'gem_bonus_multiplier':2,'universal_registered_gems':16,'forge_transfer':True,'drop_chance_unchanged':True,'private_reports_bundled':False,'live_windows_verified':False}, status='Alpha92 adds checked compiled ground routes, reduces report overhead and stalls, and introduces universal doubled gems and safe forge transfer.')
     (OUT / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
-    (OUT / 'README.md').write_bytes((ROOT / 'knowledge/ALPHA91.md').read_bytes())
+    (OUT / 'README.md').write_bytes((ROOT / 'knowledge/ALPHA92.md').read_bytes())
     print(artifact)
     print(manifest['sha256'])
 

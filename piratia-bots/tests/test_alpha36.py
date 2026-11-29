@@ -57,7 +57,7 @@ class FastRoutesTests(unittest.TestCase):
             self.assertEqual(len(path),len(set(path)))
             self.assertTrue(all(n.line_clear(a,b) for a,b in zip(path,path[1:])))
         stats=n.planning_stats()
-        self.assertGreaterEqual(stats['shared_route_hits']-hits,150)
+        self.assertGreaterEqual(stats['shared_route_hits']+stats.get('compiled_ground_route_hits',0)-hits,150)
         self.assertLess(stats['expanded_nodes']-before,25000)
         self.assertLessEqual(len(n.corridors),128)
         self.assertTrue(all(len(rows)<=4 for rows in n.corridors.values()))

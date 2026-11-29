@@ -90,7 +90,9 @@ class ExpansionTests(unittest.TestCase):
             self.assertEqual(expansion.plan(server, client), {})
             rows = expansion.table_bin(binary.read_bytes())
             for alias, identity in expansion.GEMS.items():
-                self.assertEqual(rows[identity], original[identity])
+                self.assertEqual(rows[identity][:600], original[identity][:600])
+                self.assertEqual(rows[identity][856:], original[identity][856:])
+                self.assertIn('личной кузницы',rows[identity][600:856].split(b'\0')[0].decode('cp1251').casefold())
                 self.assertNotIn(alias, rows)
             self.assertEqual(struct.unpack_from("<i",rows[684],320)[0],200_000)
             # Selected price bytes only; identity/effects/limits remain exact.

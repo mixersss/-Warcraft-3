@@ -33,3 +33,13 @@ def read_overlay(assets):
 def npc_near(world,point):
  candidates=[e for e in world.entities.values() if e.control in (2,3) and math.dist(e.position,point)<350]
  return min(candidates,key=lambda e:(math.dist(e.position,point),e.identity),default=None)
+
+def gem_rules(assets):
+ """A broken optional shop cache must not abort equipment or mechanics loading."""
+ try:
+  rules=(read_overlay(assets) or {}).get('gem_rules92',{})
+ except (OSError,ValueError,TypeError,KeyError,AttributeError):return {}
+ kinds=[*range(1,12),20,22,23,24,25,26,27,29]
+ if (not isinstance(rules,dict) or rules.get('version')!=92 or rules.get('multiplier')!=2
+     or rules.get('all_wearables') is not True or rules.get('wearable_kinds')!=kinds):return {}
+ return rules

@@ -243,6 +243,8 @@ def world_script():
 
 def plan(resource, client, encoding="cp1251", bot_assets=None, *, retire_legacy=False, trophy_report=None):
     sys.path.insert(0, str(ROOT / "native"))
+    import gem_upgrade
+    gem_source=gem_upgrade.validate_server(resource)
     before, after, _ = forge.plan(resource, encoding)
     script = after[forge.SCRIPT]
     if forge.MARKER not in after:
@@ -265,12 +267,18 @@ def plan(resource, client, encoding="cp1251", bot_assets=None, *, retire_legacy=
     before[text], before[binary] = (resource/text).read_bytes(), (resource/binary).read_bytes()
     client_before = client.read_bytes()
     after[text], after[binary], client_after = make_item_tables(before[text], before[binary], client_before, installed, retire_legacy=retire_legacy)
+    after[text]=gem_upgrade.patch_text(after[text])
+    after[binary]=gem_upgrade.patch_binary(after[binary])
+    client_after=gem_upgrade.patch_binary(client_after)
     after[forge.TEXT], after[forge.BINARY] = add_vendor(after[forge.TEXT], after[forge.BINARY])
     from native_gems import enable_script
     after[forge.SCRIPT] = enable_script(after[forge.SCRIPT])
     if forge.MARKER in after:
         receipt = json.loads(after[forge.MARKER])
         receipt["world_expansion"] = True
+        receipt['gem_rules92']={'version':92,'multiplier':2,'all_wearables':True,
+            'wearable_kinds':gem_upgrade.FACTS['wearable_kinds'],'variable_sha256':gem_source,
+            'transfer_own_forge':True,'drop_chance_unchanged':True}
         vendor_rows,_=city.validate_npcs(after[forge.TEXT],after[forge.BINARY])
         receipt['world_supply_npc_id']=next(i for i,r in vendor_rows.items() if r[11]==VENDOR)
         receipt['healing_food_prices']={str(i):PRODUCTS['cooking'][i] for i in (1849,1078,1079,1080,1082,1083,3122,3123,3124,3125,3126,3127,3128,1084,1085,1087,1088,1089,1090,3099,3134,3135,3136,3137,3138,3139,3140)}
@@ -304,6 +312,8 @@ def plan(resource, client, encoding="cp1251", bot_assets=None, *, retire_legacy=
         changes[compiled]=updated_compiled
     if client_after != client_before:
         changes[client] = client_after
+    changes.update({p:raw for p,raw in gem_upgrade.client_changes(client,client_after).items()
+                    if not p.exists() or p.read_bytes()!=raw})
     if bot_assets and (bot_assets / "world-npcs.json").is_file():
         assets = bot_assets
         from installer import catalog, make_overlay

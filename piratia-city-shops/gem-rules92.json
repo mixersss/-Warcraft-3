@@ -1,0 +1,188 @@
+{
+  "version": 92,
+  "multiplier": 2,
+  "basis": "Registered owner variable.lua StoneEff/StoneTpye_ID and original 192-byte StoneInfo hint bindings",
+  "wearable_kinds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    20,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    29
+  ],
+  "stones": [
+    {
+      "stone_type": 1,
+      "item_id": 878,
+      "name": "Огненный самоцвет",
+      "attribute_id": 34,
+      "attribute_label": "Минимальная и максимальная атака",
+      "base_bonus": 4,
+      "bonus_per_level": 8,
+      "hint_function": "ItemHint_LieYanS"
+    },
+    {
+      "stone_type": 2,
+      "item_id": 879,
+      "name": "Самоцвет Ярости",
+      "attribute_id": 34,
+      "attribute_label": "Минимальная и максимальная атака",
+      "base_bonus": 6,
+      "bonus_per_level": 12,
+      "hint_function": "ItemHint_ZhiYanS"
+    },
+    {
+      "stone_type": 3,
+      "item_id": 880,
+      "name": "Взрывной самоцвет",
+      "attribute_id": 34,
+      "attribute_label": "Минимальная и максимальная атака",
+      "base_bonus": 10,
+      "bonus_per_level": 20,
+      "hint_function": "ItemHint_HuoYaoS"
+    },
+    {
+      "stone_type": 4,
+      "item_id": 881,
+      "name": "Люстриновый самоцвет",
+      "attribute_id": 40,
+      "attribute_label": "Попадание",
+      "base_bonus": 5,
+      "bonus_per_level": 10,
+      "hint_function": "ItemHint_MaNaoS"
+    },
+    {
+      "stone_type": 5,
+      "item_id": 882,
+      "name": "Сияющий самоцвет",
+      "attribute_id": 36,
+      "attribute_label": "Защита",
+      "base_bonus": 5,
+      "bonus_per_level": 10,
+      "hint_function": "ItemHint_HanYu"
+    },
+    {
+      "stone_type": 6,
+      "item_id": 883,
+      "name": "Блестящий самоцвет",
+      "attribute_id": 37,
+      "attribute_label": "Максимум HP",
+      "base_bonus": 100,
+      "bonus_per_level": 200,
+      "hint_function": "ItemHint_YueZhiX"
+    },
+    {
+      "stone_type": 7,
+      "item_id": 884,
+      "name": "Теневой самоцвет",
+      "attribute_id": 39,
+      "attribute_label": "Уклонение",
+      "base_bonus": 2,
+      "bonus_per_level": 4,
+      "hint_function": "ItemHint_ShuiLingS"
+    },
+    {
+      "stone_type": 8,
+      "item_id": 887,
+      "name": "Самоцвет Духа",
+      "attribute_id": 30,
+      "attribute_label": "Дух",
+      "base_bonus": 1,
+      "bonus_per_level": 2,
+      "hint_function": "ItemHint_ShengGuangS"
+    },
+    {
+      "stone_type": 9,
+      "item_id": 860,
+      "name": "Самоцвет Ветра",
+      "attribute_id": 27,
+      "attribute_label": "Ловкость",
+      "base_bonus": 5,
+      "bonus_per_level": 10,
+      "hint_function": "ItemHint_FengLingS"
+    },
+    {
+      "stone_type": 10,
+      "item_id": 861,
+      "name": "Самоцвет удара",
+      "attribute_id": 28,
+      "attribute_label": "Точность",
+      "base_bonus": 5,
+      "bonus_per_level": 10,
+      "hint_function": "ItemHint_YingYanS"
+    },
+    {
+      "stone_type": 11,
+      "item_id": 862,
+      "name": "Самоцвет колосса",
+      "attribute_id": 29,
+      "attribute_label": "Телосложение",
+      "base_bonus": 5,
+      "bonus_per_level": 10,
+      "hint_function": "ItemHint_YanVitS"
+    },
+    {
+      "stone_type": 12,
+      "item_id": 863,
+      "name": "Самоцвет Ярости",
+      "attribute_id": 26,
+      "attribute_label": "Сила",
+      "base_bonus": 5,
+      "bonus_per_level": 10,
+      "hint_function": "ItemHint_YanStrS"
+    },
+    {
+      "stone_type": 13,
+      "item_id": 864,
+      "name": "Глаз черного дракона",
+      "attribute_id": 34,
+      "attribute_label": "Минимальная и максимальная атака",
+      "base_bonus": 50,
+      "bonus_per_level": 100,
+      "hint_function": "ItemHint_LongZhiTong"
+    },
+    {
+      "stone_type": 14,
+      "item_id": 865,
+      "name": "Душа Черного дракона",
+      "attribute_id": 47,
+      "attribute_label": "Физическое сопротивление",
+      "base_bonus": 3,
+      "bonus_per_level": 6,
+      "hint_function": "ItemHint_LongZhiHun"
+    },
+    {
+      "stone_type": 15,
+      "item_id": 866,
+      "name": "Сердце черного дракона",
+      "attribute_id": 37,
+      "attribute_label": "Максимум HP",
+      "base_bonus": 500,
+      "bonus_per_level": 1000,
+      "hint_function": "ItemHint_LongZhiXin"
+    },
+    {
+      "stone_type": 16,
+      "item_id": 1012,
+      "name": "Самоцвет души",
+      "attribute_id": 30,
+      "attribute_label": "Дух",
+      "base_bonus": 5,
+      "bonus_per_level": 10,
+      "hint_function": "ItemHint_GaNaZhiShen"
+    }
+  ]
+}

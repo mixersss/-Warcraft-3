@@ -1,0 +1,10 @@
+{
+  "source": "private owner original check_item_final_data; native attribute API mocked",
+  "registered_gems": 16,
+  "wearable_kinds": 19,
+  "pairs": 304,
+  "rank": 9,
+  "recalculation_idempotent": true,
+  "source_published": false,
+  "live_engine": false
+}

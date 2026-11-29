@@ -56,7 +56,9 @@ def refresh_shop_receipt(resource, original, result, *, menu_update=False):
 def forge_script():
     body = (ROOT / "personal_forge.lua").read_text(encoding="utf-8")
     combine = (ROOT / "gem_combine.lua").read_text(encoding="utf-8").rstrip()
-    return body.replace("-- OWNER_GEM_COMBINE_CODE", combine).strip()
+    return (body.replace("-- OWNER_GEM_COMBINE_CODE", combine)
+            .replace("-- OWNER_UNIVERSAL_GEMS_CODE",(ROOT/'universal_gems.lua').read_text(encoding='utf-8'))
+            .replace("-- OWNER_FORGE_TRANSFER_CODE",(ROOT/'forge_transfer.lua').read_text(encoding='utf-8')).strip())
 
 
 def plan(resource, encoding="cp1251"):

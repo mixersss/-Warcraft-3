@@ -33,7 +33,8 @@ class LiveBottleneckTests(unittest.TestCase):
             nav.end_turn()
         self.assertEqual((route[0],route[-1]),(start,goal))
         self.assertTrue(all(nav.line_clear(a,b) for a,b in zip(route,route[1:])))
-        self.assertGreater(nav.planning_stats()['expanded_nodes'],20000)
+        self.assertGreater(nav.planning_stats().get('compiled_ground_route_hits',0),0)
+        self.assertEqual(nav.planning_stats()['expanded_nodes'],0)
 
     def test_empty_abandoned_one_has_no_farms_but_retains_exit(self):
         entrance=self.regions.mine_exit_entrance

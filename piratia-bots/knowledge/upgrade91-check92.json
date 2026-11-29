@@ -1,0 +1,15 @@
+{
+  "private_copy_only": true,
+  "original_source_unchanged": true,
+  "native_install": true,
+  "upgrade_from_published91": true,
+  "npc_records_preserved": true,
+  "world_drop_script_unchanged": true,
+  "monster_tables_unchanged": true,
+  "world_update": true,
+  "idempotent": true,
+  "restored_shop_count": 9,
+  "gem_stat_multiplier": 2,
+  "gem_tooltips_updated": true,
+  "native_windows_playtest": false
+}

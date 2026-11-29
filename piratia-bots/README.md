@@ -1,3 +1,12 @@
+# Alpha92 — кач, универсальные камни и перенос ковки
+
+Последняя установка: [knowledge/ALPHA92.md](knowledge/ALPHA92.md).
+Разбор причин простоев: [knowledge/ALPHA92-ANALYSIS.md](knowledge/ALPHA92-ANALYSIS.md).
+Все 400 аккаунтов и прогресс сохраняются: перенеси всю `data`.
+Останови ботов/GameServer/клиент и выполни `INSTALL-WORLD-EXPANSION.cmd`.
+На других ПК — `UPDATE-CLIENT-PRICES.cmd`.
+Ниже — история прошлых выпусков.
+
 # Alpha91 — кач, снабжение и торговля камнями
 
 Последний полный комплект: **Alpha91**. Инструкция: [knowledge/ALPHA91.md](knowledge/ALPHA91.md).

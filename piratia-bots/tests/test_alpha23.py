@@ -48,6 +48,7 @@ class DistributionTests(unittest.TestCase):
   world=scene();world.own.values.update({0:4,8:1000});world.bag_ready=True;world.bag_capacity=24
   town=Town(world,LifeItems(ROOT/'assets'),ItemCatalog(ROOT/'assets/items.json'),{},random.Random(1),world.own.position)
   policy=SimpleNamespace(position=lambda now:world.own.position,allow_visit=Mock(return_value=False),nav=Mock(),move_to=Mock(return_value=True))
+  policy.nav.nearest.side_effect=lambda point,*args:tuple(point)
   self.assertTrue(town.tick(1,policy,True));policy.allow_visit.assert_not_called();self.assertIsNotNone(town.target_shop)
 
 class RouteTests(unittest.TestCase):

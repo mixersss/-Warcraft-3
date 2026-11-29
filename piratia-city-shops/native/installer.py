@@ -97,6 +97,7 @@ def make_overlay(cat,report):
   result['prices'].update({str(i):p for i,p in SUPPLIES.items()})
   result['names'].update({str(i):names.get(str(i),str(i)) for i in SUPPLIES})
  if report.get('healing_food_prices'):result['healing_food_prices']=report['healing_food_prices']
+ if report.get('gem_rules92'):result['gem_rules92']=report['gem_rules92']
  return result
 
 def locate_client(selected):
@@ -339,9 +340,13 @@ def install_client(selected,apply=False):
  from world_expansion import client_price_records
  extra,missing=client_price_records(raw);prices.update(extra)
  output=patch_binary(raw,prices)
- if output==raw:return {'already_installed':True,'path':str(p),'missing_expansion_item_ids':missing}
+ from gem_upgrade import client_changes
+ changes=client_changes(p,output)
+ output=changes[p]
+ changes={path:value for path,value in changes.items() if path.read_bytes()!=value}
+ if not changes:return {'already_installed':True,'path':str(p),'missing_expansion_item_ids':missing}
  if apply:
-  stamp=datetime.now().strftime('%Y%m%d-%H%M%S-%f');apply_files({p:output},p.parent/('owner-shop-prices-backup-'+stamp))
+  stamp=datetime.now().strftime('%Y%m%d-%H%M%S-%f');apply_files(changes,p.parent/('owner-shop-prices-backup-'+stamp))
  return {'applied':apply,'path':str(p),'sha256':digest(output),'expansion_price_records':len(extra),'missing_expansion_item_ids':missing}
 
 def main():

@@ -11,6 +11,10 @@ class ItemCatalog:
         self.gear={int(k):v for k,v in data['gear'].items()}
         mechanics=Path(path).with_name('mechanics.json')
         self.gems=json.loads(mechanics.read_text())['stones'] if mechanics.exists() else {}
+        from owner_shops import gem_rules
+        rules=gem_rules(Path(path).parent)
+        if rules.get('version')==92 and rules.get('multiplier')==2:
+            self.gems={key:dict(value,bonus_per_level=value['bonus_per_level']*2) for key,value in self.gems.items()}
 
     def effective(self,identity,item=None):
         gear=self.gear.get(identity)

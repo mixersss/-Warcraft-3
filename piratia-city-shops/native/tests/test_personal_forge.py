@@ -137,7 +137,7 @@ local c={id=1004,items={[0]=app,[1]=base}}
 local stranger={id=1005,items={}}
 local function action(role,_,command) return OwnerPersonalForgeAction(role,44,command) end
 OwnForgePrivate()
-assert(#pages[1]==6 and #pages[2]==2 and #pages[3]==1)
+assert(#pages[1]==7 and #pages[2]==2 and #pages[3]==1)
 local function click(page,index)
     local option=pages[page][index]
     return option.handler(c,44,option.parameter)

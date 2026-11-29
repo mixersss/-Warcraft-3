@@ -1,4 +1,5 @@
 -- OWNER_PERSONAL_FORGE_BEGIN
+-- OWNER_UNIVERSAL_GEMS_CODE
 local pending = {}
 local unavailable
 
@@ -61,7 +62,7 @@ local function sync(role)
 end
 
 local function equipment(kind)
-    return (kind >= 1 and kind <= 11) or (kind >= 20 and kind <= 24) or kind == 27
+    return (kind >= 1 and kind <= 11) or kind==20 or (kind>=22 and kind<=27) or kind==29
 end
 
 local function can_pay_raw(role, identity, count)
@@ -241,18 +242,21 @@ local function apply(role, mode, plan)
 end
 
 -- OWNER_GEM_COMBINE_CODE
+-- OWNER_FORGE_TRANSFER_CODE
 
 local function handle_action(role, npc, action)
     if IsPlayer(role) ~= 1 then return LUA_FALSE end
     local x, y = GetChaPos(role)
-    if GetChaMapName(role) ~= "garner" or (x - 225750)^2 + (y - 277050)^2 > 500^2 then
+    local near_private=(x-225750)^2+(y-277050)^2<=500^2
+    local near_public=(x-219750)^2+(y-270350)^2<=500^2
+    if GetChaMapName(role) ~= "garner" or not (near_private or ((action==11 or action==4) and near_public)) then
         return notice(role, npc, "Подойди ближе к личной кузнице.")
     end
     if unavailable then return notice(role, npc, "Кузница остановлена после сбоя. Нужна проверка сервера.") end
     if action == 5 then
         return notice(role, npc, "Для ковки до рангов 1-9, в гемах первого ранга: 1, 1, 2, 4, 8, 16, 32, 64, 128. Принеси один гем соответствующего ранга.")
     end
-    if action < 1 or (action > 10 and (action < 20 or action > 25)) then return LUA_FALSE end
+    if action < 1 or (action > 11 and (action < 20 or action > 25)) then return LUA_FALSE end
     local actor = GetCharID(role)
     if type(actor) ~= "number" or actor == 0 then
         return notice(role, npc, "Сервер не распознал персонажа. Открой кузницу заново.")
@@ -288,6 +292,13 @@ local function handle_action(role, npc, action)
                         item=snapshot(plan.item), expires=now+60}
         return notice(role,npc,message,true)
     end
+    if action==11 then
+        pending[actor]=nil
+        local plan,message=transfer_plan(role)
+        if not plan then return notice(role,npc,message) end
+        pending[actor]={transfer=true,first=snapshot(plan.source),second=snapshot(plan.target),expires=now+60}
+        return notice(role,npc,message,true)
+    end
     if action <= 3 or action == 6 then
         pending[actor] = nil
         local mode = action == 6 and 2 or action
@@ -306,6 +317,8 @@ local function handle_action(role, npc, action)
         return notice(role, npc, "На сервере недоступны функции обновления рюкзака.")
     end
     if not quote then return notice(role, npc, "Сначала снова проверь операцию.") end
+    if not near_private and not quote.transfer then return notice(role,npc,"Эта операция доступна у личной кузницы.") end
+    if quote.transfer then return transfer_confirm(role,npc,quote) end
     if quote.migration then return migrate(role,npc,quote) end
     if quote.combination then return confirm_combination(role,npc,quote) end
     if quote.restore_gems then return restore_gems(role,npc,quote) end
@@ -370,6 +383,7 @@ function OwnForgePrivate()
     Text(1, "Усиление аппарели 110%", OwnerPersonalForgeAction, 3)
     Text(1, "Скомбинировать гемы", OwnerPersonalForgeAction, 8)
     Text(1, "Сколько гемов нужно", OwnerPersonalForgeAction, 5)
+    Text(1, "Перенести ковку: ячейка 1 -> 2", OwnerPersonalForgeAction, 11)
     Text(1, "Закрыть", CloseTalk)
     Talk(2, "Сначала проверь операцию.")
     Text(2, "Подтвердить", OwnerPersonalForgeAction, 4)
@@ -380,5 +394,12 @@ function OwnForgePrivate()
     Text(4, "Назад", JumpPage, 1)
     Text(4, "Следующие виды", OwnerPersonalForgeAction, 9)
     for i=20,25 do Text(4,"Самоцвет",OwnerPersonalForgeAction,i) end
+end
+if type(OwnerForge)=="function" then
+    Owner92OriginalForgeMenu=Owner92OriginalForgeMenu or OwnerForge
+    function OwnerForge()
+        Owner92OriginalForgeMenu()
+        Text(1,"Перенести ковку: ячейка 1 -> 2",OwnerPersonalForgeAction,11)
+    end
 end
 -- OWNER_PERSONAL_FORGE_END

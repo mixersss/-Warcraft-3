@@ -1,0 +1,11 @@
+{
+  "private_copy_only": true,
+  "original_source_unchanged": true,
+  "native_install": true,
+  "world_update": true,
+  "idempotent": true,
+  "restored_shop_count": 9,
+  "gem_stat_multiplier": 2,
+  "gem_tooltips_updated": true,
+  "native_windows_playtest": false
+}

@@ -1,0 +1,9 @@
+{
+  "scope": "In-memory serialization of 400 actual owner reports; excludes filesystem/network/engine timings",
+  "reports": 400,
+  "previous_seconds": 1.461803,
+  "compact_seconds": 0.221692,
+  "previous_bytes": 53116011,
+  "compact_bytes": 31397568,
+  "data_fields_preserved": true
+}

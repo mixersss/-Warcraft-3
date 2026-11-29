@@ -49,6 +49,12 @@ class Navigation:
             raise ValueError('Incomplete no-fight grid')
         self.combat_zone_revision=data.get('combat_zone_revision','unknown')
         self.waypoints = [tuple(p) for p in data['waypoints']]
+        self.route_atlas=None;self.atlas_error=None
+        atlas_path=Path(path).parent/f'{self.map}-routes92.json'
+        if atlas_path.exists():
+            from route_atlas import RouteAtlas
+            try:self.route_atlas=RouteAtlas(self,atlas_path)
+            except (OSError,ValueError,KeyError,zlib.error) as error:self.atlas_error=type(error).__name__
         self.land_labels=None;self.land_label_width=0;self.land_source_cells=self.cells
         if data.get('land_component_labels_zlib'):
             labels=zlib.decompress(base64.b64decode(data['land_component_labels_zlib']))
@@ -343,6 +349,8 @@ class Navigation:
         """Check already calculated paths without starting another A* job."""
         if not getattr(self,'incremental',False):return False
         if self.cell(start)!=self.cell(goal) and self.line_clear(start,self.position(self.cell(goal))):return True
+        atlas=getattr(self,'route_atlas',None)
+        if atlas and atlas.path(self,self.cell(start),self.cell(goal)):return True
         blocked=tuple(sorted(getattr(self.local,'blocked_cells',())))
         key=(self.cell(start),self.cell(goal),25000,blocked,'foreground')
         with self.cache_lock:
@@ -361,6 +369,7 @@ class Navigation:
                 'yields':getattr(l,'yields',0),'expanded_nodes':getattr(l,'expansions',0),
                 'completed_searches':getattr(l,'finished',0),'pending_searches':len(getattr(l,'searches',{})),
                 'shared_route_hits':getattr(l,'shared_route_hits',0),
+                'compiled_ground_route_hits':getattr(l,'atlas_hits',0),'compiled_ground_route_error':getattr(self,'atlas_error',None),
                 'pending_jobs':[{'start':list(self.position(k[0])),'goal':list(self.position(k[1])),
                                  'known_cells':len(s.costs),'expanded_cells':len(s.closed),'open_nodes':len(s.queue),
                                  'heuristic_weight':s.weight,'lane':k[4]} for k,s in getattr(l,'searches',{}).items()]}
@@ -400,6 +409,16 @@ class Navigation:
             if route_key in self.completed:
                 self.completed.move_to_end(route_key);return self.completed[route_key]
         local=self.local
+        atlas=getattr(self,'route_atlas',None)
+        if atlas and math.dist(key[0],key[1])>=20:
+            route=atlas.path(self,key[0],key[1])
+            if route:
+                local.atlas_hits=getattr(local,'atlas_hits',0)+1
+                local.searches.pop(key,None)
+                return self._remember(key,route)
+        if atlas and atlas.disconnected(key[0],key[1]):
+            local.component_rejections=getattr(local,'component_rejections',0)+1
+            return self._remember(key,())
         reused=self._reuse_corridor(key)
         if reused:
             local.shared_route_hits=getattr(local,'shared_route_hits',0)+1

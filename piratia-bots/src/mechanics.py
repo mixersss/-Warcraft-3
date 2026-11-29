@@ -40,6 +40,14 @@ class MechanicsKnowledge:
                 if identity in self.items and self.items[identity]['name']!=name:
                     self.items[identity]=dict(self.items[identity],localized_name=name)
         self.stones={int(k):v for k,v in data['stones'].items()}
+        from owner_shops import gem_rules
+        rules=gem_rules(Path(path).parent)
+        if rules.get('version')==92 and rules.get('multiplier')==2 and rules.get('all_wearables') is True:
+            kinds=[*range(1,12),20,22,23,24,25,26,27,29]
+            if rules.get('wearable_kinds')!=kinds:raise ValueError('Unknown universal forge target kinds')
+            self.stones={key:dict(value,bonus_per_level=value['bonus_per_level']*2,compatible_item_kinds=kinds)
+                         for key,value in self.stones.items()}
+            data['forgeable_item_kinds']=kinds
         self.stone_items={s['item_id']:dict(s,stone_type=identity) for identity,s in self.stones.items()}
         self.ships={int(k):v for k,v in data['ships'].items()}
         self.parts={int(k):v for k,v in data['ship_parts'].items()}

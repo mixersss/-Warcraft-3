@@ -66,6 +66,10 @@ def verify_shop_script(installer,current,catalog,receipt):
         end=outside.index(END,start)+len(END)
         if outside[start:end] in known_world:
             outside=outside[:start]+outside[end:]
+    if receipt.get('gem_rules92'):
+        import personal_forge
+        personal=personal_forge.forge_script().encode('cp1251').replace(b'\r\n',b'\n')
+        if outside.count(personal)==1:outside=outside.replace(personal,b'',1)
     public=set(re.findall(rb'(?m)^function\s+(Owner\w*)\s*\(',owned))
     external=set(re.findall(rb'(?m)^\s*function\s+(Owner\w*)\s*\(',outside))
     # The expansion owns the drop hook; it does not serve NPC trade.

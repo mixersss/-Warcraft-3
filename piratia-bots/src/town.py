@@ -553,7 +553,13 @@ class Town:
         npc=npc_near(w,point)
         if npc and math.dist(policy.position(now),npc.position)<=220:
             policy.send(301,talk_request(npc.identity));self.context=npc.identity,'talk',now+8;return True
-        goal=policy.nav.nearest(npc.position if npc else point,6)
-        if goal and policy.move_to(goal,now):return True
+        centre=npc.position if npc else point
+        goals=[]
+        for dx,dy in ((-150,0),(150,0),(0,-150),(0,150),(-100,-100),(100,-100),(-100,100),(100,100),(0,0)):
+            goal=policy.nav.nearest((centre[0]+dx,centre[1]+dy),1)
+            if goal and math.dist(goal,centre)<=220 and goal not in goals:goals.append(goal)
+        goals.sort(key=lambda goal:math.dist(policy.position(now),goal))
+        for goal in goals:
+            if policy.move_to(goal,now):return True
         self.finish(now,300);return False
     def summary(self):return {'wanted_item':self.wanted[0] if self.wanted else None,'visit_stage':self.context[1] if self.context else 'approach' if self.wanted else None,'approach_timeouts':self.approach_timeouts,'urgent_coral_supply':self.urgent_coral(),'last_purchase_failure':self.last_purchase_failure,'knowledge_purchase_plans':self.knowledge_plans,'shopping_destination':self.supply_plan['map'] if self.supply_plan else None,'planned_item':self.supply_plan['item'] if self.supply_plan else None,'shopping_goal':self.supply_plan['reason'] if self.supply_plan else None,'purchase_requests':self.requests,'confirmed_purchases':self.confirmed,'timeouts':self.timeouts,'city_breaks':self.breaks,'city_walk_stops':self.walk_stops,'state':self.reason,'rest_due_after_tasks':self.rest_due,'kills_since_break':self.work_kills,'quests_since_break':self.work_quests,'bench_sitting_implemented':False}

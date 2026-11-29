@@ -62,6 +62,11 @@ class Crafting:
         return sorted(result,key=lambda row:(forge_parts(row[1].parameters[0])['total_level'],row[0]))
     def gem_choices(self,item):
         kind=self.gear.types.get(item.identity);job=self.world.own.values.get(4,0)
+        universal=bool((self.life.owner_shops or {}).get('gem_rules92',{}).get('all_wearables'))
+        if universal:
+            choices=((1012,862) if job in (4,5,13,14,16) else (861,860) if job in (2,12)
+                     else (863,862) if job in (1,8,9) else (862,865))
+            return tuple(i for i in choices if i in self.knowledge.stone_items and kind in self.knowledge.stone_items[i]['compatible_item_kinds'])
         if kind in (1,2,3,4,7,9):choices=(1012,) if job in (4,5,13,14,16) else (863,864)
         elif kind in (11,22,27):choices=(862,865)
         elif kind==23:choices=(861,866) if job in (1,2,8,9,12) else (866,)

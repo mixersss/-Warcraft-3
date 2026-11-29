@@ -1,0 +1,10 @@
+{
+  "basis": "Reported Alpha91 foreground starts/goals replayed against bundled dry grids; no native movement simulated",
+  "count": 104,
+  "ready": 99,
+  "pending": 2,
+  "disconnected": 3,
+  "max_seconds": 0.007328,
+  "total_seconds": 0.43045,
+  "every_returned_segment_checked": true
+}

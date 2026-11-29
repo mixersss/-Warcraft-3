@@ -38,7 +38,9 @@ class ProgressMonitor:
             self.farm_search=pending;self.farm_search_advanced_at=now
         if (self.idle_seconds<60 and now-self.work_since<180) or now<self.next_recovery:return
         if goal and now<deadline:
-            if pending and now-started<300 and now-self.farm_search_advanced_at<15:
+            from route_atlas import RouteAtlas
+            maximum_wait=60 if isinstance(getattr(policy.nav,'route_atlas',None),RouteAtlas) else 300
+            if pending and now-started<maximum_wait and now-self.farm_search_advanced_at<15:
                 self.reason='поиск пути к лагерю продолжает продвигаться';return
             if policy.move_goal==goal and self.idle_seconds<15:
                 self.reason='движется к лагерю по подтверждённому пути';return

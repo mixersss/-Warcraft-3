@@ -32,6 +32,10 @@ def fixture(directory):
  from test_alpha58 import FORGE
  folder=server/'script/calculate';folder.mkdir(exist_ok=True);(folder/'forge.lua').write_bytes(FORGE)
  client=directory/'client/scripts/table';client.mkdir(parents=True);(client/'iteminfo.bin').write_bytes(raw)
+ facts=json.loads((ROOT.parent/'gem-rules92.json').read_text())
+ variable='\n'.join('StoneEff [%s] = %s\nStoneTpye_ID [%s] = %s'%(g['stone_type'],g['base_bonus'],g['stone_type'],g['item_id']) for g in facts['stones'])
+ (folder/'variable.lua').write_text(variable)
+ hints=client.parent/'lua/table';hints.mkdir(parents=True);(hints/'stonehint.lua').write_bytes(b'-- preserved original hint script\n')
  return server,directory/'client'
 
 class PriceCodecTests(unittest.TestCase):

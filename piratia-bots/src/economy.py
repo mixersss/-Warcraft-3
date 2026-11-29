@@ -2,7 +2,7 @@
 import hashlib,json,math,random
 from pathlib import Path
 
-def role_for(index):return 'gem_seller' if index%10 in (0,1,4,7,8) else 'developer'
+def role_for(index):return 'gem_seller' if index%10 in (0,1,4,7) else 'developer'
 
 class Economy:
  def __init__(self,name,assets):
