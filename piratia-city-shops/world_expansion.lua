@@ -74,6 +74,7 @@ end
 
 local masks={}
 local function level_trophy(level)
+    if level and level>=40 and level<80 then return 6450+level-40 end
     if level and level>=10 and level<=309 then return 5618+math.floor(level/10)-1 end
 end
 
@@ -84,9 +85,15 @@ function Owner56GroundGem(dead, attacker)
     Owner56GemStats.kills=Owner56GemStats.kills+1
     Owner57GroundDrop(dead,1000,99)
     local model=GetChaTypeID(dead)
-    local trophy=level_trophy(GetChaAttr(dead,ATTR_LV))
-    if trophy and not (masks[model] and masks[model].trophy) then
+    local level=GetChaAttr(dead,ATTR_LV)
+    local trophy=level_trophy(level)
+    if trophy and ((level>=40 and level<80) or not (masks[model] and masks[model].trophy)) then
+        local before=Owner56GemStats.ground or 0
         Owner57GroundDrop(dead,trophy,99)
+        if (Owner56GemStats.ground or 0)==before+1 then
+            Owner56GemStats.ground=before
+            Owner56GemStats.trophies=(Owner56GemStats.trophies or 0)+1
+        end
     end
     if math.random(1,100)>3 then return end
     Owner56GemStats.rolls=Owner56GemStats.rolls+1
@@ -109,7 +116,7 @@ local function keep_drop(id, kind)
     if replaced[id] then return false end -- supplied by Owner56GroundGem
     if ForgeGroundStacks[id] then return false end -- retire old ground aliases
     if retained[id] or (id>=2461 and id<=2487) or (id>=5618 and id<=5647)
-            or (id>=6410 and id<=6439) then return true end
+            or (id>=6410 and id<=6439) or (id>=6450 and id<=6489) then return true end
     if not kind then return true end -- a custom item absent from the text table
     return (kind>=1 and kind<=11) or (kind>=18 and kind<=27) or kind==29
            or kind==44 or kind==49 or kind==50
@@ -131,13 +138,15 @@ if type(GetResPath)=="function" then
             if model and tonumber(columns[5])==5 and columns[47] and columns[48] then
                 local ids,rates=fields(columns[47],","),fields(columns[48],",")
                 local entry={mask={},rates={}}
-                local trophy=level_trophy(tonumber(columns[61]))
+                local level=tonumber(columns[61])
+                local trophy=level_trophy(level)
                 for index,field in ipairs(ids) do
                     local id,rate=tonumber(field),tonumber(rates[index])
                     if id and id>0 and rate and rate>0 then
                         table.insert(entry.rates,rate)
                         local slot=table.getn(entry.rates)
-                        if id==trophy then entry.trophy=slot
+                        if id==trophy or (level and level>=40 and level<80 and
+                                (id==5618+math.floor(level/10)-1 or id==6410+math.floor(level/10)-1)) then entry.trophy=slot
                         elseif not keep_drop(id,kinds[id]) then entry.mask[slot]=true end
                     end
                 end
@@ -184,7 +193,8 @@ if type(Owner56OriginalDropCheck)=="function" then
                 if match then
                     Owner56FallFilter=entry.mask
                     if entry.trophy and type(prior_fall)=="function" then
-                        active={slot=entry.trophy,award=IsPlayer(attacker)==1}
+                        local level=GetChaAttr(defender,ATTR_LV)
+                        active={slot=entry.trophy,award=IsPlayer(attacker)==1 and not (level>=40 and level<80)}
                     end
                 elseif not logged[model] then
                     logged[model]=true

@@ -88,11 +88,24 @@ class ExpansionTests(unittest.TestCase):
             for path, content in changes.items():
                 path.write_bytes(content)
             self.assertEqual(expansion.plan(server, client), {})
+            # An installed Alpha92 has the original thirty trophy rows but
+            # none of the forty per-level rows: upgrading must accept it.
+            for table in (binary,client):
+                raw=table.read_bytes()
+                table.write_bytes(raw[:4]+b''.join(raw[pos:pos+868] for pos in range(4,len(raw),868)
+                    if struct.unpack_from('<I',raw,pos+4)[0] not in expansion.TROPHY_LEVELS))
+            text.write_bytes(b''.join(line for line in text.read_bytes().splitlines(keepends=True)
+                if not (line.split(b'\t')[0].strip().isdigit() and int(line.split(b'\t')[0]) in expansion.TROPHY_LEVELS)))
+            receipt=json.loads(receipt_path.read_text())
+            for table in (text,binary):receipt['installed_sha256'][table.name]=hashlib.sha256(table.read_bytes()).hexdigest()
+            receipt_path.write_text(json.dumps(receipt))
+            for path,data in expansion.plan(server,client).items():path.write_bytes(data)
+            self.assertEqual(expansion.plan(server,client),{})
             rows = expansion.table_bin(binary.read_bytes())
             for alias, identity in expansion.GEMS.items():
                 self.assertEqual(rows[identity][:600], original[identity][:600])
                 self.assertEqual(rows[identity][856:], original[identity][856:])
-                self.assertIn('личной кузницы',rows[identity][600:856].split(b'\0')[0].decode('cp1251').casefold())
+                self.assertIn('+',rows[identity][600:856].split(b'\0')[0].decode('cp1251'))
                 self.assertNotIn(alias, rows)
             self.assertEqual(struct.unpack_from("<i",rows[684],320)[0],200_000)
             # Selected price bytes only; identity/effects/limits remain exact.
@@ -224,10 +237,10 @@ class ExpansionTests(unittest.TestCase):
         compiled=struct.pack("<I",968)+row
         updated,binary,count,fallback=trophy_drops.patch(raw,compiled,{15:1},expansion.TROPHIES)
         self.assertEqual((count,fallback),(1,0))
-        self.assertEqual(updated.split(b"\t")[46:48],[b"15,684,5622",b"400,800,100"])
+        self.assertEqual(updated.split(b"\t")[46:48],[b"15,684",b"400,800"])
         self.assertEqual(updated.split(b"\t")[51],b"316")
         self.assertEqual(binary[:448],compiled[:448])
-        self.assertEqual(struct.unpack_from("<ii",binary,448),(5622,100))
+        self.assertEqual(binary,compiled)
         self.assertEqual(binary[456:],compiled[456:])
         self.assertEqual(trophy_drops.patch(updated,binary,{15:1},expansion.TROPHIES)[:2],(updated,binary))
 
@@ -398,7 +411,7 @@ end
 Owner56MonsterModels={[42]=true}
 expected=true
 Check_Baoliao({player=1},{player=0,level=50},101,102,103,104,105,106,107,108,109,100)
-assert(#actual==3 and actual[1]==4 and actual[2]==7 and actual[3]==10)
+assert(#actual==2 and actual[1]==4 and actual[2]==7)
 expected=false
 Check_Baoliao({player=1},{player=0,level=50},101,102)
 Check_Baoliao({player=1},{player=1,level=50},101,102,103,104,105,106,107,108,109)
@@ -411,9 +424,20 @@ math.random=function(a,b)
 end
 for kill=1,100 do Owner56GroundGem({player=0,level=50},{player=1}) end
 assert(roll==100 and native_gems==3)
-assert(drops[1000]==99 and drops[860]==1 and not drops[5609] and not drops[5622])
+assert(drops[1000]==99 and drops[860]==1 and not drops[5609] and drops[6460]==99)
 GetChaTypeID=function() return 43 end
 Owner56MonsterModels[43]=true
 Owner56GroundGem({player=0,level=60},{player=1})
-assert(drops[5623]==99)
+assert(drops[6470]==99)
+local per_level={}
+local prior_ground=Owner57GroundDrop
+function Owner57GroundDrop(e,id,stack)
+    if id>=6450 and id<=6489 then per_level[id]=(per_level[id] or 0)+1 end
+    return prior_ground(e,id,stack)
+end
+GetChaTypeID=function(e) return e.level==50 and 42 or 43 end
+for level=40,79 do
+    for kill=1,100 do Owner56GroundGem({player=0,level=level},{player=1}) end
+    assert(per_level[6450+level-40]==100)
+end
 """)

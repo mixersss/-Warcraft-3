@@ -22,6 +22,7 @@ def fixture(directory):
  for shop in json.loads((ROOT/'catalog-alpha55.json').read_text())['shops']:
   allitems.update({i['id']:i for i in shop['items']})
  allitems.update(ITEMS)
+ allitems[1591]={'id':1591,'name':'Young Branch','kind':41,'stack':99}
  texts=[];records=[]
  for identity,item in sorted(allitems.items()):
   row=[str(identity),item['name']]+['0']*93;row[10]=str(item['kind']);row[20]=str(item.get('stack',1));row[22]='1234';texts.append('\t'.join(row))

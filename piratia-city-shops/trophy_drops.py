@@ -23,9 +23,23 @@ def patch(text, binary, kinds, trophies):
         if len(fields)>60 and fields[0].strip().isdigit() and fields[4].strip()==b"5":
             level = int(fields[60])
             trophy = 5618 + level//10 - 1
+            if 40<=level<80:trophy=6450+level-40
             if trophy in trophies:
                 model = int(fields[0])
                 before = positives(fields[46], fields[47])
+                if 40<=level<80:
+                    # These bands receive one deterministic ground trophy from
+                    # the death hook. Remove only its managed native slot so x10
+                    # cannot add another copy; preserve all other ordinary loot.
+                    stock=[entry for entry in before if entry[0] not in (trophy,5618+level//10-1,6410+level//10-1)]
+                    managed+=1
+                    if stock!=before:
+                        fields[46]=b','.join(str(i).encode() for i,_ in stock) or b'0'
+                        fields[47]=b','.join(str(rate).encode() for _,rate in stock) or b'0'
+                        line=b'\t'.join(fields)+line[len(body):]
+                        edits[model]=(before,stock)
+                    output.append(line)
+                    continue
                 stock = before.copy()
                 native = next((i for i,(identity,_) in enumerate(stock) if identity==trophy),None)
                 if native is not None:
@@ -65,7 +79,7 @@ def patch(text, binary, kinds, trophies):
                     item>0 and rate>0 for item,rate in stock[len(before):]):
                 raise ValueError(f"Обычная добыча TXT и BIN расходится у моба {identity}.")
             remaining.remove(identity)
-            for index,(item,rate) in enumerate(after):
+            for index,(item,rate) in enumerate(after+[(0,0)]*(DROP_LIMIT-len(after))):
                 struct.pack_into("<ii",buf,offset+index*8,item,rate)
         if remaining:
             raise ValueError(f"В CharacterInfo.bin отсутствует модель {min(remaining)}.")

@@ -1,0 +1,10 @@
+{
+  "original_client_copy": true,
+  "regular_gem_description": "Атака +100 за ранг",
+  "legacy_5613_description": "Атака +100",
+  "legacy_6404_description": "Атака +100",
+  "ids_types_prices_stack_caps_unchanged": true,
+  "repeat_idempotent": true,
+  "server_untouched": true,
+  "in_game_rendering_verified": false
+}

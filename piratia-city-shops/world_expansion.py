@@ -15,7 +15,9 @@ import personal_forge as forge
 
 ROOT = Path(__file__).resolve().parent
 GEMS = dict(zip(range(5609, 5617), (860, 861, 862, 863, 864, 865, 866, 1012)))
+from level_trophies import LEVELS as TROPHY_LEVELS, PRICES as LEVEL_PRICES, suffix as level_suffix, description as trophy_description
 TROPHIES = {5618+level-1: (1591, level*1000) for level in range(1, 31)}
+TROPHIES.update({identity:(1591,price) for identity,price in LEVEL_PRICES.items()})
 LEGACY = dict(zip((*range(6400, 6408), *range(6410, 6440)), (*GEMS, *TROPHIES)))
 PRODUCTS = {
     category: {int(i): price for i, price in prices.items()}
@@ -92,7 +94,7 @@ def item_text(raw, relevant_ids):
 
 def make_item_tables(text, server, client, installed, *, retire_legacy=False):
     aliases = {i: (source, 31, 0, b" (Lv1)") for i, source in GEMS.items()}
-    aliases.update({i: (source, 41, 2*price, f" Trophy {price//100}".encode())
+    aliases.update({i: (source, 41, 2*price, level_suffix(i) if i in TROPHY_LEVELS else f" Trophy {price//100}".encode())
                     for i, (source, price) in TROPHIES.items()})
     required = {source for source, _, _, _ in aliases.values()} | SUPPLIES.keys() | WEAPONS.keys() | {684}
     rows = item_text(text, required | aliases.keys() | LEGACY.keys())
@@ -100,10 +102,13 @@ def make_item_tables(text, server, client, installed, *, retire_legacy=False):
     for table in (rows, *binaries):
         if missing := required - table.keys():
             raise ValueError("В таблице отсутствуют предметы обновления: " + ", ".join(map(str, sorted(missing))))
-        for ids in (set(GEMS), set(TROPHIES), set(range(6400, 6408)), set(range(6410, 6440))):
+        for ids in (set(GEMS), set(range(5618,5648)), set(range(6400, 6408)), set(range(6410, 6440))):
             existing = ids & table.keys()
             if existing and (not installed or existing != ids):
                 raise ValueError("Выбранные ID заняты или таблицы обновлены частично.")
+        existing=set(TROPHY_LEVELS)&table.keys()
+        if existing and (not installed or existing!=set(TROPHY_LEVELS)):
+            raise ValueError('ID поуровневых трофеев заняты или обновлены частично.')
     if (set(aliases) & rows.keys()) != (set(aliases) & binaries[0].keys()):
         raise ValueError("Серверные таблицы расходятся по новым ID.")
     if (set(LEGACY) & rows.keys()) != (set(LEGACY) & binaries[0].keys()):
@@ -128,6 +133,7 @@ def make_item_tables(text, server, client, installed, *, retire_legacy=False):
             check_identity(identity, previous[1], suffix)
         row[0], row[1], row[10], row[20], row[21], row[22] = (
             str(identity).encode(), row[1]+suffix, str(kind).encode(), b"99", b"0", str(price).encode())
+        if identity in TROPHY_LEVELS:row[93]=trophy_description(identity)
         for i, field in enumerate(row):
             if field == b"ItemUse_hexin":
                 row[i] = b"0"
@@ -169,6 +175,7 @@ def make_item_tables(text, server, client, installed, *, retire_legacy=False):
             struct.pack_into("<i", record, 320, price)
             struct.pack_into("<i", record, 352, 99)
             record[356] = 0
+            if identity in TROPHY_LEVELS:record[600:856]=trophy_description(identity).ljust(256,b'\0')
             hook = b"ItemUse_hexin"
             offset = record.find(hook)
             if offset >= 0:
@@ -276,6 +283,8 @@ def plan(resource, client, encoding="cp1251", bot_assets=None, *, retire_legacy=
     if forge.MARKER in after:
         receipt = json.loads(after[forge.MARKER])
         receipt["world_expansion"] = True
+        receipt['guaranteed_trophies_fix1']={'bands':[[40,49,4000],[50,59,5000],[60,69,6000],[70,79,7000]],'chance':1.0,'ground_only':True,'rate_multiplier_independent':True}
+        receipt['guaranteed_trophies_fix1']['per_level_ids']={str(identity):level for identity,level in TROPHY_LEVELS.items()}
         receipt['gem_rules92']={'version':92,'multiplier':2,'all_wearables':True,
             'wearable_kinds':gem_upgrade.FACTS['wearable_kinds'],'variable_sha256':gem_source,
             'transfer_own_forge':True,'drop_chance_unchanged':True}
@@ -299,10 +308,9 @@ def plan(resource, client, encoding="cp1251", bot_assets=None, *, retire_legacy=
         updated_characters, updated_compiled, managed, fallback = patch_trophies(
             original_characters, original_compiled, kinds, TROPHIES)
     except ValueError as error:
-        if trophy_report is None:
-            raise
-        trophy_report["warning"] = str(error)
-        updated_characters, updated_compiled = original_characters, original_compiled
+        # The new guarantee must never silently keep an unverified old native
+        # trophy slot alongside its deterministic ground counterpart.
+        raise ValueError('Не удалось проверить таблицу трофеев: '+str(error)) from error
     else:
         if trophy_report is not None:
             trophy_report.update(managed=managed, fallback=fallback)
@@ -382,8 +390,8 @@ def main():
             if "warning" in trophy_report:
                 print("Таблицы трофеев оставлены без изменений: " + trophy_report["warning"])
             else:
-                print(f"Трофей в штатной добыче: {trophy_report['managed']} видов мобов. "
-                      f"Сохранён прежний способ выдачи: {trophy_report['fallback']}.")
+                print(f"Проверены трофеи: {trophy_report['managed']} видов мобов. "
+                      "Для уровней 40–79 гарантируется один отдельный поуровневый трофей на земле.")
             restored, skipped = restore_spawns(resource)
             changes.update(restored)
             if not args.retire_legacy_ids and set(LEGACY) & item_text(

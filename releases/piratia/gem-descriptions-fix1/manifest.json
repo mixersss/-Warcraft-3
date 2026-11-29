@@ -1,0 +1,14 @@
+{
+  "artifact": "Piratia-Gem-Descriptions-Fix1.zip",
+  "sha256": "962a3fb9ba287d25b2dac5582de1017d24888cdfab7ea7936337a4b400fd0bf9",
+  "client_only": true,
+  "inventory_and_stats_unchanged": true,
+  "contents_sha256": {
+    "FIX-GEM-DESCRIPTIONS.cmd": "f3dfce9bd5e9140b7c696c5a12686f770246eb89404b05d12ba61237ab1758bf",
+    "fix_gem_descriptions.py": "614f8985554f70a2f46a52927af07a3a4a401ed5cffd37b58d66074724e3dd03",
+    "gem_upgrade.py": "6a73dd527dec9600b21c5ac0e17a185cc31dbed26e6babe4115efba48aeb8b33",
+    "gem-rules92.json": "2f5c4d4b18391ddf602c99aab607f4ef629154be4dd5dab0a33f3f9699914af4",
+    "level_trophies.py": "ea388a80d5e8e4550e69f80520330f99b425c439d901d1c1175e47c6bef3d553",
+    "README.md": "b2b0b02de76c5fc0a439124cbfe887268fbb3701bf02b06972ffd3ca60785309"
+  }
+}

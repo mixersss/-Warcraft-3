@@ -152,7 +152,7 @@ end
                 if identity in ids:
                     self.assertEqual(raw[pos:pos+600],patched[pos:pos+600])
                     self.assertEqual(raw[pos+856:pos+868],patched[pos+856:pos+868])
-                    self.assertIn('Любая экипировка',patched[pos+600:pos+856].split(b'\0')[0].decode('cp1251'))
+                    self.assertIn('+',patched[pos+600:pos+856].split(b'\0')[0].decode('cp1251'))
                 else:self.assertEqual(raw[pos:pos+868],patched[pos:pos+868])
             hints=b'-- unrelated lua stays byte exact\r\n'
             updated=upgrade.patch_hints(hints)

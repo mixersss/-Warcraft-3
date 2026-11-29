@@ -340,6 +340,8 @@ def install_client(selected,apply=False):
  from world_expansion import client_price_records
  extra,missing=client_price_records(raw);prices.update(extra)
  output=patch_binary(raw,prices)
+ from level_trophies import client_records
+ output=client_records(output)
  from gem_upgrade import client_changes
  changes=client_changes(p,output)
  output=changes[p]
