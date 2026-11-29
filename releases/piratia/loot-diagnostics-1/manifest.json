@@ -1,0 +1,13 @@
+{
+  "artifact": "Piratia-Loot-Diagnostics-1.zip",
+  "sha256": "1983fdddf741159097e6b00fd38e192a49c93b778e9d037fed1e2c38929f1f2b",
+  "diagnostics_only": true,
+  "server_files_changed": false,
+  "tests": 2,
+  "windows_process_probe_and_gui_verified": false,
+  "contents_sha256": {
+    "diagnose_loot.py": "754a79b30687e51c72bf02b4cfeba844559b171c63294ea53aa7f57c2002b969",
+    "CHECK-LOOT.cmd": "67047a4dca6854ea56afc17fe9562353030bb1c3ed61a9290a969ccb7b091696",
+    "README.md": "8d7749285227cacea408e59559e243471ad7e420198e31fbf098b15853ec9bfc"
+  }
+}
