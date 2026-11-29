@@ -1,14 +1,14 @@
-"""Package Alpha94 bots with the revision 60 server verification tools."""
+"""Package Alpha94 Fix01 with the revision 60 server verification tools."""
 import hashlib,json,zipfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent;REPO=ROOT.parent
-OUT=REPO/'releases/piratia/complete-94';NAME='Piratia-Alpha94-Complete'
+OUT=REPO/'releases/piratia/complete-94-fix01';NAME='Piratia-Alpha94-Fix01-Complete'
 
 def main():
  OUT.mkdir(parents=True,exist_ok=True);target=OUT/(NAME+'.zip');files={}
  with zipfile.ZipFile(REPO/'releases/piratia/auto-bots-94/Piratia-Auto-Bots-Alpha94.zip') as bots:
   for name in bots.namelist():files[NAME+'/'+name.split('/',1)[1]]=bots.read(name)
- for relative in ('README.md','AGENTS.md','src/restore_shop_knowledge.py','RESTORE-BOT-SHOPS.cmd','knowledge/OWNER-EXECUTION.md','knowledge/SERVER-SHOPS-REQUEST.md','knowledge/ALPHA90.md'):
+ for relative in ('README.md','AGENTS.md','src/restore_shop_knowledge.py','RESTORE-BOT-SHOPS.cmd','knowledge/OWNER-EXECUTION.md','knowledge/SERVER-SHOPS-REQUEST.md','knowledge/ALPHA90.md','knowledge/ALPHA94-FIX01.md','knowledge/upgrade94-fix01-check.json'):
   raw=(REPO/'piratia-bots'/relative).read_bytes()
   if relative.endswith('.cmd'):raw=raw.replace(b'\r\n',b'\n').replace(b'\n',b'\r\n')
   files[NAME+'/'+relative]=raw
@@ -21,7 +21,7 @@ def main():
   files[NAME+'/'+command+'.cmd']=('@echo off\r\ncall "%~dp0server-shops\\'+inner+'.cmd"\r\n').encode()
  files[NAME+'/FIX-GEM-DESCRIPTIONS.cmd']=b'@echo off\r\ncall "%~dp0server-shops\\FIX-GEM-DESCRIPTIONS.cmd"\r\n'
  files[NAME+'/OPEN-ITEM-DATABASE.cmd']=b'@echo off\r\nstart "" "%~dp0server-shops\\native\\item-database.html"\r\n'
- files[NAME+'/START-HERE.md']=(REPO/'piratia-bots/knowledge/ALPHA94.md').read_bytes()
+ files[NAME+'/START-HERE.md']=(REPO/'piratia-bots/knowledge/ALPHA94-FIX01.md').read_bytes()
  with zipfile.ZipFile(target,'w',zipfile.ZIP_DEFLATED,compresslevel=9) as archive:
   for name,raw in sorted(files.items()):
    info=zipfile.ZipInfo(name,date_time=(2026,11,15,0,0,0));info.compress_type=zipfile.ZIP_DEFLATED;archive.writestr(info,raw)
@@ -71,6 +71,7 @@ def main():
  manifest.update(cumulative_bots='Alpha92 includes Alpha91 and previous releases',bot_checks=1105,native_patch_checks=73,legacy_installer_regressions=12,alpha92={'audit_reports':400,'gem_bonus_multiplier':2,'universal_server_gem_types':16,'wearable_kinds':19,'forge_transfer':True,'transfer_positions_m':[[2197,2703],[2257,2770]],'forge_transfer_preserves_base_and_apparel':True,'gem_chance_and_monster_tables_unchanged':True,'gem_seller_roles':160,'argent_stall_capacity':96,'compiled_ground_maps':['garner','magicsea','darkblue','eastgoaf'],'compact_diagnostics':True,'upgrade_from_published91_verified_on_private_copy':True,'live_windows_verified':False})
  manifest.update(cumulative_bots='Alpha93 includes Alpha92 and previous releases',bot_checks=1107,native_patch_checks=78,legacy_installer_regressions=12,alpha93={'legacy_lv1_gem_descriptions':True,'short_stat_and_value_text':True,'unique_trophy_levels':[40,79],'unique_trophy_ids':[6450,6489],'unique_trophy_count':40,'trophy_npc_prices':[4000,5000,6000,7000],'guaranteed_trophy_chance':1.0,'trophies_ground_only':True,'trophy_rate_multiplier_independent':True,'gem_extra_chance_unchanged':0.03,'old_owned_virtual_items_recognized':True,'upgrade_from_published92_checked':True,'live_windows_verified':False})
  manifest.update(cumulative_bots='Alpha94 includes Alpha93 and previous releases',bot_checks=1107,native_patch_checks=87,legacy_installer_regressions=12,alpha94={'visible_first_transfer_action':True,'confirmation_page_wired':True,'classic_sdk_rows_max':12,'empty_head_apparel_forge':True,'drakan_weapon_ids':[110,112,114,116,118,120,151],'weapon75_price':1800000,'new_scroll_id':684,'new_scroll_chance':0.10,'old_scroll_id':1092,'old_scroll_chance':0.05,'old_scroll_npc_buyback':500000,'scrolls_ground_only':True,'scrolls_rate_multiplier_independent':True,'gem_extra_chance_unchanged':0.03,'live_windows_verified':False})
- (OUT/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n');(OUT/'README.md').write_bytes((REPO/'piratia-bots/knowledge/ALPHA94.md').read_bytes())
+ manifest.update(cumulative_bots='Alpha94 Fix01 includes Alpha94 and previous releases',native_patch_checks=89,alpha94_fix01={'weapons75_first_menu_choice':True,'weapons75_trade_page':5,'weapons75_count':21,'stock_pages':7,'menu_buttons':8,'all_armour_pages_preserved':True,'bot_page_mapping_updated':True,'client_prices_unchanged_from94':True,'live_windows_verified':False})
+ (OUT/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n');(OUT/'README.md').write_bytes((REPO/'piratia-bots/knowledge/ALPHA94-FIX01.md').read_bytes())
  print(target);print(manifest['sha256'])
 if __name__=='__main__':main()

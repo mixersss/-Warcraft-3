@@ -58,6 +58,8 @@ def verify_shop_script(installer,current,catalog,receipt):
             probe=Path(installer.ROOT).parent/'ground_loot_probe.lua'
             if probe.is_file():
                 known_world.add(old_world.replace(END,probe.read_bytes().replace(b'\r\n',b'\n').strip()+b'\n'+END))
+        frozen94=Path(installer.ROOT).parent/'world-expansion-alpha94.lua'
+        if frozen94.is_file():known_world.add(frozen94.read_bytes().replace(b'\r\n',b'\n').strip())
         roll=re.compile(rb'(?m)^    if math\.random\(1,100\)>3 then return end\n'
                         rb'    Owner56GemStats\.rolls=Owner56GemStats\.rolls\+1\n'
                         rb'    Owner57GroundDrop\(dead,Owner56GemIDs\[math\.random\(1,8\)\],1\)')

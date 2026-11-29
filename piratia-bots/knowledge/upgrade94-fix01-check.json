@@ -1,0 +1,10 @@
+{
+  "upgrade_from94": true,
+  "idempotent": true,
+  "restore_before_and_after": true,
+  "npc_item_and_monster_tables_unchanged": true,
+  "client_bytes_unchanged": true,
+  "weapons75_count": 21,
+  "weapon_page": 5,
+  "live_engine_verified": false
+}

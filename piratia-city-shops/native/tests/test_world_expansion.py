@@ -397,7 +397,8 @@ end
 local more=OwnerNativeShops['forge-supply'].pages
 assert(more[1][3].item[1]==4019 and more[3][3].item[1]==1067 and more[1][3].itemtype==2)
 assert(more[1][3].count==36 and more[2][3].count==2 and more[5][3].count==23)
-assert(OwnerNativeShops['equipment'].pages[pages_before+1][1].count==14)
+assert(#OwnerNativeShops['equipment'].pages==pages_before)
+assert(OwnerNativeShops['equipment'].pages[5][1].count==21)
 local drops={}
 local native_gems=0
 local scrolls={}

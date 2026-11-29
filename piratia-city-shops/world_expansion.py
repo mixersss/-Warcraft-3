@@ -289,6 +289,7 @@ def plan(resource, client, encoding="cp1251", bot_assets=None, *, retire_legacy=
         receipt['scroll_drops94']={'new_id':684,'new_chance':0.10,'old_id':1092,'old_chance':0.05,
             'old_npc_buyback':500_000,'ground_only':True,'rate_multiplier_independent':True}
         receipt['equipment_weapons94']={str(i):p for i,p in WEAPONS.items()}
+        receipt['equipment_weapon_page']=5
         receipt['guaranteed_trophies_fix1']={'bands':[[40,49,4000],[50,59,5000],[60,69,6000],[70,79,7000]],'chance':1.0,'ground_only':True,'rate_multiplier_independent':True}
         receipt['guaranteed_trophies_fix1']['per_level_ids']={str(identity):level for identity,level in TROPHY_LEVELS.items()}
         receipt['gem_rules92']={'version':92,'multiplier':2,'all_wearables':True,

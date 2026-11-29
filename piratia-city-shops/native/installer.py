@@ -101,15 +101,19 @@ def make_overlay(cat,report):
   shop=next(s for s in cat['shops'] if s['key']=='equipment')
   actor=next(n for n in rows if n.get('script_function')=='OwnerEquipment')
   first=len(pages(shop))+1
+  merged=report.get('equipment_weapon_page')
   import csv
   with (ROOT/'item-database.csv').open(encoding='utf-8-sig') as stream:
    equipment_names={row['id']:row['name_ru'] for row in csv.DictReader(stream)}
   for i,p in report['equipment_weapons94'].items():
    identity=int(i);actor['offers'].append(identity)
-   actor['menu_pages'][i]=first if 2331<=identity<=2344 else first+1
+   actor['menu_pages'][i]=merged if merged else first if 2331<=identity<=2344 else first+1
    result['prices'][i]=p
    result['names'][i]=equipment_names.get(i,i)
-  actor.setdefault('menu_labels',{}).update({str(first):'Abaddon weapons Lv75',str(first+1):'Lv75 Drakan / Colossus / Twilight'})
+  if merged:
+   actor.setdefault('menu_labels',{})[str(merged)]='Lv75 WEAPONS: Drakan / Abaddon'
+  else:
+   actor.setdefault('menu_labels',{}).update({str(first):'Abaddon weapons Lv75',str(first+1):'Lv75 Drakan / Colossus / Twilight'})
  if report.get('scroll_drops94'):
   result['prices']['1092']=1_000_000
   result['scroll_drops94']=report['scroll_drops94']

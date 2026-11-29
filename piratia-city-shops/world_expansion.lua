@@ -62,17 +62,26 @@ if type(prior_native_buy)=="function" and type(prior_create)=="function" then
 end
 
 local equipment = OwnerNativeShops["equipment"].pages
-local weapon_page = table.getn(equipment)+1
-equipment[weapon_page] = supply_page(
-    {2331,2332,2333,2334,2335,2336,2337,2338,2339,2340,2341,2342,2343,2344},
-    {},{},"equipment")
-local drakan_page=table.getn(equipment)+1
-equipment[drakan_page]=supply_page({114,116,118,120,151,110,112},{},{},"equipment")
-local prior_equipment=OwnerEquipment
+local weapon_page=5 -- verified catalogue: Black Dragon Lv75 armour
+local weapons75={114,116,118,120,151,110,112,
+    2331,2332,2333,2334,2335,2336,2337,2338,2339,2340,2341,2342,2343,2344}
+-- Keep the existing seven stock pages and their armour intact. Put weapons in
+-- the standard weapon panel of the existing level75 page, not hidden tail rows.
+equipment[weapon_page][1]={itemtype=0,count=table.getn(weapons75),item=weapons75,price={}}
+local equipment_labels={
+    "Unsealed Lv35 - 50000 gold", "Unsealed Lv45 - 200000 gold",
+    "Unsealed Lv55 - 450000 gold", "Unsealed Lv65 - 900000 gold",
+    "Lv75 WEAPONS: Drakan / Abaddon",
+    "Advanced Black Dragon - 2500000 gold", "Chaos gloves and boots"}
 function OwnerEquipment()
-    prior_equipment()
-    Text(1,"Abaddon weapons Lv75",OwnerOpenTrade,"equipment",weapon_page)
-    Text(1,"Lv75 Drakan / Colossus / Twilight",OwnerOpenTrade,"equipment",drakan_page)
+    Talk(1,"Lv75 weapons: first option, then the Weapons tab. Armour remains in the Armour tab.")
+    for _,stock in ipairs(equipment) do stock.tp=TRADE_NOMAL end
+    Trade=equipment[weapon_page]
+    Text(1,equipment_labels[weapon_page],OwnerOpenTrade,"equipment",weapon_page)
+    for page,label in ipairs(equipment_labels) do
+        if page~=weapon_page then Text(1,label,OwnerOpenTrade,"equipment",page) end
+    end
+    Text(1,"Close",CloseTalk)
 end
 
 local masks={}
