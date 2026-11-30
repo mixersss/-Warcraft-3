@@ -199,3 +199,61 @@ class MaxForgeInstallerTests(unittest.TestCase):
             path.write_bytes(path.read_bytes()+b'local selected_socket=(action-12)%3+1')
             with self.assertRaisesRegex(ValueError,'Alpha98 Fix01'):max_forge.plan(resource)
             self.assertFalse((resource/max_forge.MODULE).exists())
+
+
+class RecompiledNpcTests(unittest.TestCase):
+    def fixture(self,root):
+        import struct
+        r=MaxForgeInstallerTests().fixture(root)
+        rows,records=max_forge.city.validate_npcs((r/personal_forge.TEXT).read_bytes(),(r/personal_forge.BINARY).read_bytes())
+        rebuilt=[]
+        for record in records:
+            record=bytearray(record);row=rows[struct.unpack_from('<I',record,4)[0]]
+            struct.pack_into('<H',record,236,int(row[2]))
+            struct.pack_into('<I',record,240,int(row[4]))
+            struct.pack_into('<H',record,260,int(row[7]) & 65535)
+            struct.pack_into('<H',record,264,int(row[9]))
+            record[266:394]=row[10].ljust(128,b'\0')
+            record[410:426]=row[12].ljust(16,b'\0');rebuilt.append(record)
+        binary=struct.pack('<I',428)+b''.join(rebuilt)
+        (r/personal_forge.BINARY).write_bytes(binary)
+        path=r/personal_forge.MARKER;receipt=json.loads(path.read_text())
+        receipt['installed_sha256'][personal_forge.BINARY.as_posix()]=max_forge.digest(binary)
+        path.write_text(json.dumps(receipt))
+        return r
+
+    def recompile(self,r,offset=52):
+        p=r/personal_forge.BINARY;b=bytearray(p.read_bytes());b[4+offset]^=1;p.write_bytes(b)
+
+    def test_only_bin_mismatch_preserves_every_old_byte_and_records_reconciliation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            r=self.fixture(Path(directory));self.recompile(r)
+            before=(r/personal_forge.BINARY).read_bytes()
+            receipt_before=json.loads((r/personal_forge.MARKER).read_text())
+            changes=max_forge.plan(r)
+            self.assertTrue(changes[r/personal_forge.BINARY].startswith(before))
+            self.assertEqual((r/personal_forge.BINARY).read_bytes(),before)
+            receipt=json.loads(changes[r/personal_forge.MARKER])
+            proof=receipt['master_forge_preserved_binary']
+            self.assertEqual(proof['preserved_input_sha256'],max_forge.digest(before))
+            self.assertEqual(proof['previous_receipt_sha256'],receipt_before['installed_sha256'][personal_forge.BINARY.as_posix()])
+            for path,raw in changes.items():path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(raw)
+            self.assertEqual(max_forge.plan(r),{})
+
+    def test_mismatch_in_another_receipt_file_is_not_accepted(self):
+        for target in (personal_forge.TEXT,personal_forge.SDK,Path('ItemInfo.txt'),Path('ItemInfo.bin')):
+            with self.subTest(target=target),tempfile.TemporaryDirectory() as directory:
+                r=self.fixture(Path(directory));self.recompile(r)
+                p=r/target;p.write_bytes(p.read_bytes()+b'\n')
+                with self.assertRaises(ValueError):max_forge.plan(r)
+                self.assertFalse((r/max_forge.MODULE).exists())
+
+    def test_changed_npc_fields_and_duplicate_ids_are_rejected(self):
+        for field in (236,240,260,264,266,410,'duplicate'):
+            with self.subTest(field=field),tempfile.TemporaryDirectory() as directory:
+                r=self.fixture(Path(directory))
+                if field=='duplicate':
+                    p=r/personal_forge.BINARY;b=p.read_bytes();p.write_bytes(b[:432]+b[4:432])
+                else:self.recompile(r,field)
+                with self.assertRaises(ValueError):max_forge.plan(r)
+                self.assertFalse((r/max_forge.MODULE).exists())

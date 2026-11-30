@@ -68,6 +68,63 @@ def safe_point():
         raise ValueError('Точка возле банкира не прошла проверку карты.')
 
 
+def validate_serialized_npcs(text,binary):
+    """Check every serialized TXT field used by the classic NPC record.
+
+    Column8 is the source region label, not stored in the 428-byte record.
+    Other base-class/runtime bytes are preserved exactly, never regenerated.
+    """
+    rows,records=city.validate_npcs(text,binary)
+    ids=[struct.unpack_from('<I',record,4)[0] for record in records]
+    if len(set(ids))!=len(ids) or set(ids)!=set(rows):
+        raise ValueError('Повтор или отсутствие ID НПС в BIN.')
+    for record in records:
+        identity=struct.unpack_from('<I',record,4)[0];row=rows[identity]
+        name=record[8:48].split(b'\0')[0]
+        checks=(name in (row[1].strip()[:39],row[1].strip()[:40]),
+                struct.unpack_from('<H',record,236)[0]==int(row[2]),
+                struct.unpack_from('<I',record,240)[0]==int(row[4]),
+                struct.unpack_from('<H',record,260)[0]==(int(row[7]) & 65535),
+                struct.unpack_from('<H',record,264)[0]==int(row[9]),
+                record[266:394].split(b'\0')[0]==row[10].strip(),
+                record[410:426].split(b'\0')[0]==row[12].strip())
+        if not all(checks):raise ValueError('TXT и BIN расходятся в параметрах НПС ID'+str(identity)+'. Нужна проверка исходных файлов.')
+    return rows,records
+
+
+def refresh_max_receipt(resource,before,after):
+    """Preserve a recompiled BIN only when its hash is the SOLE difference.
+
+    The TXT and all other receipt files must still match their recorded hashes.
+    Reconcile fully checked records while retaining every existing binary byte.
+    This exception applies only to the standalone append-only NPC installer.
+    """
+    marker=resource/forge.MARKER
+    raw=marker.read_bytes();receipt=json.loads(raw)
+    hashes=receipt.get('installed_sha256',{})
+    expected={p.as_posix() for p in (*before,Path('ItemInfo.txt'),Path('ItemInfo.bin'))}
+    if set(hashes)!=expected:raise ValueError('Журнал ревизии серверных магазинов неполный.')
+    changed=[]
+    for name,h in hashes.items():
+        path=Path(name);value=before[path] if path in before else (resource/path).read_bytes()
+        if digest(value)!=h:changed.append(path)
+    if changed!=[forge.BINARY]:
+        return forge.refresh_shop_receipt(resource,before,after)
+    validate_serialized_npcs(before[forge.TEXT],before[forge.BINARY])
+    if not after[forge.BINARY].startswith(before[forge.BINARY]):
+        raise ValueError('Установка пытается изменить существующие записи BIN. Запись остановлена.')
+    validate_serialized_npcs(after[forge.TEXT],after[forge.BINARY])
+    receipt['master_forge_preserved_binary']={
+        'previous_receipt_sha256':hashes[forge.BINARY.as_posix()],
+        'preserved_input_sha256':digest(before[forge.BINARY]),
+        'trusted_txt_sha256':hashes[forge.TEXT.as_posix()],
+        'validation':'all serialized NPC fields; unique IDs; existing BIN bytes preserved'}
+    for path,value in after.items():
+        if value!=before[path] or path==forge.BINARY:hashes[path.as_posix()]=digest(value)
+    before[forge.MARKER]=raw
+    after[forge.MARKER]=(json.dumps(receipt,ensure_ascii=False,indent=2)+'\n').encode('utf-8')
+
+
 def plan(resource):
     safe_point()
     base=(forge.SCRIPT,forge.SDK,forge.TEXT,forge.BINARY)
@@ -75,6 +132,8 @@ def plan(resource):
     if b'selected_socket=(action-12)%3+1' in before[forge.SCRIPT]:
         raise ValueError('Обнаружена неисправная Alpha98. Сначала установи Alpha98 Fix01 и проверь обычных НПС.')
     rows,records=city.validate_npcs(before[forge.TEXT],before[forge.BINARY])
+    if len({struct.unpack_from('<I',r,4)[0] for r in records})!=len(records):
+        raise ValueError('Повтор ID НПС в BIN. Запись остановлена.')
     matches=[i for i,r in rows.items() if r[11].strip()==ACTOR]
     existing=(resource/MARKER).is_file()
     if len(matches)>1 or bool(matches)!=existing:
@@ -128,7 +187,7 @@ def plan(resource):
         city.validate_npcs(after[forge.TEXT],after[forge.BINARY])
     # Verify the existing six-file shop receipt before writing; preserve its schema.
     if not (resource/forge.MARKER).is_file():raise ValueError('Нужны ранее установленные серверные магазины.')
-    forge.refresh_shop_receipt(resource,before,after)
+    refresh_max_receipt(resource,before,after)
     result={resource/p:raw for p,raw in after.items() if raw!=before[p]}
     module=module_script()
     receipt={'version':1,'npc_id':identity,'point':list(POINT),'module_sha256':digest(module),
@@ -148,6 +207,9 @@ def main():
             ensure_stopped(also_client=False)
         resource=city.locate(args.server or input('Папка GameServer или resource: '))
         changes=plan(resource)
+        marker_change=changes.get(resource/forge.MARKER)
+        if marker_change and 'master_forge_preserved_binary' in json.loads(marker_change):
+            print('BIN сверен с неизменённым TXT. Все прежние записи НПС сохраняются без перезаписи.')
         if args.apply and changes:
             sys.path.insert(0,str(ROOT/'native'))
             from installer import apply_files
