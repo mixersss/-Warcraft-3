@@ -46,7 +46,11 @@ class Economy:
    hits=math.ceil(farm['hp']/max(1,attack-farm.get('defence',0)))
    if hits>40 or hits*max(1,farm.get('attack_max',1)-defence)>hp*.35:continue
    distance=min(math.dist(position,point) for point in farm['points'])
-   ranked=choices if farm['level']<=12 else fallback
+   # Raising a repair/food budget must not send a level55 character back to
+   # level1..12 creatures solely because they exist on this map. Prefer safe
+   # near-level income kills; retain weak targets only as a real emergency
+   # fallback when none of those pass the unchanged damage/HP checks.
+   ranked=choices if farm['level']>=max(1,own.values.get(0,1)-9) else fallback
    ranked.append((distance/480+hits*2,model))
   return {model for _,model in sorted(choices or fallback)[:3]}
 

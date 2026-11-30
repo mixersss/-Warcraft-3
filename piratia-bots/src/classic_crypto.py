@@ -97,21 +97,30 @@ class Noise:
         return bytes(data)
 
 
-def packet_b(packet, key, decrypt=False):
-    if not key:
-        raise ValueError('Missing B cipher key')
-    result = bytearray()
-    for i, b in enumerate(packet):
-        k = key[i % len(key)]
+@lru_cache(maxsize=1024)
+def packet_b_tables(key, decrypt):
+    """Session-specific byte substitutions; never persist or report keys."""
+    tables=[]
+    for k in key:
         # VC2003 converts signed char to uint32 before unsigned remainder.
         rotation = ((k if k < 128 else k - 256) & 0xffffffff) % len(key) + 1
         rotation &= 7
-        if decrypt:
-            b = ((b >> rotation) | (b << (8-rotation))) & 255
-            result.append(b ^ k)
-        else:
-            b ^= k
-            result.append(((b << rotation) | (b >> (8-rotation))) & 255)
+        if decrypt:table=bytes((((b>>rotation)|(b<<(8-rotation)))&255)^k for b in range(256))
+        else:table=bytes((((b^k)<<rotation)|((b^k)>>(8-rotation)))&255 for b in range(256))
+        tables.append(table)
+    return tuple(tables)
+
+
+def packet_b(packet, key, decrypt=False):
+    if not key:
+        raise ValueError('Missing B cipher key')
+    key=bytes(key);packet=bytes(packet)
+    result=bytearray(len(packet));stride=len(key)
+    # Six C-level translations replace a Python loop over every byte of every
+    # world update in all 400 sessions. Framing/order/stateful Noise are unchanged.
+    for offset,table in enumerate(packet_b_tables(key,bool(decrypt))):
+        if offset>=len(packet):break
+        result[offset::stride]=packet[offset::stride].translate(table)
     return bytes(result)
 
 

@@ -1,0 +1,44 @@
+{
+  "reports": 399,
+  "versions": {
+    "AutoAccountsAlpha95": 399
+  },
+  "positive_session_xp_net": 264,
+  "no_xp_at_least_600_seconds": 259,
+  "median_max_decision_wall_seconds": 9.204,
+  "mean_received_frames_per_second_per_bot": 30.33,
+  "gm55_example": {
+    "session_seconds": 2898,
+    "session_xp_net": 86146,
+    "attack_requests": 12,
+    "observed_deaths_with_own_hit": 7,
+    "confirmed_revivals": 2,
+    "gold": 205,
+    "native_xp_awarded": true,
+    "level_gained": false,
+    "fairy_level": 28,
+    "fairy_full_growth": true,
+    "fruit_owned": 0,
+    "insufficient_repair_budget": true
+  },
+  "packet_b_512_byte_12000_packet_microbenchmark_cpu_seconds": {
+    "reference": 1.3253,
+    "translation_tables": 0.0276,
+    "exact_wire_bytes_verified": true,
+    "live_windows_throughput_verified": false
+  },
+  "raw_reports_bundled": false,
+  "all_xp_blocks_proven_fixed_live": false,
+  "sample_received_payload_bytes": {
+    "median": 29,
+    "mean": 65,
+    "sample_count": 385483
+  },
+  "validation": {
+    "bot_tests": 1119,
+    "passed": true,
+    "native_crypto_vectors_passed": true,
+    "stateful_packet_stream_checked": 1000,
+    "live_windows_verified": false
+  }
+}

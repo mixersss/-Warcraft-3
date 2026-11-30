@@ -21,7 +21,7 @@ from classic_wire import ProtocolError
 from headless import Client, Report, ServerError
 
 ROOT = Path(__file__).resolve().parents[1]
-BOT_VERSION = 'AutoAccountsAlpha95'
+BOT_VERSION = 'AutoAccountsAlpha96'
 
 
 def prepare_accounts(count,existing_count=0):
@@ -263,12 +263,16 @@ def main():
     stop = threading.Event()
     lock = None
     session_guard = None
+    scheduling = None
     setup_report = Report()
     setup_report.result['version'] = BOT_VERSION
     report_path = ROOT / 'bot-report.json'
     try:
         if os.name != 'nt':
             raise RuntimeError('Запускай Start-Bot.cmd на Windows-ПК, где установлен сервер.')
+        from runtime_tuning import configure
+        scheduling=configure(args.count)
+        setup_report.result['runtime_scheduling']=scheduling
         import msvcrt
         data = ROOT / 'data'
         from runtime_guard import require_population,SessionGuard
@@ -381,6 +385,8 @@ def main():
         if lock:
             lock.close()
         if session_guard:session_guard.close()
+        from runtime_tuning import restore
+        restore(scheduling)
         setup_report.write(report_path)
         print('Отчёты: bot-report.json и bot-report-01.json, 02, 03…')
         print('Папку data сохраняй на этом ПК и никому не отправляй: это данные ботов.')

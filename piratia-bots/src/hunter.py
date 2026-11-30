@@ -2671,6 +2671,7 @@ def hunt(client, seconds, stop, report, navigation, tell=print, bot_name='', cha
             if combat_wake or now>=next_think:
                 think_started=now
                 think_cpu_started=time.thread_time()
+                phase_started=time.monotonic()
                 if hasattr(navigation,'directory'):
                     navigation.directory.update(bot_name,bot_index,world.map,world.position(),world.own.values.get(0,1),time.monotonic())
                 if policy.party:
@@ -2680,7 +2681,11 @@ def hunt(client, seconds, stop, report, navigation, tell=print, bot_name='', cha
                 if policy.town:
                     completed=sum(getattr(f,'delivered',0) for f in (policy.adventure,policy.career,policy.story) if f)
                     policy.town.note_progress(policy.kills,completed)
+                policy_started=time.monotonic()
+                think_stats['before_policy_max_seconds']=max(think_stats.get('before_policy_max_seconds',0),policy_started-phase_started)
                 policy.tick()
+                policy_finished=time.monotonic()
+                think_stats['policy_max_seconds']=max(think_stats.get('policy_max_seconds',0),policy_finished-policy_started)
                 now = time.monotonic()
                 if cooperation:cooperation.tick(now)
                 if contacts:contacts.tick(now)
@@ -2709,6 +2714,7 @@ def hunt(client, seconds, stop, report, navigation, tell=print, bot_name='', cha
                 if chat_adapter:chat_adapter.tick(now)
                 public_chat.tick(now,alive and now-policy.started>=3,policy.market)
                 think_stats['cpu_seconds']=think_stats.get('cpu_seconds',0)+time.thread_time()-think_cpu_started
+                think_stats['after_policy_max_seconds']=max(think_stats.get('after_policy_max_seconds',0),time.monotonic()-policy_finished)
                 think_stats['count']+=1
                 elapsed=time.monotonic()-think_started
                 think_stats['max_seconds']=max(think_stats['max_seconds'],elapsed)

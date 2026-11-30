@@ -1,12 +1,12 @@
-"""Package cumulative Alpha95 with the revision 60 server verification tools."""
+"""Package cumulative Alpha96; server modules unchanged from Alpha95."""
 import hashlib,json,zipfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent;REPO=ROOT.parent
-OUT=REPO/'releases/piratia/complete-95';NAME='Piratia-Alpha95-Complete'
+OUT=REPO/'releases/piratia/complete-96';NAME='Piratia-Alpha96-Complete'
 
 def main():
  OUT.mkdir(parents=True,exist_ok=True);target=OUT/(NAME+'.zip');files={}
- with zipfile.ZipFile(REPO/'releases/piratia/auto-bots-95/Piratia-Auto-Bots-Alpha95.zip') as bots:
+ with zipfile.ZipFile(REPO/'releases/piratia/auto-bots-96/Piratia-Auto-Bots-Alpha96.zip') as bots:
   for name in bots.namelist():files[NAME+'/'+name.split('/',1)[1]]=bots.read(name)
  for relative in ('README.md','AGENTS.md','src/restore_shop_knowledge.py','RESTORE-BOT-SHOPS.cmd','knowledge/OWNER-EXECUTION.md','knowledge/SERVER-SHOPS-REQUEST.md','knowledge/ALPHA90.md','knowledge/ALPHA94-FIX01.md','knowledge/upgrade94-fix01-check.json'):
   raw=(REPO/'piratia-bots'/relative).read_bytes()
@@ -21,7 +21,7 @@ def main():
   files[NAME+'/'+command+'.cmd']=('@echo off\r\ncall "%~dp0server-shops\\'+inner+'.cmd"\r\n').encode()
  files[NAME+'/FIX-GEM-DESCRIPTIONS.cmd']=b'@echo off\r\ncall "%~dp0server-shops\\FIX-GEM-DESCRIPTIONS.cmd"\r\n'
  files[NAME+'/OPEN-ITEM-DATABASE.cmd']=b'@echo off\r\nstart "" "%~dp0server-shops\\native\\item-database.html"\r\n'
- files[NAME+'/START-HERE.md']=(REPO/'piratia-bots/knowledge/ALPHA95.md').read_bytes()
+ files[NAME+'/START-HERE.md']=(REPO/'piratia-bots/knowledge/ALPHA96.md').read_bytes()
  with zipfile.ZipFile(target,'w',zipfile.ZIP_DEFLATED,compresslevel=9) as archive:
   for name,raw in sorted(files.items()):
    info=zipfile.ZipInfo(name,date_time=(2026,11,15,0,0,0));info.compress_type=zipfile.ZIP_DEFLATED;archive.writestr(info,raw)
@@ -73,6 +73,7 @@ def main():
  manifest.update(cumulative_bots='Alpha94 includes Alpha93 and previous releases',bot_checks=1107,native_patch_checks=87,legacy_installer_regressions=12,alpha94={'visible_first_transfer_action':True,'confirmation_page_wired':True,'classic_sdk_rows_max':12,'empty_head_apparel_forge':True,'drakan_weapon_ids':[110,112,114,116,118,120,151],'weapon75_price':1800000,'new_scroll_id':684,'new_scroll_chance':0.10,'old_scroll_id':1092,'old_scroll_chance':0.05,'old_scroll_npc_buyback':500000,'scrolls_ground_only':True,'scrolls_rate_multiplier_independent':True,'gem_extra_chance_unchanged':0.03,'live_windows_verified':False})
  manifest.update(cumulative_bots='Alpha94 Fix01 includes Alpha94 and previous releases',native_patch_checks=89,alpha94_fix01={'weapons75_first_menu_choice':True,'weapons75_trade_page':5,'weapons75_count':21,'stock_pages':7,'menu_buttons':8,'all_armour_pages_preserved':True,'bot_page_mapping_updated':True,'client_prices_unchanged_from94':True,'live_windows_verified':False})
  manifest.update(cumulative_bots='Alpha95 includes Alpha94 Fix01 and previous releases',bot_checks=1114,native_patch_checks=89,alpha95={'audit_reports':400,'bounded_tree_detour_search':True,'route_length_camp_deadline':True,'shared_static_component_farms':True,'gun_specific_future_skill_plan':True,'actual_headwear_kind':20,'headwear_forge_and_transfer':True,'client_prices_and_drop_chances_unchanged_from94':True,'all_stalls_or_xp_blocks_fixed_live':False,'live_windows_verified':False})
- (OUT/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n');(OUT/'README.md').write_bytes((REPO/'piratia-bots/knowledge/ALPHA95.md').read_bytes())
+ manifest.update(cumulative_bots='Alpha96 includes Alpha95 and previous releases',bot_checks=1119,alpha96={'audit_reports':399,'exact_classic_b_tables':True,'large_fleet_gil_switch_seconds':.001,'near_level_essential_funding':True,'decision_phase_timing':True,'server_patch_changed':False,'live_windows_verified':False})
+ (OUT/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n');(OUT/'README.md').write_bytes((REPO/'piratia-bots/knowledge/ALPHA96.md').read_bytes())
  print(target);print(manifest['sha256'])
 if __name__=='__main__':main()
