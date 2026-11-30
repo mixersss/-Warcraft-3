@@ -49,15 +49,19 @@ def digest(raw):return hashlib.sha256(raw).hexdigest()
 def module_script():
     facts=sorted(json.loads((ROOT/'gem-rules92.json').read_text(encoding='utf-8'))['stones'],key=lambda s:int(s['stone_type']))
     if [int(s['stone_type']) for s in facts]!=list(range(1,17)):raise ValueError('Таблица 16 типов самоцветов отличается.')
-    names=['Огненный самоцвет','Самоцвет Ярости','Взрывной самоцвет','Люстриновый самоцвет',
-           'Сияющий самоцвет','Блестящий самоцвет','Теневой самоцвет','Самоцвет Духа',
-           'Самоцвет Ветра','Самоцвет Точности','Самоцвет Колосса','Самоцвет Силы',
-           'Глаз Чёрного дракона','Душа Чёрного дракона','Сердце Чёрного дракона','Самоцвет Души']
+    from native_gems import GEMS
+    facts=[stone for stone in facts if stone['item_id'] in GEMS]
+    if {s['item_id'] for s in facts}!=set(GEMS):raise ValueError('Список дроповых самоцветов отличается от таблицы эффектов.')
     rows=[]
-    for index,stone in enumerate(facts,1):
+    for stone in facts:
+        index=int(stone['stone_type'])
         stat='Мин. и макс. атака' if stone['attribute_id']==34 else stone['attribute_label']
-        rows.append(f'    [{index}]={{id={stone["item_id"]},name="{names[index-1]}",stat="{stat}"}},')
-    return (ROOT/'max_forge.lua').read_text(encoding='utf-8').replace('-- OWNER_MAX_FORGE_GEMS','\n'.join(rows)).encode('cp1251')
+        rows.append(f'    [{index}]={{id={stone["item_id"]},name="{stone["name"]}",stat="{stat}"}},')
+    order=','.join(str(s['stone_type']) for s in facts)
+    return ((ROOT/'max_forge.lua').read_text(encoding='utf-8')
+            .replace('-- OWNER_MAX_FORGE_GEMS','\n'.join(rows))
+            .replace('-- OWNER_MAX_FORGE_GEM_ORDER',order)).encode('cp1251')
+
 
 
 def safe_point():

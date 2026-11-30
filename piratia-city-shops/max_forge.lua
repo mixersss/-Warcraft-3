@@ -1,6 +1,8 @@
 -- Dedicated maximum forge. Classic Lua5.0: no modern syntax or shared menu state.
 local gems = { -- OWNER_MAX_FORGE_GEMS
 }
+local gem_order = { -- OWNER_MAX_FORGE_GEM_ORDER
+}
 local pending = {}
 local stopped = false
 local function message(role,npc,text,confirm)
@@ -121,16 +123,13 @@ local function build_menu()
     for slot=1,3 do Text(1,"Выбрать камень для гнезда "..slot,JumpPage,slot*2) end
     Text(1,"Закрыть",CloseTalk)
     for slot=1,3 do
-        for part=0,1 do
-            local page=slot*2+part
-            Talk(page,"Гнездо "..slot..": все камни сразу 9-го уровня. Вещь должна лежать в ячейке 1.")
-            for index=part*8+1,part*8+8 do
-                local gem=gems[index]
-                Text(page,gem.name.." (9)",OwnerMaxForgeAction,slot*100+index)
-            end
-            Text(page,part==0 and "Следующие камни" or "Предыдущие камни",JumpPage,part==0 and page+1 or page-1)
-            Text(page,"К гнёздам",JumpPage,1)
+        local page=slot*2
+        Talk(page,"Гнездо "..slot..": камни из дропа мобов, сразу 9-го уровня. Вещь в ячейке 1.")
+        for _,index in ipairs(gem_order) do
+            local gem=gems[index]
+            Text(page,gem.name.." ("..gem.stat..", 9)",OwnerMaxForgeAction,slot*100+index)
         end
+        Text(page,"К гнёздам",JumpPage,1)
     end
     Talk(8,"Подтверждение личной ковки")
     Text(8,"Подтвердить",OwnerMaxForgeAction,1)

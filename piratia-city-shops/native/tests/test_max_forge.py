@@ -41,7 +41,7 @@ end
 ALL_KINDS=r'''
 for _,name in ipairs({'buba','OtherPlayer'}) do
  for _,kind in ipairs({1,2,3,4,5,6,7,8,9,10,11,20,22,23,24,25,26,27,29}) do
-  for stone=1,16 do
+  for stone=9,16 do
    local c={id=1,name=name,items={[0]={id=kind==20 and 5287 or 123,kind=kind,forge=0,attrs={[26]=5}}}}
    local target=c.items[0]
    for slot=1,3 do
@@ -69,7 +69,7 @@ class MaxForgeTests(unittest.TestCase):
     def test_all_players_gems_wearables_three_identical_max_ranks(self):
         self.lua(ALL_KINDS)
 
-    def test_native_row_limit_and_all_48_choices_and_confirmation(self):
+    def test_native_row_limit_and_all_24_drop_choices_and_confirmation(self):
         self.lua(r'''
 InitPage();OwnMaxForge()
 assert(Page[1].count==5 and Page[8][2].arg==1)
@@ -81,7 +81,29 @@ for page=1,32 do
   if entry.handler==OwnerMaxForgeAction and entry.arg~=1 then choices=choices+1 end
  end
 end
-assert(choices==48)
+assert(choices==24)
+''')
+
+    def test_menu_matches_drop_ids_and_excluded_types_cannot_be_inserted(self):
+        import native_gems
+        facts=json.loads((max_forge.ROOT/'gem-rules92.json').read_text())['stones']
+        expected={int(s['stone_type']) for s in facts if s['item_id'] in native_gems.GEMS}
+        self.assertEqual(expected,set(range(9,17)))
+        self.lua(r'''
+InitPage();OwnMaxForge()
+local c={id=1,items={[0]={id=5,kind=26,forge=0,attrs={}}}}
+for stone=1,8 do
+ for slot=1,3 do assert(OwnerMaxForgeAction(c,44,slot*100+stone)==0) end
+end
+assert(c.items[0].forge==0)
+for slot=1,3 do
+ local seen={}
+ for row=2,Page[slot*2].count do
+  local e=Page[slot*2][row]
+  if e.handler==OwnerMaxForgeAction then seen[e.arg-slot*100]=true end
+ end
+ for stone=1,16 do assert((seen[stone] or false)==(stone>=9)) end
+end
 ''')
 
     def test_wrong_location_type_changed_item_expiry_and_cross_actor_rejected(self):

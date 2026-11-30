@@ -5,8 +5,8 @@ import zipfile
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parent
-OUT=ROOT.parent/'releases/piratia/master-forge-02'
-NAME='Piratia-Master-Forge-02'
+OUT=ROOT.parent/'releases/piratia/master-forge-03'
+NAME='Piratia-Master-Forge-03'
 
 
 def main():
@@ -25,8 +25,8 @@ def main():
             archive.writestr(info,raw)
     manifest={'name':NAME,'sha256':hashlib.sha256(target.read_bytes()).hexdigest(),
               'npc_name':'Master Forge','point':[2224,2706],'all_players':True,'nickname_restriction':False,
-              'free':True,'gem_types':16,'sockets':3,'gem_rank':9,'identical_gems':True,
-              'installer_revision':2,'native_patch_checks':107,'recompiled_bin_preserved_when_txt_and_other_hashes_match':True,'existing_record_bytes_preserved':True,'isolated_module':True,'lua50_verified':True,'native_sdk_registration_verified':True,
+              'free':True,'gem_types':8,'drop_item_ids':[860,861,862,863,864,865,866,1012],'sockets':3,'gem_rank':9,'identical_gems':True,
+              'installer_revision':3,'native_patch_checks':108,'recompiled_bin_preserved_when_txt_and_other_hashes_match':True,'existing_record_bytes_preserved':True,'isolated_module':True,'lua50_verified':True,'native_sdk_registration_verified':True,
               'existing_npc_records_preserved':True,'bot_data_and_client_unchanged':True,
               'live_windows_verified':False,
               'contents_sha256':{p.split('/',1)[1]:hashlib.sha256(raw).hexdigest() for p,raw in sorted(files.items())}}
