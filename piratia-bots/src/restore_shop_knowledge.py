@@ -79,7 +79,7 @@ def verify_shop_script(installer,current,catalog,receipt):
         import personal_forge
         personal=personal_forge.forge_script().encode('cp1251').replace(b'\r\n',b'\n')
         if outside.count(personal)==1:outside=outside.replace(personal,b'',1)
-        for name in ('personal-forge-alpha93.lua','personal-forge-alpha94.lua'):
+        for name in ('personal-forge-alpha93.lua','personal-forge-alpha94.lua','personal-forge-alpha98.lua'):
             frozen=Path(installer.ROOT).parent/name
             if frozen.is_file():
                 previous=frozen.read_bytes().replace(b'\r\n',b'\n')

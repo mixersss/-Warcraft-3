@@ -321,7 +321,7 @@ local function handle_action(role, npc, action)
         if action>=12 and action<=17 then
             mode=2
             material_slot=action<=14 and 2 or 3
-            selected_socket=(action-12)%3+1
+            selected_socket=action<=14 and action-11 or action-14
         end
         local plan, message = request(role, mode, material_slot, selected_socket)
         if not plan then return notice(role, npc, message) end

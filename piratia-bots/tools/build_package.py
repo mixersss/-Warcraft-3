@@ -5,8 +5,8 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT.parent / 'releases' / 'piratia' / 'auto-bots-98'
-NAME = 'Piratia-Auto-Bots-Alpha98'
+OUT = ROOT.parent / 'releases' / 'piratia' / 'auto-bots-98-fix01'
+NAME = 'Piratia-Auto-Bots-Alpha98-Fix01'
 
 
 def main():
@@ -32,7 +32,7 @@ def main():
     sources += [ROOT/'knowledge/ALPHA93.md',ROOT/'knowledge/tooltip-check93.json',ROOT/'knowledge/upgrade92-check93.json',ROOT/'knowledge/ALPHA94.md',ROOT/'knowledge/upgrade93-check94.json']
     sources += [ROOT/'knowledge/ALPHA95.md',ROOT/'knowledge/fleet-alpha93-audit95.json',ROOT/'knowledge/upgrade94-check95.json']
     sources += [ROOT/'knowledge/ALPHA96.md',ROOT/'knowledge/fleet-alpha95-audit96.json']
-    sources += [ROOT/'knowledge/ALPHA98.md',ROOT/'knowledge/ALPHA97.md',ROOT/'knowledge/LEVELING-ROUTES97.md',ROOT/'knowledge/leveling-routes97.json',ROOT/'tools/build_leveling_routes.py']
+    sources += [ROOT/'knowledge/ALPHA98-FIX01.md',ROOT/'knowledge/ALPHA98.md',ROOT/'knowledge/ALPHA97.md',ROOT/'knowledge/LEVELING-ROUTES97.md',ROOT/'knowledge/leveling-routes97.json',ROOT/'tools/build_leveling_routes.py']
     sources += [ROOT/'knowledge/leveling-audit97.json']
     sources += sorted((ROOT / 'src').glob('*.py'))
     sources += sorted((ROOT / 'src').glob('*.ps1'))
@@ -471,8 +471,9 @@ def main():
     manifest.update(alpha96={'bot_tests':1119,'audit_reports':399,'exact_classic_b_tables':True,'large_fleet_gil_switch_seconds':.001,'near_level_essential_funding':True,'decision_phase_timing':True,'server_patch_changed':False,'live_windows_verified':False},status='Alpha96: exact faster packet transforms, shorter large-fleet GIL handoffs, near-level resupply income and decision phase timing.')
     manifest.update(alpha97={'bot_tests':1135,'xp_priority_from_level':40,'level_milestones':[40,50,60,70,80],'stage_source_camps':[47,34,43,52,16],'committed_camp_plan':True,'multi_leg_hunt_routes_max_legs':5,'multi_leg_native_confirmation_required':True,'ticket_full_recovery':True,'ticket_recovery_limits_seconds':[45,300],'camp_goals_exclude_safe_zones':True,'worn_armour_repair_funding':True,'cash_scrolls_to_npc':True,'old_cash_scroll_bank_recovery':True,'current_equipment_tier_preferred':True,'gem_seller_roles':160,'argent_stall_capacity':96,'server_patch_changed':False,'live_windows_verified':False},status='Alpha97: XP-first40+, safe trip-aware camps, stable route plans, NPC scroll income, worn-armour repair and current equipment tiers; same gem seller roles.')
     manifest.update(alpha98={'bot_tests':1142,'native_tests':93,'broken_primary_sword_recovery':True,'native_attack_confirmation_required':True,'three_identical_gems':True,'independent_socket_upgrade':True,'gem_slot_cap':3,'gem_rank_cap':9,'drop_chances_unchanged':True,'live_windows_verified':False},status='Alpha98: confirmed primary sword recovery and independently upgradeable identical gems in three sockets.')
+    manifest.update(alpha98_fix01={'lua50_modulo_syntax_fixed':True,'classic_vm_regressions':True,'native_tests':95,'prior98_owned_block_recognized':True,'original98_archive_retained':True,'live_windows_verified':False},status='Alpha98 Fix01 repairs incompatible Lua5.0 syntax that prevented NPC script loading; identical gems preserved.')
     (OUT / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
-    (OUT / 'README.md').write_bytes((ROOT / 'knowledge/ALPHA98.md').read_bytes())
+    (OUT / 'README.md').write_bytes((ROOT / 'knowledge/ALPHA98-FIX01.md').read_bytes())
     print(artifact)
     print(manifest['sha256'])
 
