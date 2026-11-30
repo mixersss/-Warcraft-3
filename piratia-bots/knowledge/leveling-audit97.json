@@ -1,0 +1,24 @@
+{
+  "stage_species_map_counts": {
+    "40": 47,
+    "50": 34,
+    "60": 43,
+    "70": 52,
+    "80": 16
+  },
+  "checked_dry_combat_points": 456,
+  "all_points_in_nonconditional_spawn_source": true,
+  "world_mobs_sha256": "31404780ef4898880eb27278342d9c864e929cadbca43aad13405fc6d9cf6027",
+  "startup_spawns_sha256": "8dce3bc90f7db2f17db955c0f6e9016c8222847eda92fc16becf4e9f4572d93e",
+  "bot_tests": 1135,
+  "gem_seller_roles": 160,
+  "argent_stall_capacity": 96,
+  "multi_leg_route_limit": 5,
+  "multi_leg_state_limit": 64,
+  "native_transition_confirmation_unit_checked": true,
+  "live_windows_verified": false,
+  "watchdog_preserves_confirmed_route_progress": true,
+  "ticket_recovery_watchdog_bounded": true,
+  "bot_tests_passed": true,
+  "bot_test_seconds": 95.018
+}

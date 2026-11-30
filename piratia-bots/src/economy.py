@@ -69,6 +69,10 @@ class Economy:
   for name,seconds in self.stages:
    if position<seconds:
     desired=name if name!='income' or world.own.values.get(0,0)>=15 else 'progression'
+    # From the second profession onward, gems and NPC trophies are earned
+    # during XP hunting. Keep existing seller shifts, not separate craft/farm
+    # detours which repeatedly pull a working character back into town.
+    if world.own.values.get(0,0)>=40 and desired!='trade':desired='progression'
     if desired=='craft' and world.own.values.get(0,0)<35:desired='progression'
     if not self.busy or self.current is None:self.current=desired
     return self.current

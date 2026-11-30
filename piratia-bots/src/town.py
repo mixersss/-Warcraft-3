@@ -85,6 +85,9 @@ class Town:
             upgrade=self.gear.upgrade(w.own,identity,free)
             price=self.life.prices.get(identity,0)
             if upgrade and price>0:choices.append((row['level'],price,-upgrade[0],identity))
+        if choices and w.own.values.get(0,0)>=40:
+            affordable=[row for row in choices if row[1]<=max(0,w.own.values.get(8,0)-5000)]
+            return min(affordable or choices,key=lambda row:(-row[0],row[1],row[2],row[3]))[3]
         return min(choices)[3] if choices else None
     def equipment_savings(self):
         goal=self.equipment_goal()

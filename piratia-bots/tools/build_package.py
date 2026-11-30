@@ -5,8 +5,8 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT.parent / 'releases' / 'piratia' / 'auto-bots-96'
-NAME = 'Piratia-Auto-Bots-Alpha96'
+OUT = ROOT.parent / 'releases' / 'piratia' / 'auto-bots-97'
+NAME = 'Piratia-Auto-Bots-Alpha97'
 
 
 def main():
@@ -32,6 +32,8 @@ def main():
     sources += [ROOT/'knowledge/ALPHA93.md',ROOT/'knowledge/tooltip-check93.json',ROOT/'knowledge/upgrade92-check93.json',ROOT/'knowledge/ALPHA94.md',ROOT/'knowledge/upgrade93-check94.json']
     sources += [ROOT/'knowledge/ALPHA95.md',ROOT/'knowledge/fleet-alpha93-audit95.json',ROOT/'knowledge/upgrade94-check95.json']
     sources += [ROOT/'knowledge/ALPHA96.md',ROOT/'knowledge/fleet-alpha95-audit96.json']
+    sources += [ROOT/'knowledge/ALPHA97.md',ROOT/'knowledge/LEVELING-ROUTES97.md',ROOT/'knowledge/leveling-routes97.json',ROOT/'tools/build_leveling_routes.py']
+    sources += [ROOT/'knowledge/leveling-audit97.json']
     sources += sorted((ROOT / 'src').glob('*.py'))
     sources += sorted((ROOT / 'src').glob('*.ps1'))
     sources += sorted((ROOT / 'tests').glob('test_*.py'))
@@ -467,8 +469,9 @@ def main():
     manifest.update(alpha94={'bot_tests':1107,'native_tests':87,'legacy_tests':12,'runtime_limit':400,'new_scroll_chance':0.10,'old_scroll_chance':0.05,'old_scroll_npc_buyback':500000,'scroll_rate_independent':True,'visible_transfer_menu':True,'empty_head_apparel_forge':True,'drakan_weapons75':True,'live_windows_verified':False},status='Alpha94: visible forge transfer, clean head apparel gem forging, Drakan75 weapons and independent original-ID scroll drops.')
     manifest.update(alpha95={'bot_tests':1114,'native_tests':89,'runtime_limit':400,'audit_reports':400,'shared_static_component_farms':True,'bounded_tree_detour_search':True,'route_length_camp_deadline':True,'idle_interval_after_decision':True,'gun_specific_future_skill_plan':True,'actual_headwear_kind':20,'all_stalls_or_xp_blocks_fixed_live':False,'live_windows_verified':False},status='Alpha95: bounded shorter camp routes, route-aware deadlines, shared farm views, reduced idle contention, gun training and real type20 head apparel forging.')
     manifest.update(alpha96={'bot_tests':1119,'audit_reports':399,'exact_classic_b_tables':True,'large_fleet_gil_switch_seconds':.001,'near_level_essential_funding':True,'decision_phase_timing':True,'server_patch_changed':False,'live_windows_verified':False},status='Alpha96: exact faster packet transforms, shorter large-fleet GIL handoffs, near-level resupply income and decision phase timing.')
+    manifest.update(alpha97={'bot_tests':1135,'xp_priority_from_level':40,'level_milestones':[40,50,60,70,80],'stage_source_camps':[47,34,43,52,16],'committed_camp_plan':True,'multi_leg_hunt_routes_max_legs':5,'multi_leg_native_confirmation_required':True,'ticket_full_recovery':True,'ticket_recovery_limits_seconds':[45,300],'camp_goals_exclude_safe_zones':True,'worn_armour_repair_funding':True,'cash_scrolls_to_npc':True,'old_cash_scroll_bank_recovery':True,'current_equipment_tier_preferred':True,'gem_seller_roles':160,'argent_stall_capacity':96,'server_patch_changed':False,'live_windows_verified':False},status='Alpha97: XP-first40+, safe trip-aware camps, stable route plans, NPC scroll income, worn-armour repair and current equipment tiers; same gem seller roles.')
     (OUT / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
-    (OUT / 'README.md').write_bytes((ROOT / 'knowledge/ALPHA96.md').read_bytes())
+    (OUT / 'README.md').write_bytes((ROOT / 'knowledge/ALPHA97.md').read_bytes())
     print(artifact)
     print(manifest['sha256'])
 

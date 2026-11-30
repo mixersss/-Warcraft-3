@@ -36,6 +36,9 @@ class Vendor(Town):
    from recovery import HP_FOOD,SP_FOOD
    protected.update(set(HP_FOOD)|set(SP_FOOD)|{885,886,3094,3095,3844,3879,3880})
    if policy.market:protected.update(policy.market.gem_ids())
+  # These are explicitly NPC income goods, not stall/treasure/craft stock.
+  # Actual active mission requirements are re-added below and still protected.
+  if self.sell_surplus_loot:protected.difference_update({1000,684,1092})
   for feature in (policy.career,policy.story):
    if feature:
     protected.update(feature.needed_items())

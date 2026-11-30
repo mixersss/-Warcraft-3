@@ -100,6 +100,8 @@ class Regions:
         if self.abandoned_mine_one_component:
             for farm in self.data['garner']['farms'].values():
                 farm['points']=[p for p in farm['points'] if not self.abandoned_mine_one('garner',p)]
+        from hunt_itinerary import HuntItinerary
+        self.hunt_itinerary=HuntItinerary(self)
 
     def get(self,name):
         if name not in self.data and getattr(self,'full_regions',False) and name in self.map_catalog and self.mob_knowledge:
@@ -165,7 +167,8 @@ class Regions:
         if cached and cached[0] is region:return cached[1]
         farms={}
         for model,record in region['farms'].items():
-            points=[p for p in record['points'] if nav.land_component(p)==component]
+            points=[p for p in record['points'] if nav.land_component(p)==component
+                    and getattr(nav,'combat_allowed',lambda p:True)(p)]
             if points:farms[model]=dict(record,points=points)
         result=dict(region,farms=farms)
         with self.region_lock:

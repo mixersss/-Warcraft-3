@@ -48,9 +48,11 @@ class Bank:
         if not market:return []
         source=self.world.bag if items is None else items
         protected=market.protected(policy);reserved={};result=[]
+        income={1000,684,1092} if getattr(market,'gem_only',False) else {1000}
+        protected.difference_update(income)
         stall_stock={slot:count for _,_,count,slot in market.offers(policy)} if items is None and not self.inventory_relief and getattr(market,'keep_stall_stock',False) is True and self.world.own.values.get(0,0)>=getattr(market,'minimum_level',30) else {}
         for slot,item in sorted(source.items()):
-            if item.identity==1000:
+            if item.identity in income:
                 if items is not None and item.valid and item.identity not in protected and not item.forge and not any(item.parameters) and not any(a or b for a,b in item.instance_attributes):result.insert(0,(slot,item,item.count))
                 continue # Patchouli is NPC cash, never a bank deposit or stall reserve.
             if (not item.valid or item.identity not in market.catalog.items or item.identity in protected
@@ -93,7 +95,7 @@ class Bank:
         if self.state=='opening':
             if w.bank_ready and w.bank_revision>self.snapshot_revision:
                 self.state='open';self.patchouli_audited=True
-                if any(i.identity==1000 for _,i,_ in self.candidates(policy,w.bank)):self.mode='withdraw_patchouli'
+                if any(i.identity in ({1000,684,1092} if getattr(policy.market,'gem_only',False) else {1000}) for _,i,_ in self.candidates(policy,w.bank)):self.mode='withdraw_patchouli'
             elif now>=self.deadline:self.timeouts+=1;self.end(now,policy)
             return self.busy
         if self.pending:
@@ -111,7 +113,7 @@ class Bank:
             destination=w.bank if self.mode=='deposit' else w.bag
             capacity=w.bank_capacity if self.mode=='deposit' else w.bag_capacity
             options=self.candidates(policy,None if self.mode=='deposit' else w.bank)
-            if self.mode=='withdraw_patchouli':options=[r for r in options if r[1].identity==1000]
+            if self.mode=='withdraw_patchouli':options=[r for r in options if r[1].identity in ({1000,684,1092} if getattr(policy.market,'gem_only',False) else {1000})]
             empty=next((s for s in range(capacity or 0) if s not in destination),None)
             if (not options or empty is None or
                 (self.mode=='deposit' and self.inventory_relief and (w.bag_capacity or 0)-len(w.bag)>=6) or
@@ -132,7 +134,7 @@ class Bank:
         withdraw=(w.own.values.get(0,0)>=getattr(policy.market,'minimum_level',30) and w.skills.get(241,{}).get('level',0)
                   and policy.market.next_shift is not None and now>=policy.market.next_shift
                   and not policy.market.offers(policy) and free>6)
-        recover_patchouli=bool(free>2 and (any(i.identity==1000 for _,i,_ in self.candidates(policy,w.bank))
+        recover_patchouli=bool(free>2 and (any(i.identity in ({1000,684,1092} if getattr(policy.market,'gem_only',False) else {1000}) for _,i,_ in self.candidates(policy,w.bank))
                               or self.patchouli_audit and not self.patchouli_audited and now-policy.started>=900))
         if recover_patchouli:deposit=False;withdraw=True
         if not deposit and not withdraw:

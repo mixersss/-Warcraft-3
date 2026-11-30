@@ -9,7 +9,8 @@ class ProgressMonitor:
         self.farm_search=None;self.farm_search_advanced_at=None
     def fast_tick(self,now,policy):
         w=policy.world;own=w.own;target=w.entities.get(policy.target)
-        signature=(tuple(own.values.get(i) for i in (0,15,4,7,8,13)),
+        travel=getattr(policy,'hunt_travel',None)
+        signature=(w.map,getattr(travel,'confirmed',0),tuple(own.values.get(i) for i in (0,15,4,7,8,13)),
                    tuple(sorted((i,s.get('level')) for i,s in w.skills.items())),
                    tuple(sorted(own.equipment.items())),
                    tuple((s,i.identity,i.count) for s,i in sorted(w.bag.items())))
@@ -25,6 +26,9 @@ class ProgressMonitor:
             self.anchor=point;self.since=now
         self.idle_seconds=max(0,now-(self.since if self.since is not None else now))
         if policy.transaction_busy():self.reason='ждёт штатное подтверждение операции';return
+        ticket=getattr(travel,'ticket_recovery',None)
+        if policy.resting and ticket and now-ticket[1]<300 and now-ticket[3]<45:
+            self.reason='подтверждённо восстанавливает полные HP/SP перед билетом';return
         goal=policy.search_goal
         started=policy.search_started
         deadline=policy.search_deadline

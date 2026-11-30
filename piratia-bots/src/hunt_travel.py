@@ -22,12 +22,15 @@ class HuntTravel:
   self.hunt_options=[]
   self.approach_clock=None;self.mine_requests=0;self.mine_arrivals=0;self.last_arrival=None
   self.requests=0;self.confirmed=0;self.timeouts=0;self.reason='';self.clock=0;self.target_started=0
+  self.journey=None
+  self.ticket_recovery=None
  @property
  def busy(self):return bool(self.context or self.pending)
  def mine_approach(self):
   plan=self.plan
-  return bool(plan and plan['kind']=='event' and plan['to_map']=='eastgoaf' and 'Mine' in plan.get('name','')
-              and not plan.get('mine_exit') and not self.purchase_goals())
+  return bool(plan and not self.purchase_goals() and (plan.get('onward_hunt') or
+              (plan['kind']=='event' and plan['to_map']=='eastgoaf' and 'Mine' in plan.get('name','')
+               and not plan.get('mine_exit'))))
  def count(self,identity):return sum(i.count for i in self.world.bag.values() if i.identity==identity and i.valid)
  def purchase_goals(self):
   w=self.world
@@ -115,7 +118,7 @@ class HuntTravel:
   estimate=projected_combat(own,mob)
   if estimate is None:return 0
   reward,seconds,incoming=estimate
-  if incoming>own.values.get(31,1)*.85:return 0
+  if incoming>own.values.get(31,1)*(.65 if level>=40 else .85):return 0
   observed=getattr(policy.learning,'base_combat_rate',lambda *args:None)(model,level)
   return observed if observed is not None else reward/seconds
  def settling_site(self,now,policy):
@@ -165,6 +168,11 @@ class HuntTravel:
                    for model,points in sites.items()),default=(0,None))
   return dict(plan,model=model,landing_camps=[(plan['arrival_cm'],[point for _,point in sites[model]])]) if score>0 else None
  def choose(self,now,policy,returning=False,alternative_to=None,resume=None):
+  graph=getattr(self.regions,'hunt_itinerary',None)
+  if not returning and self.journey and graph:
+   onward=graph.find(self,policy,now)
+   if onward:return onward
+   self.journey=None
   w=self.world;rows=[];landings={}
   if not returning:self.hunt_options=[]
   level=w.own.values.get(0,1)
@@ -231,7 +239,7 @@ class HuntTravel:
    choices.append((score,dict(route,landing_camps=landing_camps),model))
    if len(choices)==3:break
   if not choices:
-   return None
+   return graph.find(self,policy,now) if graph and not returning else None
   current=max((rate(m) for m,d in self.nearby(w.map,w.own.position) if d<5000),default=0)
   last=getattr(policy.learning,'last_progress_at',None)
   if last is not None and now-last<180:choices=[row for row in choices if row[0]>=current*1.2]
@@ -243,9 +251,34 @@ class HuntTravel:
   self.preferred_model=model
   return dict(route,model=model,returning=returning,walking_alternative=bool(alternative_to))
  def abort(self,now,reason):
+  self.journey=None
+  self.ticket_recovery=None
   if self.plan:self.blocked[self.route_key(self.plan)]=now+900
   self.context=None;self.pending=None;self.plan=None;self.preferred_model=None;self.approach_clock=None
   self.next_check=now+60;self.reason=reason+'; продолжает доступную охоту'
+ def prepare_ticket(self,now,policy):
+  plan=self.plan
+  if not plan or plan['kind']!='ticket':return True
+  own=self.world.own
+  values=own.values.get(1,0),own.values.get(2,0)
+  full=all(own.values.get(a,0)>=own.values.get(b,1) for a,b in ((1,31),(2,32)))
+  if full:
+   if self.ticket_recovery:self.target_started=now
+   self.ticket_recovery=None
+   return True
+  if plan.get('walking_alternative'):
+   self.abort(now,'Билет требует полные HP/SP');return False
+  key=self.route_key(plan)
+  if not self.ticket_recovery or self.ticket_recovery[0]!=key:
+   self.ticket_recovery=(key,now,values,now)
+  _,started,previous,advanced=self.ticket_recovery
+  if any(a>b for a,b in zip(values,previous)):advanced=now
+  self.ticket_recovery=(key,started,values,advanced)
+  if now-started>=300 or now-advanced>=45:
+   self.abort(now,'Нет подтверждённого восстановления для билета');return False
+  policy.resting=True;policy.mana_resting=True
+  self.reason='Восстанавливает полные HP/SP для собственного билета'
+  return False
  def observe(self,command,payload,now):
   if command!=802 or not self.context or not self.plan:return False
   r=Reader(payload);npc,page=r.long(),r.byte();r.string_bytes();n=r.byte()
@@ -305,6 +338,10 @@ class HuntTravel:
   if self.pending:
    plan=self.plan;points=plan.get('arrival_options',[plan['arrival_cm']])
    moved=w.map==plan['to_map'] and any(math.dist(w.own.position,p)<=2500 for p in points)
+   if moved and plan.get('onward_hunt'):
+    graph=self.regions.hunt_itinerary
+    moved=bool(graph.component(w.map,tuple(w.own.position)) and
+               graph.component(w.map,tuple(w.own.position))==graph.component(plan['to_map'],tuple(plan['arrival_cm'])))
    if moved and plan.get('mine_exit'):
     moved=policy.nav.land_component(w.own.position)==plan['arrival_component']
    if moved and plan.get('deep_mine'):
@@ -321,7 +358,11 @@ class HuntTravel:
     if plan.get('landing_camps'):
      _,points=min(plan['landing_camps'],key=lambda row:math.dist(w.own.position,row[0]))
      self.site_camp=(w.map,plan['model'],tuple(map(tuple,points)))
-    self.site_until=now+600;self.next_check=now+(600 if plan.get('model') else 60);self.reason='Прибытие к новой точке подтверждено сервером';return False
+    self.site_until=now+600;self.next_check=now+(600 if plan.get('model') else 60)
+    if plan.get('onward_hunt'):
+     if plan.get('model'):self.journey=None
+     else:self.next_check=now
+    self.reason='Прибытие к новой точке подтверждено сервером';return False
    if now>=self.pending['deadline']:self.timeouts+=1;self.abort(now,'Переход не подтверждён')
    return self.busy
   if self.context:
@@ -342,7 +383,7 @@ class HuntTravel:
   if w.own.values.get(0,0)<20:return False
   if any(i[0] in (1000,4915,684,1092,860,861,862,863,864,865,866,1012) and math.dist(policy.position(now),i[2])<=2000 and now-i[5]<5 for i in w.items.values()):return False
   returning=self.needs_town(policy,now)
-  if not returning and not self.plan:
+  if not returning and not self.plan and not self.journey:
    self.plan=self.deeper_mine_plan(now,policy)
    if self.plan:
     self.preferred_model=self.plan['model'];self.target_started=now
@@ -401,13 +442,10 @@ class HuntTravel:
    self.reason='Ожидает покупку билетов; доступна местная охота';return False
   plan=self.plan;self.reason='Переход к точке прокачки: '+plan['name']
   if plan['kind']=='ticket':
+   if not self.prepare_ticket(now,policy):return False
    if now-self.target_started>=120:
     self.abort(now,'Истекло время подготовки билета');return False
    slot=next(s for s,i in w.bag.items() if i.identity==plan['item_id'] and i.valid)
-   if any(w.own.values.get(a,0)<w.own.values.get(b,1) for a,b in ((1,31),(2,32))):
-    if plan.get('walking_alternative'):
-     self.abort(now,'Билет требует полные HP/SP');return False
-    policy.resting=True;policy.mana_resting=True;self.reason='Восстанавливает HP/SP для собственного билета';return False
    from hunter import action_header
    before=self.count(plan['item_id'])
    policy.emit(action_header(w.own_id,policy.sequence,11)+struct.pack('>hh',slot,-1));self.requests+=1

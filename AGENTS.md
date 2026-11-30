@@ -210,3 +210,5 @@
 - Piratia Alpha95: see piratia-bots/knowledge/ALPHA95.md and local AGENTS for bounded camp routing/shared planning/idle scheduling and actual type20 head apparel correction. Preserve 400 identities/data, published old archives, owner files private; live fleet improvement pending owner verification.
 
 - Piratia Alpha96 bot-only update: see local AGENTS and knowledge/ALPHA96.md. Exact faster classic packet B codec, >=64worker1msGIL, near-level emergency income instead of forced1–12 mobs, phase timing;1119tests passed. Keep95server unchanged and all identities/data. No live level-up claim.
+
+- Piratia Alpha97 owner now prioritises earned40+LV over optional craft/story: see local AGENTS and knowledge/ALPHA97.md. Stable safe camps, bounded multi-leg routes/native confirmation, full-resource ticket recovery, worn-armour repair funding, NPC cashscroll sales/bank recovery, current-tier gear; keep160sellerroles/96Argentcap/400identities and server95 unchanged. No live Windows progression guarantee.

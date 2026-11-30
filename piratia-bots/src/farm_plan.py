@@ -36,6 +36,10 @@ def projected_combat(own,mob,hp=None,level=None):
  return reward/xp_level_divisor(values.get(0,1),level or mob['level']),hits*interval,incoming
 
 class HuntLearning:
+ def comfortable(self,own,record):
+  if own.values.get(0,1)<40:return True
+  estimate=projected_combat(own,record)
+  return estimate is None or estimate[2]<=max(1,own.values.get(31,1))*.65
  def __init__(self,seed):
   digest=hashlib.sha256(str(seed).encode()).digest();self.seed=int.from_bytes(digest[:8],'big')
   self.profile=PROFILES[self.seed%len(PROFILES)];self.rng=random.Random(self.seed)
@@ -168,7 +172,7 @@ class HuntLearning:
   for model,r in self.farms_in_band(region,max(1,level-PREFERRED_LEVEL_GAP),level+MAX_HUNT_LEVEL_ABOVE):
    if (r.get('territory',0)==0 and r['points'] and r.get('base_xp',1)>0
        and not self.blocked(int(model),now) and not self.dangerous(int(model),now)
-       and r['hp']<=hp*self.profile[3]):
+       and r['hp']<=hp*self.profile[3] and self.comfortable(own,r)):
     return max(1,level-PREFERRED_LEVEL_GAP)
   return max(1,level-MAX_RECOVERY_LEVEL_GAP)
  def admissible(self,region,own,now,recovery=False):
@@ -179,6 +183,7 @@ class HuntLearning:
    model=int(model);row=self.rows.get(str(model),{})
    if record.get('territory',0)!=0 or not record['points'] or record.get('base_xp',1)<=0 or self.blocked(model,now) or self.dangerous(model,now):continue
    if not row.get('wins') and record['hp']>maximum*self.profile[3]:continue
+   if not self.comfortable(own,record):continue
    result.add(model)
   return result-self.inefficient(region,result,level)
  def inefficient(self,region,models,level):
@@ -214,10 +219,14 @@ class HuntLearning:
                  and region['farms'][str(m)].get('territory',0)==0
                  and region['farms'][str(m)]['level']<=level+MAX_HUNT_LEVEL_ABOVE}
   idle_trial=now-self.last_progress_at>=90 and now>=self.next_idle_probe
-  signature=(own.values.get(0,1),own.values.get(4,0),tuple(sorted(own.equipment.items())),fallback,id(region))
-  if hold and self.selected and self.signature==signature:return set(self.selected)
+  # The legacy fallback flag no longer changes candidate rules. Including it
+  # caused ordinary/opportunity scans to invalidate each other's plan.
+  signature=(own.values.get(0,1),own.values.get(4,0),tuple(sorted(own.equipment.items())),id(region))
+  selection_valid=all(not self.blocked(m,now) and not self.dangerous(m,now)
+                      and self.comfortable(own,region['farms'][str(m)]) for m in self.selected)
+  if hold and self.selected and self.signature==signature and selection_valid:return set(self.selected)
   self.region_reference=region # Keep the identity alive while its cache is used.
-  if signature==self.signature and now<self.until and not idle_trial:return set(self.selected)
+  if signature==self.signature and now<self.until and not idle_trial and selection_valid:return set(self.selected)
   if self.signature and signature[:3]!=self.signature[:3]:self.avoid.clear();self.danger_until.clear()
   self.signature=signature;max_hp=max(1,own.values.get(31,1))
   floor=self.minimum_farm_level(region,own,now)
@@ -240,7 +249,15 @@ class HuntLearning:
    estimate=projected_combat(own,record)
    if estimate:
     reward,seconds,incoming=estimate
-    efficiency=reward/(seconds*(1+incoming/max_hp))
+    if level>=40:
+     if incoming>max_hp*.65:continue
+     # Amortise an actual hunting session over20kills, including the return
+     # journey and recovery cost; a remote high-XP mob must earn its travel.
+     travel_seconds=(min(math.dist(position,p) for p in record['points'])/
+                     max(100,own.values.get(44,480))) if position is not None else 0
+     efficiency=reward/(seconds*(1+incoming/max_hp)+travel_seconds*2/20)
+    else:
+     efficiency=reward/(seconds*(1+incoming/max_hp))
     base*=max(.15,min(3,math.sqrt(efficiency)))
    elif record.get('base_xp') is not None:
     efficiency=record['base_xp']/xp_level_divisor(level,ml)/max(1,record['hp'])

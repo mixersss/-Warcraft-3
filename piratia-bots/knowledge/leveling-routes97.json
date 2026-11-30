@@ -1,0 +1,6547 @@
+{
+  "version": 97,
+  "stages": {
+    "40": [
+      {
+        "model": 107,
+        "name": "Treant",
+        "level": 48,
+        "map": "garner",
+        "hp": 2800,
+        "base_xp": 1897,
+        "spawn_count": 105,
+        "points_cm": [
+          [
+            79350,
+            185950
+          ],
+          [
+            81750,
+            185850
+          ],
+          [
+            84150,
+            185850
+          ]
+        ],
+        "coordinates": [
+          [
+            793.5,
+            1859.5
+          ],
+          [
+            817.5,
+            1858.5
+          ],
+          [
+            841.5,
+            1858.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 248,
+        "name": "Elite Tribal Warrior",
+        "level": 46,
+        "map": "garner",
+        "hp": 3222,
+        "base_xp": 1700,
+        "spawn_count": 95,
+        "points_cm": [
+          [
+            28450,
+            209350
+          ],
+          [
+            42950,
+            215150
+          ],
+          [
+            60350,
+            209350
+          ]
+        ],
+        "coordinates": [
+          [
+            284.5,
+            2093.5
+          ],
+          [
+            429.5,
+            2151.5
+          ],
+          [
+            603.5,
+            2093.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 503,
+        "name": "Dark Mud Monster",
+        "level": 49,
+        "map": "garner",
+        "hp": 3037,
+        "base_xp": 2001,
+        "spawn_count": 67,
+        "points_cm": [
+          [
+            54150,
+            183250
+          ],
+          [
+            59750,
+            194450
+          ],
+          [
+            65350,
+            208450
+          ]
+        ],
+        "coordinates": [
+          [
+            541.5,
+            1832.5
+          ],
+          [
+            597.5,
+            1944.5
+          ],
+          [
+            653.5,
+            2084.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 500,
+        "name": "Wolf",
+        "level": 41,
+        "map": "garner",
+        "hp": 2462,
+        "base_xp": 1264,
+        "spawn_count": 50,
+        "points_cm": [
+          [
+            70350,
+            283750
+          ],
+          [
+            74350,
+            283850
+          ],
+          [
+            78550,
+            281750
+          ]
+        ],
+        "coordinates": [
+          [
+            703.5,
+            2837.5
+          ],
+          [
+            743.5,
+            2838.5
+          ],
+          [
+            785.5,
+            2817.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 271,
+        "name": "Werewolf Warrior",
+        "level": 42,
+        "map": "garner",
+        "hp": 1900,
+        "base_xp": 1345,
+        "spawn_count": 50,
+        "points_cm": [
+          [
+            70350,
+            283750
+          ],
+          [
+            74350,
+            283850
+          ],
+          [
+            78550,
+            281750
+          ]
+        ],
+        "coordinates": [
+          [
+            703.5,
+            2837.5
+          ],
+          [
+            743.5,
+            2838.5
+          ],
+          [
+            785.5,
+            2817.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 37,
+        "name": "Pumpkin Knight",
+        "level": 46,
+        "map": "garner",
+        "hp": 2800,
+        "base_xp": 1700,
+        "spawn_count": 50,
+        "points_cm": [
+          [
+            56550,
+            280150
+          ],
+          [
+            59350,
+            292750
+          ],
+          [
+            64950,
+            280150
+          ]
+        ],
+        "coordinates": [
+          [
+            565.5,
+            2801.5
+          ],
+          [
+            593.5,
+            2927.5
+          ],
+          [
+            649.5,
+            2801.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 517,
+        "name": "Cumbersome Yeti",
+        "level": 44,
+        "map": "darkblue",
+        "hp": 4360,
+        "base_xp": 1516,
+        "spawn_count": 48,
+        "points_cm": [
+          [
+            274350,
+            51150
+          ],
+          [
+            278550,
+            53950
+          ],
+          [
+            282750,
+            58150
+          ]
+        ],
+        "coordinates": [
+          [
+            2743.5,
+            511.5
+          ],
+          [
+            2785.5,
+            539.5
+          ],
+          [
+            2827.5,
+            581.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 253,
+        "name": "Mud Monster",
+        "level": 36,
+        "map": "garner",
+        "hp": 1380,
+        "base_xp": 1088,
+        "spawn_count": 45,
+        "points_cm": [
+          [
+            87650,
+            266150
+          ],
+          [
+            91050,
+            271250
+          ],
+          [
+            94450,
+            279650
+          ]
+        ],
+        "coordinates": [
+          [
+            876.5,
+            2661.5
+          ],
+          [
+            910.5,
+            2712.5
+          ],
+          [
+            944.5,
+            2796.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 194,
+        "name": "Snowman",
+        "level": 43,
+        "map": "darkblue",
+        "hp": 4000,
+        "base_xp": 1429,
+        "spawn_count": 44,
+        "points_cm": [
+          [
+            252350,
+            41150
+          ],
+          [
+            257550,
+            41150
+          ],
+          [
+            262750,
+            41050
+          ]
+        ],
+        "coordinates": [
+          [
+            2523.5,
+            411.5
+          ],
+          [
+            2575.5,
+            411.5
+          ],
+          [
+            2627.5,
+            410.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 249,
+        "name": "Tribal Villager",
+        "level": 43,
+        "map": "garner",
+        "hp": 2844,
+        "base_xp": 1429,
+        "spawn_count": 44,
+        "points_cm": [
+          [
+            78650,
+            227950
+          ],
+          [
+            81050,
+            227950
+          ],
+          [
+            83550,
+            227850
+          ]
+        ],
+        "coordinates": [
+          [
+            786.5,
+            2279.5
+          ],
+          [
+            810.5,
+            2279.5
+          ],
+          [
+            835.5,
+            2278.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 195,
+        "name": "Cumbersome Yeti",
+        "level": 45,
+        "map": "darkblue",
+        "hp": 3500,
+        "base_xp": 1606,
+        "spawn_count": 44,
+        "points_cm": [
+          [
+            281150,
+            40250
+          ],
+          [
+            283550,
+            47450
+          ],
+          [
+            287150,
+            43850
+          ]
+        ],
+        "coordinates": [
+          [
+            2811.5,
+            402.5
+          ],
+          [
+            2835.5,
+            474.5
+          ],
+          [
+            2871.5,
+            438.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 270,
+        "name": "Undead Archer",
+        "level": 45,
+        "map": "darkblue",
+        "hp": 1900,
+        "base_xp": 1606,
+        "spawn_count": 44,
+        "points_cm": [
+          [
+            269350,
+            40250
+          ],
+          [
+            272950,
+            40250
+          ],
+          [
+            276550,
+            40150
+          ]
+        ],
+        "coordinates": [
+          [
+            2693.5,
+            402.5
+          ],
+          [
+            2729.5,
+            402.5
+          ],
+          [
+            2765.5,
+            401.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 502,
+        "name": "Elite Skeletal Archer",
+        "level": 47,
+        "map": "darkblue",
+        "hp": 3267,
+        "base_xp": 1797,
+        "spawn_count": 41,
+        "points_cm": [
+          [
+            260650,
+            33750
+          ],
+          [
+            267650,
+            36550
+          ],
+          [
+            274650,
+            39350
+          ]
+        ],
+        "coordinates": [
+          [
+            2606.5,
+            337.5
+          ],
+          [
+            2676.5,
+            365.5
+          ],
+          [
+            2746.5,
+            393.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 516,
+        "name": "Cumbersome Snowman",
+        "level": 41,
+        "map": "darkblue",
+        "hp": 3556,
+        "base_xp": 1264,
+        "spawn_count": 40,
+        "points_cm": [
+          [
+            243750,
+            44650
+          ],
+          [
+            246150,
+            44650
+          ],
+          [
+            248550,
+            44650
+          ]
+        ],
+        "coordinates": [
+          [
+            2437.5,
+            446.5
+          ],
+          [
+            2461.5,
+            446.5
+          ],
+          [
+            2485.5,
+            446.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 86,
+        "name": "Needle of Stramonium",
+        "level": 42,
+        "map": "garner",
+        "hp": 5000,
+        "base_xp": 1345,
+        "spawn_count": 38,
+        "points_cm": [
+          [
+            78650,
+            237550
+          ],
+          [
+            81150,
+            237450
+          ],
+          [
+            83450,
+            237550
+          ]
+        ],
+        "coordinates": [
+          [
+            786.5,
+            2375.5
+          ],
+          [
+            811.5,
+            2374.5
+          ],
+          [
+            834.5,
+            2375.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 271,
+        "name": "Werewolf Warrior",
+        "level": 42,
+        "map": "darkblue",
+        "hp": 1900,
+        "base_xp": 1345,
+        "spawn_count": 38,
+        "points_cm": [
+          [
+            252350,
+            51150
+          ],
+          [
+            257550,
+            51150
+          ],
+          [
+            262750,
+            51150
+          ]
+        ],
+        "coordinates": [
+          [
+            2523.5,
+            511.5
+          ],
+          [
+            2575.5,
+            511.5
+          ],
+          [
+            2627.5,
+            511.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 243,
+        "name": "Ninja Mole",
+        "level": 38,
+        "map": "eastgoaf",
+        "hp": 600,
+        "base_xp": 1249,
+        "spawn_count": 36,
+        "points_cm": [
+          [
+            19150,
+            1150
+          ],
+          [
+            23850,
+            2750
+          ],
+          [
+            27050,
+            9150
+          ]
+        ],
+        "coordinates": [
+          [
+            191.5,
+            11.5
+          ],
+          [
+            238.5,
+            27.5
+          ],
+          [
+            270.5,
+            91.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 37,
+        "name": "Pumpkin Knight",
+        "level": 46,
+        "map": "eastgoaf",
+        "hp": 2800,
+        "base_xp": 1700,
+        "spawn_count": 36,
+        "points_cm": [
+          [
+            37350,
+            1850
+          ],
+          [
+            41850,
+            6350
+          ],
+          [
+            44850,
+            12350
+          ]
+        ],
+        "coordinates": [
+          [
+            373.5,
+            18.5
+          ],
+          [
+            418.5,
+            63.5
+          ],
+          [
+            448.5,
+            123.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 132,
+        "name": "Ferocious Scorpion",
+        "level": 38,
+        "map": "darkblue",
+        "hp": 900,
+        "base_xp": 1249,
+        "spawn_count": 35,
+        "points_cm": [
+          [
+            233850,
+            50650
+          ],
+          [
+            235050,
+            59150
+          ],
+          [
+            238650,
+            51950
+          ]
+        ],
+        "coordinates": [
+          [
+            2338.5,
+            506.5
+          ],
+          [
+            2350.5,
+            591.5
+          ],
+          [
+            2386.5,
+            519.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 277,
+        "name": "Fearsome Tortoise",
+        "level": 38,
+        "map": "garner",
+        "hp": 1128,
+        "base_xp": 1249,
+        "spawn_count": 35,
+        "points_cm": [
+          [
+            90650,
+            254150
+          ],
+          [
+            94550,
+            258050
+          ],
+          [
+            98450,
+            261950
+          ]
+        ],
+        "coordinates": [
+          [
+            906.5,
+            2541.5
+          ],
+          [
+            945.5,
+            2580.5
+          ],
+          [
+            984.5,
+            2619.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 253,
+        "name": "Mud Monster",
+        "level": 36,
+        "map": "eastgoaf",
+        "hp": 1380,
+        "base_xp": 1088,
+        "spawn_count": 31,
+        "points_cm": [
+          [
+            3150,
+            5950
+          ],
+          [
+            7850,
+            4450
+          ],
+          [
+            11050,
+            4350
+          ]
+        ],
+        "coordinates": [
+          [
+            31.5,
+            59.5
+          ],
+          [
+            78.5,
+            44.5
+          ],
+          [
+            110.5,
+            43.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 127,
+        "name": "Slowpoke Snail",
+        "level": 35,
+        "map": "garner",
+        "hp": 1320,
+        "base_xp": 1014,
+        "spawn_count": 31,
+        "points_cm": [
+          [
+            120150,
+            268150
+          ],
+          [
+            121350,
+            276550
+          ],
+          [
+            123850,
+            271750
+          ]
+        ],
+        "coordinates": [
+          [
+            1201.5,
+            2681.5
+          ],
+          [
+            1213.5,
+            2765.5
+          ],
+          [
+            1238.5,
+            2717.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 140,
+        "name": "Thickskin Lizard",
+        "level": 39,
+        "map": "garner",
+        "hp": 1137,
+        "base_xp": 1334,
+        "spawn_count": 28,
+        "points_cm": [
+          [
+            68350,
+            263450
+          ],
+          [
+            70950,
+            273850
+          ],
+          [
+            74850,
+            268650
+          ]
+        ],
+        "coordinates": [
+          [
+            683.5,
+            2634.5
+          ],
+          [
+            709.5,
+            2738.5
+          ],
+          [
+            748.5,
+            2686.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 297,
+        "name": "Crazy Sheep",
+        "level": 37,
+        "map": "darkblue",
+        "hp": 1113,
+        "base_xp": 1167,
+        "spawn_count": 25,
+        "points_cm": [
+          [
+            220550,
+            55450
+          ],
+          [
+            224450,
+            58050
+          ],
+          [
+            228350,
+            60650
+          ]
+        ],
+        "coordinates": [
+          [
+            2205.5,
+            554.5
+          ],
+          [
+            2244.5,
+            580.5
+          ],
+          [
+            2283.5,
+            606.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 204,
+        "name": "Rock Golem",
+        "level": 40,
+        "map": "garner",
+        "hp": 1506,
+        "base_xp": 1424,
+        "spawn_count": 24,
+        "points_cm": [
+          [
+            63350,
+            253450
+          ],
+          [
+            65950,
+            261250
+          ],
+          [
+            69850,
+            257350
+          ]
+        ],
+        "coordinates": [
+          [
+            633.5,
+            2534.5
+          ],
+          [
+            659.5,
+            2612.5
+          ],
+          [
+            698.5,
+            2573.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 128,
+        "name": "Stinging Beak",
+        "level": 37,
+        "map": "garner",
+        "hp": 1113,
+        "base_xp": 1167,
+        "spawn_count": 24,
+        "points_cm": [
+          [
+            83650,
+            254150
+          ],
+          [
+            89250,
+            276550
+          ],
+          [
+            97650,
+            265350
+          ]
+        ],
+        "coordinates": [
+          [
+            836.5,
+            2541.5
+          ],
+          [
+            892.5,
+            2765.5
+          ],
+          [
+            976.5,
+            2653.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 269,
+        "name": "Skeletal Archer",
+        "level": 36,
+        "map": "darkblue",
+        "hp": 1108,
+        "base_xp": 1088,
+        "spawn_count": 24,
+        "points_cm": [
+          [
+            220550,
+            43150
+          ],
+          [
+            224150,
+            47950
+          ],
+          [
+            228950,
+            44350
+          ]
+        ],
+        "coordinates": [
+          [
+            2205.5,
+            431.5
+          ],
+          [
+            2241.5,
+            479.5
+          ],
+          [
+            2289.5,
+            443.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 501,
+        "name": "Steel-shell Snail",
+        "level": 44,
+        "map": "darkblue",
+        "hp": 2907,
+        "base_xp": 1516,
+        "spawn_count": 22,
+        "points_cm": [
+          [
+            268450,
+            62250
+          ],
+          [
+            272050,
+            66850
+          ],
+          [
+            275650,
+            64650
+          ]
+        ],
+        "coordinates": [
+          [
+            2684.5,
+            622.5
+          ],
+          [
+            2720.5,
+            668.5
+          ],
+          [
+            2756.5,
+            646.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 530,
+        "name": "Infant Icy Dragon",
+        "level": 47,
+        "map": "darkblue",
+        "hp": 3267,
+        "base_xp": 1797,
+        "spawn_count": 22,
+        "points_cm": [
+          [
+            280150,
+            62250
+          ],
+          [
+            283750,
+            62250
+          ],
+          [
+            287350,
+            62250
+          ]
+        ],
+        "coordinates": [
+          [
+            2801.5,
+            622.5
+          ],
+          [
+            2837.5,
+            622.5
+          ],
+          [
+            2873.5,
+            622.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 504,
+        "name": "Great Polar Bear",
+        "level": 49,
+        "map": "darkblue",
+        "hp": 4387,
+        "base_xp": 2001,
+        "spawn_count": 22,
+        "points_cm": [
+          [
+            305850,
+            64850
+          ],
+          [
+            308250,
+            67250
+          ],
+          [
+            311850,
+            66050
+          ]
+        ],
+        "coordinates": [
+          [
+            3058.5,
+            648.5
+          ],
+          [
+            3082.5,
+            672.5
+          ],
+          [
+            3118.5,
+            660.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 144,
+        "name": "Snowy Tusk Boar",
+        "level": 39,
+        "map": "darkblue",
+        "hp": 1137,
+        "base_xp": 1334,
+        "spawn_count": 20,
+        "points_cm": [
+          [
+            268350,
+            40250
+          ],
+          [
+            274950,
+            40250
+          ],
+          [
+            281550,
+            40250
+          ]
+        ],
+        "coordinates": [
+          [
+            2683.5,
+            402.5
+          ],
+          [
+            2749.5,
+            402.5
+          ],
+          [
+            2815.5,
+            402.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 244,
+        "name": "Water Fairy",
+        "level": 49,
+        "map": "darkblue",
+        "hp": 3375,
+        "base_xp": 2001,
+        "spawn_count": 20,
+        "points_cm": [
+          [
+            292550,
+            54150
+          ],
+          [
+            297350,
+            55350
+          ],
+          [
+            302150,
+            56550
+          ]
+        ],
+        "coordinates": [
+          [
+            2925.5,
+            541.5
+          ],
+          [
+            2973.5,
+            553.5
+          ],
+          [
+            3021.5,
+            565.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 259,
+        "name": "Polar Bear",
+        "level": 38,
+        "map": "darkblue",
+        "hp": 1128,
+        "base_xp": 1249,
+        "spawn_count": 18,
+        "points_cm": [
+          [
+            188750,
+            52350
+          ],
+          [
+            194750,
+            53350
+          ],
+          [
+            200550,
+            53550
+          ]
+        ],
+        "coordinates": [
+          [
+            1887.5,
+            523.5
+          ],
+          [
+            1947.5,
+            533.5
+          ],
+          [
+            2005.5,
+            535.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 88,
+        "name": "Miner Mole",
+        "level": 35,
+        "map": "eastgoaf",
+        "hp": 780,
+        "base_xp": 1014,
+        "spawn_count": 18,
+        "points_cm": [
+          [
+            19150,
+            1150
+          ],
+          [
+            23850,
+            2750
+          ],
+          [
+            27050,
+            9150
+          ]
+        ],
+        "coordinates": [
+          [
+            191.5,
+            11.5
+          ],
+          [
+            238.5,
+            27.5
+          ],
+          [
+            270.5,
+            91.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 268,
+        "name": "Skeletal Warrior",
+        "level": 40,
+        "map": "darkblue",
+        "hp": 1506,
+        "base_xp": 1424,
+        "spawn_count": 17,
+        "points_cm": [
+          [
+            220550,
+            43150
+          ],
+          [
+            224150,
+            47950
+          ],
+          [
+            228950,
+            44350
+          ]
+        ],
+        "coordinates": [
+          [
+            2205.5,
+            431.5
+          ],
+          [
+            2241.5,
+            479.5
+          ],
+          [
+            2289.5,
+            443.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 133,
+        "name": "Snowy Tortoise",
+        "level": 37,
+        "map": "darkblue",
+        "hp": 1080,
+        "base_xp": 1167,
+        "spawn_count": 15,
+        "points_cm": [
+          [
+            213150,
+            42950
+          ],
+          [
+            215550,
+            42950
+          ],
+          [
+            217950,
+            42950
+          ]
+        ],
+        "coordinates": [
+          [
+            2131.5,
+            429.5
+          ],
+          [
+            2155.5,
+            429.5
+          ],
+          [
+            2179.5,
+            429.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 141,
+        "name": "Battle Tortoise",
+        "level": 35,
+        "map": "darkblue",
+        "hp": 1320,
+        "base_xp": 1014,
+        "spawn_count": 15,
+        "points_cm": [
+          [
+            213150,
+            42950
+          ],
+          [
+            215550,
+            42950
+          ],
+          [
+            217950,
+            42950
+          ]
+        ],
+        "coordinates": [
+          [
+            2131.5,
+            429.5
+          ],
+          [
+            2155.5,
+            429.5
+          ],
+          [
+            2179.5,
+            429.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 186,
+        "name": "Sand Crab",
+        "level": 47,
+        "map": "magicsea",
+        "hp": 3267,
+        "base_xp": 1797,
+        "spawn_count": 10,
+        "points_cm": [
+          [
+            129950,
+            305950
+          ],
+          [
+            137150,
+            312950
+          ],
+          [
+            142550,
+            307550
+          ]
+        ],
+        "coordinates": [
+          [
+            1299.5,
+            3059.5
+          ],
+          [
+            1371.5,
+            3129.5
+          ],
+          [
+            1425.5,
+            3075.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 99,
+        "name": "Behemoth",
+        "level": 40,
+        "map": "eastgoaf",
+        "hp": 22599,
+        "base_xp": 11395,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            3150,
+            5950
+          ],
+          [
+            7850,
+            4450
+          ],
+          [
+            11050,
+            4350
+          ]
+        ],
+        "coordinates": [
+          [
+            31.5,
+            59.5
+          ],
+          [
+            78.5,
+            44.5
+          ],
+          [
+            110.5,
+            43.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 668,
+        "name": "Jack - Black Sail",
+        "level": 40,
+        "map": "magicsea",
+        "hp": 30000,
+        "base_xp": 14400,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            164169,
+            374827
+          ]
+        ],
+        "coordinates": [
+          [
+            1641.69,
+            3748.27
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 500,
+        "name": "Wolf",
+        "level": 41,
+        "map": "darkblue",
+        "hp": 2462,
+        "base_xp": 1264,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            194424,
+            53272
+          ]
+        ],
+        "coordinates": [
+          [
+            1944.24,
+            532.72
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 500,
+        "name": "Wolf",
+        "level": 41,
+        "map": "magicsea",
+        "hp": 2462,
+        "base_xp": 1264,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            151751,
+            338762
+          ]
+        ],
+        "coordinates": [
+          [
+            1517.51,
+            3387.62
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 194,
+        "name": "Snowman",
+        "level": 43,
+        "map": "garner",
+        "hp": 4000,
+        "base_xp": 1429,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            88296,
+            201217
+          ]
+        ],
+        "coordinates": [
+          [
+            882.96,
+            2012.17
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 852,
+        "name": "Fearsome Skeletal Archer",
+        "level": 36,
+        "map": "darkblue",
+        "hp": 11400,
+        "base_xp": 4300,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            221300,
+            43500
+          ]
+        ],
+        "coordinates": [
+          [
+            2213.0,
+            435.0
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 289,
+        "name": "Atrocious Yeti King",
+        "level": 35,
+        "map": "darkblue",
+        "hp": 10944,
+        "base_xp": 5070,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            86150,
+            89550
+          ],
+          [
+            87350,
+            89550
+          ],
+          [
+            88350,
+            89650
+          ]
+        ],
+        "coordinates": [
+          [
+            861.5,
+            895.5
+          ],
+          [
+            873.5,
+            895.5
+          ],
+          [
+            883.5,
+            896.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 350,
+        "name": "Defense Turret A",
+        "level": 45,
+        "map": "magicsea",
+        "hp": 15000,
+        "base_xp": 1606,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            163473,
+            375287
+          ]
+        ],
+        "coordinates": [
+          [
+            1634.73,
+            3752.87
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 1009,
+        "name": "Aries Guardian",
+        "level": 45,
+        "map": "magicsea",
+        "hp": 800000,
+        "base_xp": 10000,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            256614,
+            245477
+          ]
+        ],
+        "coordinates": [
+          [
+            2566.14,
+            2454.77
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      }
+    ],
+    "50": [
+      {
+        "model": 107,
+        "name": "Treant",
+        "level": 48,
+        "map": "garner",
+        "hp": 2800,
+        "base_xp": 1897,
+        "spawn_count": 105,
+        "points_cm": [
+          [
+            79350,
+            185950
+          ],
+          [
+            81750,
+            185850
+          ],
+          [
+            84150,
+            185850
+          ]
+        ],
+        "coordinates": [
+          [
+            793.5,
+            1859.5
+          ],
+          [
+            817.5,
+            1858.5
+          ],
+          [
+            841.5,
+            1858.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 248,
+        "name": "Elite Tribal Warrior",
+        "level": 46,
+        "map": "garner",
+        "hp": 3222,
+        "base_xp": 1700,
+        "spawn_count": 95,
+        "points_cm": [
+          [
+            28450,
+            209350
+          ],
+          [
+            42950,
+            215150
+          ],
+          [
+            60350,
+            209350
+          ]
+        ],
+        "coordinates": [
+          [
+            284.5,
+            2093.5
+          ],
+          [
+            429.5,
+            2151.5
+          ],
+          [
+            603.5,
+            2093.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 503,
+        "name": "Dark Mud Monster",
+        "level": 49,
+        "map": "garner",
+        "hp": 3037,
+        "base_xp": 2001,
+        "spawn_count": 67,
+        "points_cm": [
+          [
+            54150,
+            183250
+          ],
+          [
+            59750,
+            194450
+          ],
+          [
+            65350,
+            208450
+          ]
+        ],
+        "coordinates": [
+          [
+            541.5,
+            1832.5
+          ],
+          [
+            597.5,
+            1944.5
+          ],
+          [
+            653.5,
+            2084.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 38,
+        "name": "Tribal Shaman",
+        "level": 55,
+        "map": "garner",
+        "hp": 2900,
+        "base_xp": 2701,
+        "spawn_count": 57,
+        "points_cm": [
+          [
+            58150,
+            120150
+          ],
+          [
+            59650,
+            136650
+          ],
+          [
+            62550,
+            136650
+          ]
+        ],
+        "coordinates": [
+          [
+            581.5,
+            1201.5
+          ],
+          [
+            596.5,
+            1366.5
+          ],
+          [
+            625.5,
+            1366.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 284,
+        "name": "Guardian Angel",
+        "level": 55,
+        "map": "garner",
+        "hp": 2900,
+        "base_xp": 2701,
+        "spawn_count": 57,
+        "points_cm": [
+          [
+            82350,
+            121150
+          ],
+          [
+            87150,
+            121150
+          ],
+          [
+            90350,
+            130750
+          ]
+        ],
+        "coordinates": [
+          [
+            823.5,
+            1211.5
+          ],
+          [
+            871.5,
+            1211.5
+          ],
+          [
+            903.5,
+            1307.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 541,
+        "name": "Deadly Skeletal Archer",
+        "level": 58,
+        "map": "garner",
+        "hp": 4570,
+        "base_xp": 3103,
+        "spawn_count": 57,
+        "points_cm": [
+          [
+            67150,
+            106250
+          ],
+          [
+            70950,
+            113450
+          ],
+          [
+            74350,
+            111050
+          ]
+        ],
+        "coordinates": [
+          [
+            671.5,
+            1062.5
+          ],
+          [
+            709.5,
+            1134.5
+          ],
+          [
+            743.5,
+            1110.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 37,
+        "name": "Pumpkin Knight",
+        "level": 46,
+        "map": "garner",
+        "hp": 2800,
+        "base_xp": 1700,
+        "spawn_count": 50,
+        "points_cm": [
+          [
+            56550,
+            280150
+          ],
+          [
+            59350,
+            292750
+          ],
+          [
+            64950,
+            280150
+          ]
+        ],
+        "coordinates": [
+          [
+            565.5,
+            2801.5
+          ],
+          [
+            593.5,
+            2927.5
+          ],
+          [
+            649.5,
+            2801.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 505,
+        "name": "Sturdy Rock Golem",
+        "level": 51,
+        "map": "garner",
+        "hp": 4190,
+        "base_xp": 2220,
+        "spawn_count": 48,
+        "points_cm": [
+          [
+            58250,
+            166150
+          ],
+          [
+            66050,
+            174150
+          ],
+          [
+            76050,
+            170150
+          ]
+        ],
+        "coordinates": [
+          [
+            582.5,
+            1661.5
+          ],
+          [
+            660.5,
+            1741.5
+          ],
+          [
+            760.5,
+            1701.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 267,
+        "name": "Undead Warrior",
+        "level": 52,
+        "map": "garner",
+        "hp": 2000,
+        "base_xp": 2335,
+        "spawn_count": 44,
+        "points_cm": [
+          [
+            49450,
+            164150
+          ],
+          [
+            50650,
+            165350
+          ],
+          [
+            51850,
+            165350
+          ]
+        ],
+        "coordinates": [
+          [
+            494.5,
+            1641.5
+          ],
+          [
+            506.5,
+            1653.5
+          ],
+          [
+            518.5,
+            1653.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 195,
+        "name": "Cumbersome Yeti",
+        "level": 45,
+        "map": "darkblue",
+        "hp": 3500,
+        "base_xp": 1606,
+        "spawn_count": 44,
+        "points_cm": [
+          [
+            281150,
+            40250
+          ],
+          [
+            283550,
+            47450
+          ],
+          [
+            287150,
+            43850
+          ]
+        ],
+        "coordinates": [
+          [
+            2811.5,
+            402.5
+          ],
+          [
+            2835.5,
+            474.5
+          ],
+          [
+            2871.5,
+            438.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 270,
+        "name": "Undead Archer",
+        "level": 45,
+        "map": "darkblue",
+        "hp": 1900,
+        "base_xp": 1606,
+        "spawn_count": 44,
+        "points_cm": [
+          [
+            269350,
+            40250
+          ],
+          [
+            272950,
+            40250
+          ],
+          [
+            276550,
+            40150
+          ]
+        ],
+        "coordinates": [
+          [
+            2693.5,
+            402.5
+          ],
+          [
+            2729.5,
+            402.5
+          ],
+          [
+            2765.5,
+            401.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 521,
+        "name": "Vicious Undead Warrior",
+        "level": 57,
+        "map": "garner",
+        "hp": 3656,
+        "base_xp": 2965,
+        "spawn_count": 44,
+        "points_cm": [
+          [
+            78350,
+            105250
+          ],
+          [
+            79750,
+            117850
+          ],
+          [
+            82550,
+            115050
+          ]
+        ],
+        "coordinates": [
+          [
+            783.5,
+            1052.5
+          ],
+          [
+            797.5,
+            1178.5
+          ],
+          [
+            825.5,
+            1150.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 261,
+        "name": "Forest Hunter",
+        "level": 58,
+        "map": "garner",
+        "hp": 4000,
+        "base_xp": 3103,
+        "spawn_count": 44,
+        "points_cm": [
+          [
+            89250,
+            111050
+          ],
+          [
+            93650,
+            109850
+          ],
+          [
+            98150,
+            105250
+          ]
+        ],
+        "coordinates": [
+          [
+            892.5,
+            1110.5
+          ],
+          [
+            936.5,
+            1098.5
+          ],
+          [
+            981.5,
+            1052.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 515,
+        "name": "Agile Tribal Villager",
+        "level": 56,
+        "map": "garner",
+        "hp": 3632,
+        "base_xp": 2831,
+        "spawn_count": 43,
+        "points_cm": [
+          [
+            69150,
+            120150
+          ],
+          [
+            72150,
+            120150
+          ],
+          [
+            73650,
+            136650
+          ]
+        ],
+        "coordinates": [
+          [
+            691.5,
+            1201.5
+          ],
+          [
+            721.5,
+            1201.5
+          ],
+          [
+            736.5,
+            1366.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 502,
+        "name": "Elite Skeletal Archer",
+        "level": 47,
+        "map": "darkblue",
+        "hp": 3267,
+        "base_xp": 1797,
+        "spawn_count": 41,
+        "points_cm": [
+          [
+            260650,
+            33750
+          ],
+          [
+            267650,
+            36550
+          ],
+          [
+            274650,
+            39350
+          ]
+        ],
+        "coordinates": [
+          [
+            2606.5,
+            337.5
+          ],
+          [
+            2676.5,
+            365.5
+          ],
+          [
+            2746.5,
+            393.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 544,
+        "name": "Horrific Snowman",
+        "level": 50,
+        "map": "darkblue",
+        "hp": 5096,
+        "base_xp": 2109,
+        "spawn_count": 39,
+        "points_cm": [
+          [
+            309250,
+            55150
+          ],
+          [
+            311650,
+            55150
+          ],
+          [
+            314050,
+            55150
+          ]
+        ],
+        "coordinates": [
+          [
+            3092.5,
+            551.5
+          ],
+          [
+            3116.5,
+            551.5
+          ],
+          [
+            3140.5,
+            551.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 41,
+        "name": "Iron Mummy",
+        "level": 53,
+        "map": "garner",
+        "hp": 5499,
+        "base_xp": 2453,
+        "spawn_count": 39,
+        "points_cm": [
+          [
+            50050,
+            149150
+          ],
+          [
+            54150,
+            150450
+          ],
+          [
+            58450,
+            149150
+          ]
+        ],
+        "coordinates": [
+          [
+            500.5,
+            1491.5
+          ],
+          [
+            541.5,
+            1504.5
+          ],
+          [
+            584.5,
+            1491.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 513,
+        "name": "Elite Werewolf Warrior",
+        "level": 53,
+        "map": "garner",
+        "hp": 3384,
+        "base_xp": 2453,
+        "spawn_count": 39,
+        "points_cm": [
+          [
+            50050,
+            139950
+          ],
+          [
+            52450,
+            147150
+          ],
+          [
+            57250,
+            147150
+          ]
+        ],
+        "coordinates": [
+          [
+            500.5,
+            1399.5
+          ],
+          [
+            524.5,
+            1471.5
+          ],
+          [
+            572.5,
+            1471.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 42,
+        "name": "Steel Mummy",
+        "level": 54,
+        "map": "garner",
+        "hp": 5538,
+        "base_xp": 2575,
+        "spawn_count": 39,
+        "points_cm": [
+          [
+            40150,
+            138050
+          ],
+          [
+            42550,
+            142950
+          ],
+          [
+            44950,
+            146550
+          ]
+        ],
+        "coordinates": [
+          [
+            401.5,
+            1380.5
+          ],
+          [
+            425.5,
+            1429.5
+          ],
+          [
+            449.5,
+            1465.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 514,
+        "name": "Huge Spiky Stramonium",
+        "level": 54,
+        "map": "garner",
+        "hp": 4260,
+        "base_xp": 2575,
+        "spawn_count": 39,
+        "points_cm": [
+          [
+            40150,
+            126150
+          ],
+          [
+            42550,
+            129750
+          ],
+          [
+            44950,
+            133350
+          ]
+        ],
+        "coordinates": [
+          [
+            401.5,
+            1261.5
+          ],
+          [
+            425.5,
+            1297.5
+          ],
+          [
+            449.5,
+            1333.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 37,
+        "name": "Pumpkin Knight",
+        "level": 46,
+        "map": "eastgoaf",
+        "hp": 2800,
+        "base_xp": 1700,
+        "spawn_count": 36,
+        "points_cm": [
+          [
+            37350,
+            1850
+          ],
+          [
+            41850,
+            6350
+          ],
+          [
+            44850,
+            12350
+          ]
+        ],
+        "coordinates": [
+          [
+            373.5,
+            18.5
+          ],
+          [
+            418.5,
+            63.5
+          ],
+          [
+            448.5,
+            123.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 504,
+        "name": "Great Polar Bear",
+        "level": 49,
+        "map": "darkblue",
+        "hp": 4387,
+        "base_xp": 2001,
+        "spawn_count": 22,
+        "points_cm": [
+          [
+            305850,
+            64850
+          ],
+          [
+            308250,
+            67250
+          ],
+          [
+            311850,
+            66050
+          ]
+        ],
+        "coordinates": [
+          [
+            3058.5,
+            648.5
+          ],
+          [
+            3082.5,
+            672.5
+          ],
+          [
+            3118.5,
+            660.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 530,
+        "name": "Infant Icy Dragon",
+        "level": 47,
+        "map": "darkblue",
+        "hp": 3267,
+        "base_xp": 1797,
+        "spawn_count": 22,
+        "points_cm": [
+          [
+            280150,
+            62250
+          ],
+          [
+            283750,
+            62250
+          ],
+          [
+            287350,
+            62250
+          ]
+        ],
+        "coordinates": [
+          [
+            2801.5,
+            622.5
+          ],
+          [
+            2837.5,
+            622.5
+          ],
+          [
+            2873.5,
+            622.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 196,
+        "name": "Lizardman",
+        "level": 55,
+        "map": "darkblue",
+        "hp": 2500,
+        "base_xp": 2701,
+        "spawn_count": 22,
+        "points_cm": [
+          [
+            253350,
+            86750
+          ],
+          [
+            256950,
+            92750
+          ],
+          [
+            260550,
+            92750
+          ]
+        ],
+        "coordinates": [
+          [
+            2533.5,
+            867.5
+          ],
+          [
+            2569.5,
+            927.5
+          ],
+          [
+            2605.5,
+            927.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 244,
+        "name": "Water Fairy",
+        "level": 49,
+        "map": "darkblue",
+        "hp": 3375,
+        "base_xp": 2001,
+        "spawn_count": 20,
+        "points_cm": [
+          [
+            292550,
+            54150
+          ],
+          [
+            297350,
+            55350
+          ],
+          [
+            302150,
+            56550
+          ]
+        ],
+        "coordinates": [
+          [
+            2925.5,
+            541.5
+          ],
+          [
+            2973.5,
+            553.5
+          ],
+          [
+            3021.5,
+            565.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 52,
+        "name": "Cursed Corpse",
+        "level": 59,
+        "map": "garner",
+        "hp": 6915,
+        "base_xp": 3244,
+        "spawn_count": 20,
+        "points_cm": [
+          [
+            32150,
+            138150
+          ],
+          [
+            33350,
+            148950
+          ],
+          [
+            36950,
+            140550
+          ]
+        ],
+        "coordinates": [
+          [
+            321.5,
+            1381.5
+          ],
+          [
+            333.5,
+            1489.5
+          ],
+          [
+            369.5,
+            1405.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 565,
+        "name": "Skeletal Warrior Leader",
+        "level": 59,
+        "map": "garner",
+        "hp": 3688,
+        "base_xp": 3244,
+        "spawn_count": 20,
+        "points_cm": [
+          [
+            32150,
+            138150
+          ],
+          [
+            33350,
+            148950
+          ],
+          [
+            36950,
+            140550
+          ]
+        ],
+        "coordinates": [
+          [
+            321.5,
+            1381.5
+          ],
+          [
+            333.5,
+            1489.5
+          ],
+          [
+            369.5,
+            1405.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 272,
+        "name": "Werewolf Archer",
+        "level": 50,
+        "map": "darkblue",
+        "hp": 2700,
+        "base_xp": 2109,
+        "spawn_count": 10,
+        "points_cm": [
+          [
+            263350,
+            76550
+          ],
+          [
+            265750,
+            81450
+          ],
+          [
+            269250,
+            78950
+          ]
+        ],
+        "coordinates": [
+          [
+            2633.5,
+            765.5
+          ],
+          [
+            2657.5,
+            814.5
+          ],
+          [
+            2692.5,
+            789.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 545,
+        "name": "Horrific Yeti",
+        "level": 51,
+        "map": "darkblue",
+        "hp": 6285,
+        "base_xp": 2220,
+        "spawn_count": 10,
+        "points_cm": [
+          [
+            255350,
+            76550
+          ],
+          [
+            257750,
+            77750
+          ],
+          [
+            260150,
+            80150
+          ]
+        ],
+        "coordinates": [
+          [
+            2553.5,
+            765.5
+          ],
+          [
+            2577.5,
+            777.5
+          ],
+          [
+            2601.5,
+            801.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 506,
+        "name": "Elite Skeletal Warrior",
+        "level": 52,
+        "map": "darkblue",
+        "hp": 3368,
+        "base_xp": 2335,
+        "spawn_count": 10,
+        "points_cm": [
+          [
+            255350,
+            80750
+          ],
+          [
+            257750,
+            84350
+          ],
+          [
+            261350,
+            81950
+          ]
+        ],
+        "coordinates": [
+          [
+            2553.5,
+            807.5
+          ],
+          [
+            2577.5,
+            843.5
+          ],
+          [
+            2613.5,
+            819.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 186,
+        "name": "Sand Crab",
+        "level": 47,
+        "map": "magicsea",
+        "hp": 3267,
+        "base_xp": 1797,
+        "spawn_count": 10,
+        "points_cm": [
+          [
+            129950,
+            305950
+          ],
+          [
+            137150,
+            312950
+          ],
+          [
+            142550,
+            307550
+          ]
+        ],
+        "coordinates": [
+          [
+            1299.5,
+            3059.5
+          ],
+          [
+            1371.5,
+            3129.5
+          ],
+          [
+            1425.5,
+            3075.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 272,
+        "name": "Werewolf Archer",
+        "level": 50,
+        "map": "magicsea",
+        "hp": 2700,
+        "base_xp": 2109,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            164213,
+            374531
+          ]
+        ],
+        "coordinates": [
+          [
+            1642.13,
+            3745.31
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 350,
+        "name": "Defense Turret A",
+        "level": 45,
+        "map": "magicsea",
+        "hp": 15000,
+        "base_xp": 1606,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            163473,
+            375287
+          ]
+        ],
+        "coordinates": [
+          [
+            1634.73,
+            3752.87
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 1009,
+        "name": "Aries Guardian",
+        "level": 45,
+        "map": "magicsea",
+        "hp": 800000,
+        "base_xp": 10000,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            256614,
+            245477
+          ]
+        ],
+        "coordinates": [
+          [
+            2566.14,
+            2454.77
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      }
+    ],
+    "60": [
+      {
+        "model": 205,
+        "name": "Small Treant",
+        "level": 62,
+        "map": "garner",
+        "hp": 5566,
+        "base_xp": 3620,
+        "spawn_count": 95,
+        "points_cm": [
+          [
+            28450,
+            209350
+          ],
+          [
+            42950,
+            215150
+          ],
+          [
+            60350,
+            209350
+          ]
+        ],
+        "coordinates": [
+          [
+            284.5,
+            2093.5
+          ],
+          [
+            429.5,
+            2151.5
+          ],
+          [
+            603.5,
+            2093.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 541,
+        "name": "Deadly Skeletal Archer",
+        "level": 58,
+        "map": "garner",
+        "hp": 4570,
+        "base_xp": 3103,
+        "spawn_count": 57,
+        "points_cm": [
+          [
+            67150,
+            106250
+          ],
+          [
+            70950,
+            113450
+          ],
+          [
+            74350,
+            111050
+          ]
+        ],
+        "coordinates": [
+          [
+            671.5,
+            1062.5
+          ],
+          [
+            709.5,
+            1134.5
+          ],
+          [
+            743.5,
+            1110.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 519,
+        "name": "Elite Tribal Warrior",
+        "level": 64,
+        "map": "garner",
+        "hp": 4488,
+        "base_xp": 3840,
+        "spawn_count": 57,
+        "points_cm": [
+          [
+            59250,
+            225150
+          ],
+          [
+            62250,
+            234150
+          ],
+          [
+            66750,
+            228150
+          ]
+        ],
+        "coordinates": [
+          [
+            592.5,
+            2251.5
+          ],
+          [
+            622.5,
+            2341.5
+          ],
+          [
+            667.5,
+            2281.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 38,
+        "name": "Tribal Shaman",
+        "level": 55,
+        "map": "garner",
+        "hp": 2900,
+        "base_xp": 2701,
+        "spawn_count": 57,
+        "points_cm": [
+          [
+            58150,
+            120150
+          ],
+          [
+            59650,
+            136650
+          ],
+          [
+            62550,
+            136650
+          ]
+        ],
+        "coordinates": [
+          [
+            581.5,
+            1201.5
+          ],
+          [
+            596.5,
+            1366.5
+          ],
+          [
+            625.5,
+            1366.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 284,
+        "name": "Guardian Angel",
+        "level": 55,
+        "map": "garner",
+        "hp": 2900,
+        "base_xp": 2701,
+        "spawn_count": 57,
+        "points_cm": [
+          [
+            82350,
+            121150
+          ],
+          [
+            87150,
+            121150
+          ],
+          [
+            90350,
+            130750
+          ]
+        ],
+        "coordinates": [
+          [
+            823.5,
+            1211.5
+          ],
+          [
+            871.5,
+            1211.5
+          ],
+          [
+            903.5,
+            1307.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 66,
+        "name": "Terra Soldier Leader",
+        "level": 60,
+        "map": "garner",
+        "hp": 5258,
+        "base_xp": 3390,
+        "spawn_count": 48,
+        "points_cm": [
+          [
+            46250,
+            267150
+          ],
+          [
+            51050,
+            273550
+          ],
+          [
+            57450,
+            270350
+          ]
+        ],
+        "coordinates": [
+          [
+            462.5,
+            2671.5
+          ],
+          [
+            510.5,
+            2735.5
+          ],
+          [
+            574.5,
+            2703.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 197,
+        "name": "Lizard Warrior",
+        "level": 60,
+        "map": "garner",
+        "hp": 5258,
+        "base_xp": 3390,
+        "spawn_count": 48,
+        "points_cm": [
+          [
+            30650,
+            267150
+          ],
+          [
+            35150,
+            274650
+          ],
+          [
+            41150,
+            270150
+          ]
+        ],
+        "coordinates": [
+          [
+            306.5,
+            2671.5
+          ],
+          [
+            351.5,
+            2746.5
+          ],
+          [
+            411.5,
+            2701.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 67,
+        "name": "Terra Captain",
+        "level": 65,
+        "map": "garner",
+        "hp": 5632,
+        "base_xp": 4181,
+        "spawn_count": 48,
+        "points_cm": [
+          [
+            29750,
+            253150
+          ],
+          [
+            34550,
+            256350
+          ],
+          [
+            39350,
+            261150
+          ]
+        ],
+        "coordinates": [
+          [
+            297.5,
+            2531.5
+          ],
+          [
+            345.5,
+            2563.5
+          ],
+          [
+            393.5,
+            2611.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 543,
+        "name": "Mad Tribal Villager",
+        "level": 66,
+        "map": "garner",
+        "hp": 5632,
+        "base_xp": 4060,
+        "spawn_count": 48,
+        "points_cm": [
+          [
+            53250,
+            224950
+          ],
+          [
+            54550,
+            239250
+          ],
+          [
+            57150,
+            232750
+          ]
+        ],
+        "coordinates": [
+          [
+            532.5,
+            2249.5
+          ],
+          [
+            545.5,
+            2392.5
+          ],
+          [
+            571.5,
+            2327.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 261,
+        "name": "Forest Hunter",
+        "level": 58,
+        "map": "garner",
+        "hp": 4000,
+        "base_xp": 3103,
+        "spawn_count": 44,
+        "points_cm": [
+          [
+            89250,
+            111050
+          ],
+          [
+            93650,
+            109850
+          ],
+          [
+            98150,
+            105250
+          ]
+        ],
+        "coordinates": [
+          [
+            892.5,
+            1110.5
+          ],
+          [
+            936.5,
+            1098.5
+          ],
+          [
+            981.5,
+            1052.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 521,
+        "name": "Vicious Undead Warrior",
+        "level": 57,
+        "map": "garner",
+        "hp": 3656,
+        "base_xp": 2965,
+        "spawn_count": 44,
+        "points_cm": [
+          [
+            78350,
+            105250
+          ],
+          [
+            79750,
+            117850
+          ],
+          [
+            82550,
+            115050
+          ]
+        ],
+        "coordinates": [
+          [
+            783.5,
+            1052.5
+          ],
+          [
+            797.5,
+            1178.5
+          ],
+          [
+            825.5,
+            1150.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 515,
+        "name": "Agile Tribal Villager",
+        "level": 56,
+        "map": "garner",
+        "hp": 3632,
+        "base_xp": 2831,
+        "spawn_count": 43,
+        "points_cm": [
+          [
+            69150,
+            120150
+          ],
+          [
+            72150,
+            120150
+          ],
+          [
+            73650,
+            136650
+          ]
+        ],
+        "coordinates": [
+          [
+            691.5,
+            1201.5
+          ],
+          [
+            721.5,
+            1201.5
+          ],
+          [
+            736.5,
+            1366.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 549,
+        "name": "Evil Undead Warrior",
+        "level": 66,
+        "map": "garner",
+        "hp": 5068,
+        "base_xp": 4060,
+        "spawn_count": 39,
+        "points_cm": [
+          [
+            53150,
+            205450
+          ],
+          [
+            55950,
+            211050
+          ],
+          [
+            58750,
+            218050
+          ]
+        ],
+        "coordinates": [
+          [
+            531.5,
+            2054.5
+          ],
+          [
+            559.5,
+            2110.5
+          ],
+          [
+            587.5,
+            2180.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 522,
+        "name": "Corrupted Guardian Angel",
+        "level": 69,
+        "map": "garner",
+        "hp": 5088,
+        "base_xp": 4390,
+        "spawn_count": 39,
+        "points_cm": [
+          [
+            28650,
+            209650
+          ],
+          [
+            32850,
+            205450
+          ],
+          [
+            35650,
+            212450
+          ]
+        ],
+        "coordinates": [
+          [
+            286.5,
+            2096.5
+          ],
+          [
+            328.5,
+            2054.5
+          ],
+          [
+            356.5,
+            2124.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 666,
+        "name": "Bloodthirsty Hunter",
+        "level": 60,
+        "map": "garner",
+        "hp": 3500,
+        "base_xp": 3390,
+        "spawn_count": 33,
+        "points_cm": [
+          [
+            41150,
+            153350
+          ],
+          [
+            43550,
+            153350
+          ],
+          [
+            45950,
+            153350
+          ]
+        ],
+        "coordinates": [
+          [
+            411.5,
+            1533.5
+          ],
+          [
+            435.5,
+            1533.5
+          ],
+          [
+            459.5,
+            1533.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 518,
+        "name": "Vicious Pumpkin Knight",
+        "level": 63,
+        "map": "garner",
+        "hp": 4488,
+        "base_xp": 3730,
+        "spawn_count": 33,
+        "points_cm": [
+          [
+            56550,
+            294950
+          ],
+          [
+            59550,
+            303950
+          ],
+          [
+            64050,
+            299450
+          ]
+        ],
+        "coordinates": [
+          [
+            565.5,
+            2949.5
+          ],
+          [
+            595.5,
+            3039.5
+          ],
+          [
+            640.5,
+            2994.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 55,
+        "name": "Chimera",
+        "level": 64,
+        "map": "garner",
+        "hp": 4488,
+        "base_xp": 3840,
+        "spawn_count": 26,
+        "points_cm": [
+          [
+            60150,
+            238650
+          ],
+          [
+            63350,
+            249850
+          ],
+          [
+            68150,
+            243450
+          ]
+        ],
+        "coordinates": [
+          [
+            601.5,
+            2386.5
+          ],
+          [
+            633.5,
+            2498.5
+          ],
+          [
+            681.5,
+            2434.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 547,
+        "name": "Treant Terror",
+        "level": 64,
+        "map": "garner",
+        "hp": 4488,
+        "base_xp": 3840,
+        "spawn_count": 26,
+        "points_cm": [
+          [
+            60150,
+            238650
+          ],
+          [
+            63350,
+            249850
+          ],
+          [
+            68150,
+            243450
+          ]
+        ],
+        "coordinates": [
+          [
+            601.5,
+            2386.5
+          ],
+          [
+            633.5,
+            2498.5
+          ],
+          [
+            681.5,
+            2434.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 202,
+        "name": "Palace Guard",
+        "level": 68,
+        "map": "garner",
+        "hp": 7378,
+        "base_xp": 4280,
+        "spawn_count": 25,
+        "points_cm": [
+          [
+            41150,
+            162150
+          ],
+          [
+            42350,
+            170550
+          ],
+          [
+            44750,
+            163350
+          ]
+        ],
+        "coordinates": [
+          [
+            411.5,
+            1621.5
+          ],
+          [
+            423.5,
+            1705.5
+          ],
+          [
+            447.5,
+            1633.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 212,
+        "name": "Iron Golem",
+        "level": 60,
+        "map": "garner",
+        "hp": 6000,
+        "base_xp": 3390,
+        "spawn_count": 24,
+        "points_cm": [
+          [
+            46250,
+            253150
+          ],
+          [
+            51050,
+            261150
+          ],
+          [
+            57450,
+            256350
+          ]
+        ],
+        "coordinates": [
+          [
+            462.5,
+            2531.5
+          ],
+          [
+            510.5,
+            2611.5
+          ],
+          [
+            574.5,
+            2563.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 245,
+        "name": "Stone Golem",
+        "level": 60,
+        "map": "garner",
+        "hp": 7000,
+        "base_xp": 3390,
+        "spawn_count": 24,
+        "points_cm": [
+          [
+            46250,
+            253150
+          ],
+          [
+            51050,
+            261150
+          ],
+          [
+            57450,
+            256350
+          ]
+        ],
+        "coordinates": [
+          [
+            462.5,
+            2531.5
+          ],
+          [
+            510.5,
+            2611.5
+          ],
+          [
+            574.5,
+            2563.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 196,
+        "name": "Lizardman",
+        "level": 55,
+        "map": "darkblue",
+        "hp": 2500,
+        "base_xp": 2701,
+        "spawn_count": 22,
+        "points_cm": [
+          [
+            253350,
+            86750
+          ],
+          [
+            256950,
+            92750
+          ],
+          [
+            260550,
+            92750
+          ]
+        ],
+        "coordinates": [
+          [
+            2533.5,
+            867.5
+          ],
+          [
+            2569.5,
+            927.5
+          ],
+          [
+            2605.5,
+            927.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 520,
+        "name": "Elite Werewolf Archer",
+        "level": 65,
+        "map": "garner",
+        "hp": 5632,
+        "base_xp": 3950,
+        "spawn_count": 22,
+        "points_cm": [
+          [
+            35450,
+            245450
+          ],
+          [
+            42650,
+            247250
+          ],
+          [
+            49850,
+            249050
+          ]
+        ],
+        "coordinates": [
+          [
+            354.5,
+            2454.5
+          ],
+          [
+            426.5,
+            2472.5
+          ],
+          [
+            498.5,
+            2490.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 566,
+        "name": "Werewolf Warrior Leader",
+        "level": 67,
+        "map": "garner",
+        "hp": 4523,
+        "base_xp": 4170,
+        "spawn_count": 22,
+        "points_cm": [
+          [
+            35450,
+            245450
+          ],
+          [
+            42650,
+            247250
+          ],
+          [
+            49850,
+            249050
+          ]
+        ],
+        "coordinates": [
+          [
+            354.5,
+            2454.5
+          ],
+          [
+            426.5,
+            2472.5
+          ],
+          [
+            498.5,
+            2490.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 52,
+        "name": "Cursed Corpse",
+        "level": 59,
+        "map": "garner",
+        "hp": 6915,
+        "base_xp": 3244,
+        "spawn_count": 20,
+        "points_cm": [
+          [
+            32150,
+            138150
+          ],
+          [
+            33350,
+            148950
+          ],
+          [
+            36950,
+            140550
+          ]
+        ],
+        "coordinates": [
+          [
+            321.5,
+            1381.5
+          ],
+          [
+            333.5,
+            1489.5
+          ],
+          [
+            369.5,
+            1405.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 565,
+        "name": "Skeletal Warrior Leader",
+        "level": 59,
+        "map": "garner",
+        "hp": 3688,
+        "base_xp": 3244,
+        "spawn_count": 20,
+        "points_cm": [
+          [
+            32150,
+            138150
+          ],
+          [
+            33350,
+            148950
+          ],
+          [
+            36950,
+            140550
+          ]
+        ],
+        "coordinates": [
+          [
+            321.5,
+            1381.5
+          ],
+          [
+            333.5,
+            1489.5
+          ],
+          [
+            369.5,
+            1405.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 250,
+        "name": "Giant Lizard",
+        "level": 62,
+        "map": "garner",
+        "hp": 5009,
+        "base_xp": 3620,
+        "spawn_count": 20,
+        "points_cm": [
+          [
+            65150,
+            205450
+          ],
+          [
+            67950,
+            213850
+          ],
+          [
+            72150,
+            209650
+          ]
+        ],
+        "coordinates": [
+          [
+            651.5,
+            2054.5
+          ],
+          [
+            679.5,
+            2138.5
+          ],
+          [
+            721.5,
+            2096.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 508,
+        "name": "Horrific Cursed Corpse",
+        "level": 63,
+        "map": "garner",
+        "hp": 7293,
+        "base_xp": 3730,
+        "spawn_count": 20,
+        "points_cm": [
+          [
+            32150,
+            130150
+          ],
+          [
+            34550,
+            132550
+          ],
+          [
+            36950,
+            134950
+          ]
+        ],
+        "coordinates": [
+          [
+            321.5,
+            1301.5
+          ],
+          [
+            345.5,
+            1325.5
+          ],
+          [
+            369.5,
+            1349.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 201,
+        "name": "Shadow Hunter",
+        "level": 68,
+        "map": "garner",
+        "hp": 4540,
+        "base_xp": 4280,
+        "spawn_count": 20,
+        "points_cm": [
+          [
+            40150,
+            205450
+          ],
+          [
+            42950,
+            213850
+          ],
+          [
+            47150,
+            208250
+          ]
+        ],
+        "coordinates": [
+          [
+            401.5,
+            2054.5
+          ],
+          [
+            429.5,
+            2138.5
+          ],
+          [
+            471.5,
+            2082.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 511,
+        "name": "Lumbering Treant",
+        "level": 68,
+        "map": "garner",
+        "hp": 8514,
+        "base_xp": 4280,
+        "spawn_count": 20,
+        "points_cm": [
+          [
+            40150,
+            205450
+          ],
+          [
+            42950,
+            213850
+          ],
+          [
+            47150,
+            208250
+          ]
+        ],
+        "coordinates": [
+          [
+            401.5,
+            2054.5
+          ],
+          [
+            429.5,
+            2138.5
+          ],
+          [
+            471.5,
+            2082.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 735,
+        "name": "Pirate 007",
+        "level": 68,
+        "map": "darkblue",
+        "hp": 28704,
+        "base_xp": 20000,
+        "spawn_count": 15,
+        "points_cm": [
+          [
+            229150,
+            324250
+          ],
+          [
+            231550,
+            326650
+          ],
+          [
+            233950,
+            325450
+          ]
+        ],
+        "coordinates": [
+          [
+            2291.5,
+            3242.5
+          ],
+          [
+            2315.5,
+            3266.5
+          ],
+          [
+            2339.5,
+            3254.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 546,
+        "name": "Evil Pumpkin Knight",
+        "level": 67,
+        "map": "garner",
+        "hp": 5088,
+        "base_xp": 4170,
+        "spawn_count": 11,
+        "points_cm": [
+          [
+            30150,
+            156350
+          ],
+          [
+            32550,
+            157550
+          ],
+          [
+            35050,
+            158750
+          ]
+        ],
+        "coordinates": [
+          [
+            301.5,
+            1563.5
+          ],
+          [
+            325.5,
+            1575.5
+          ],
+          [
+            350.5,
+            1587.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 734,
+        "name": "Pirate 006",
+        "level": 65,
+        "map": "darkblue",
+        "hp": 22034,
+        "base_xp": 18000,
+        "spawn_count": 10,
+        "points_cm": [
+          [
+            289050,
+            286150
+          ],
+          [
+            291750,
+            286150
+          ],
+          [
+            294350,
+            287450
+          ]
+        ],
+        "coordinates": [
+          [
+            2890.5,
+            2861.5
+          ],
+          [
+            2917.5,
+            2861.5
+          ],
+          [
+            2943.5,
+            2874.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 748,
+        "name": "Fox Taoist",
+        "level": 60,
+        "map": "darkblue",
+        "hp": 8258,
+        "base_xp": 7000,
+        "spawn_count": 5,
+        "points_cm": [
+          [
+            326550,
+            242550
+          ],
+          [
+            327750,
+            246150
+          ],
+          [
+            330150,
+            243750
+          ]
+        ],
+        "coordinates": [
+          [
+            3265.5,
+            2425.5
+          ],
+          [
+            3277.5,
+            2461.5
+          ],
+          [
+            3301.5,
+            2437.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 761,
+        "name": "Fox Spirit",
+        "level": 65,
+        "map": "darkblue",
+        "hp": 8800,
+        "base_xp": 8500,
+        "spawn_count": 5,
+        "points_cm": [
+          [
+            313850,
+            247350
+          ],
+          [
+            313850,
+            254550
+          ],
+          [
+            315050,
+            254550
+          ]
+        ],
+        "coordinates": [
+          [
+            3138.5,
+            2473.5
+          ],
+          [
+            3138.5,
+            2545.5
+          ],
+          [
+            3150.5,
+            2545.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 764,
+        "name": "Zombie (Pong)",
+        "level": 65,
+        "map": "eastgoaf",
+        "hp": 12632,
+        "base_xp": 8200,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            10479,
+            26351
+          ]
+        ],
+        "coordinates": [
+          [
+            104.79,
+            263.51
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 765,
+        "name": "Zombie (Gang)",
+        "level": 67,
+        "map": "eastgoaf",
+        "hp": 14654,
+        "base_xp": 9100,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            4935,
+            37956
+          ]
+        ],
+        "coordinates": [
+          [
+            49.35,
+            379.56
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 511,
+        "name": "Lumbering Treant",
+        "level": 68,
+        "map": "darkblue",
+        "hp": 8514,
+        "base_xp": 4280,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            194864,
+            55663
+          ]
+        ],
+        "coordinates": [
+          [
+            1948.64,
+            556.63
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 511,
+        "name": "Lumbering Treant",
+        "level": 68,
+        "map": "magicsea",
+        "hp": 8514,
+        "base_xp": 4280,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            151506,
+            338646
+          ]
+        ],
+        "coordinates": [
+          [
+            1515.06,
+            3386.46
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 523,
+        "name": "Mad Tribal Witchdoctor",
+        "level": 69,
+        "map": "lonetower",
+        "hp": 5654,
+        "base_xp": 4390,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            27217,
+            26260
+          ]
+        ],
+        "coordinates": [
+          [
+            272.17,
+            262.6
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 524,
+        "name": "Frenzied Lizardman",
+        "level": 69,
+        "map": "darkblue",
+        "hp": 4523,
+        "base_xp": 4390,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            374058,
+            275853
+          ]
+        ],
+        "coordinates": [
+          [
+            3740.58,
+            2758.53
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 524,
+        "name": "Frenzied Lizardman",
+        "level": 69,
+        "map": "lonetower",
+        "hp": 4523,
+        "base_xp": 4390,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            26346,
+            26435
+          ]
+        ],
+        "coordinates": [
+          [
+            263.46,
+            264.35
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 525,
+        "name": "Nimble Forest Hunter",
+        "level": 69,
+        "map": "lonetower",
+        "hp": 5654,
+        "base_xp": 4390,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            26311,
+            27867
+          ]
+        ],
+        "coordinates": [
+          [
+            263.11,
+            278.67
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      }
+    ],
+    "70": [
+      {
+        "model": 567,
+        "name": "Lizard Warrior Leader",
+        "level": 71,
+        "map": "garner",
+        "hp": 4857,
+        "base_xp": 4570,
+        "spawn_count": 58,
+        "points_cm": [
+          [
+            29450,
+            223650
+          ],
+          [
+            34450,
+            241150
+          ],
+          [
+            44350,
+            231050
+          ]
+        ],
+        "coordinates": [
+          [
+            294.5,
+            2236.5
+          ],
+          [
+            344.5,
+            2411.5
+          ],
+          [
+            443.5,
+            2310.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 568,
+        "name": "Terra Warrior Leader",
+        "level": 72,
+        "map": "garner",
+        "hp": 4838,
+        "base_xp": 4640,
+        "spawn_count": 58,
+        "points_cm": [
+          [
+            29450,
+            223650
+          ],
+          [
+            34450,
+            241150
+          ],
+          [
+            44350,
+            231050
+          ]
+        ],
+        "coordinates": [
+          [
+            294.5,
+            2236.5
+          ],
+          [
+            344.5,
+            2411.5
+          ],
+          [
+            443.5,
+            2310.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 543,
+        "name": "Mad Tribal Villager",
+        "level": 66,
+        "map": "garner",
+        "hp": 5632,
+        "base_xp": 4060,
+        "spawn_count": 48,
+        "points_cm": [
+          [
+            53250,
+            224950
+          ],
+          [
+            54550,
+            239250
+          ],
+          [
+            57150,
+            232750
+          ]
+        ],
+        "coordinates": [
+          [
+            532.5,
+            2249.5
+          ],
+          [
+            545.5,
+            2392.5
+          ],
+          [
+            571.5,
+            2327.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 67,
+        "name": "Terra Captain",
+        "level": 65,
+        "map": "garner",
+        "hp": 5632,
+        "base_xp": 4181,
+        "spawn_count": 48,
+        "points_cm": [
+          [
+            29750,
+            253150
+          ],
+          [
+            34550,
+            256350
+          ],
+          [
+            39350,
+            261150
+          ]
+        ],
+        "coordinates": [
+          [
+            297.5,
+            2531.5
+          ],
+          [
+            345.5,
+            2563.5
+          ],
+          [
+            393.5,
+            2611.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 522,
+        "name": "Corrupted Guardian Angel",
+        "level": 69,
+        "map": "garner",
+        "hp": 5088,
+        "base_xp": 4390,
+        "spawn_count": 39,
+        "points_cm": [
+          [
+            28650,
+            209650
+          ],
+          [
+            32850,
+            205450
+          ],
+          [
+            35650,
+            212450
+          ]
+        ],
+        "coordinates": [
+          [
+            286.5,
+            2096.5
+          ],
+          [
+            328.5,
+            2054.5
+          ],
+          [
+            356.5,
+            2124.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 549,
+        "name": "Evil Undead Warrior",
+        "level": 66,
+        "map": "garner",
+        "hp": 5068,
+        "base_xp": 4060,
+        "spawn_count": 39,
+        "points_cm": [
+          [
+            53150,
+            205450
+          ],
+          [
+            55950,
+            211050
+          ],
+          [
+            58750,
+            218050
+          ]
+        ],
+        "coordinates": [
+          [
+            531.5,
+            2054.5
+          ],
+          [
+            559.5,
+            2110.5
+          ],
+          [
+            587.5,
+            2180.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 202,
+        "name": "Palace Guard",
+        "level": 68,
+        "map": "garner",
+        "hp": 7378,
+        "base_xp": 4280,
+        "spawn_count": 25,
+        "points_cm": [
+          [
+            41150,
+            162150
+          ],
+          [
+            42350,
+            170550
+          ],
+          [
+            44750,
+            163350
+          ]
+        ],
+        "coordinates": [
+          [
+            411.5,
+            1621.5
+          ],
+          [
+            423.5,
+            1705.5
+          ],
+          [
+            447.5,
+            1633.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 528,
+        "name": "Elite Lizardman Warrior",
+        "level": 71,
+        "map": "darkblue",
+        "hp": 12857,
+        "base_xp": 11570,
+        "spawn_count": 24,
+        "points_cm": [
+          [
+            354050,
+            292450
+          ],
+          [
+            360450,
+            295650
+          ],
+          [
+            366850,
+            300450
+          ]
+        ],
+        "coordinates": [
+          [
+            3540.5,
+            2924.5
+          ],
+          [
+            3604.5,
+            2956.5
+          ],
+          [
+            3668.5,
+            3004.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 787,
+        "name": "Evil Tribal Warrior",
+        "level": 72,
+        "map": "darkblue",
+        "hp": 12048,
+        "base_xp": 12000,
+        "spawn_count": 24,
+        "points_cm": [
+          [
+            354050,
+            292450
+          ],
+          [
+            360450,
+            295650
+          ],
+          [
+            366850,
+            300450
+          ]
+        ],
+        "coordinates": [
+          [
+            3540.5,
+            2924.5
+          ],
+          [
+            3604.5,
+            2956.5
+          ],
+          [
+            3668.5,
+            3004.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 566,
+        "name": "Werewolf Warrior Leader",
+        "level": 67,
+        "map": "garner",
+        "hp": 4523,
+        "base_xp": 4170,
+        "spawn_count": 22,
+        "points_cm": [
+          [
+            35450,
+            245450
+          ],
+          [
+            42650,
+            247250
+          ],
+          [
+            49850,
+            249050
+          ]
+        ],
+        "coordinates": [
+          [
+            354.5,
+            2454.5
+          ],
+          [
+            426.5,
+            2472.5
+          ],
+          [
+            498.5,
+            2490.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 520,
+        "name": "Elite Werewolf Archer",
+        "level": 65,
+        "map": "garner",
+        "hp": 5632,
+        "base_xp": 3950,
+        "spawn_count": 22,
+        "points_cm": [
+          [
+            35450,
+            245450
+          ],
+          [
+            42650,
+            247250
+          ],
+          [
+            49850,
+            249050
+          ]
+        ],
+        "coordinates": [
+          [
+            354.5,
+            2454.5
+          ],
+          [
+            426.5,
+            2472.5
+          ],
+          [
+            498.5,
+            2490.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 201,
+        "name": "Shadow Hunter",
+        "level": 68,
+        "map": "garner",
+        "hp": 4540,
+        "base_xp": 4280,
+        "spawn_count": 20,
+        "points_cm": [
+          [
+            40150,
+            205450
+          ],
+          [
+            42950,
+            213850
+          ],
+          [
+            47150,
+            208250
+          ]
+        ],
+        "coordinates": [
+          [
+            401.5,
+            2054.5
+          ],
+          [
+            429.5,
+            2138.5
+          ],
+          [
+            471.5,
+            2082.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 511,
+        "name": "Lumbering Treant",
+        "level": 68,
+        "map": "garner",
+        "hp": 8514,
+        "base_xp": 4280,
+        "spawn_count": 20,
+        "points_cm": [
+          [
+            40150,
+            205450
+          ],
+          [
+            42950,
+            213850
+          ],
+          [
+            47150,
+            208250
+          ]
+        ],
+        "coordinates": [
+          [
+            401.5,
+            2054.5
+          ],
+          [
+            429.5,
+            2138.5
+          ],
+          [
+            471.5,
+            2082.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 551,
+        "name": "Evil Tribal Shaman",
+        "level": 76,
+        "map": "darkblue",
+        "hp": 9400,
+        "base_xp": 10920,
+        "spawn_count": 20,
+        "points_cm": [
+          [
+            336150,
+            337150
+          ],
+          [
+            340050,
+            349050
+          ],
+          [
+            346150,
+            343150
+          ]
+        ],
+        "coordinates": [
+          [
+            3361.5,
+            3371.5
+          ],
+          [
+            3400.5,
+            3490.5
+          ],
+          [
+            3461.5,
+            3431.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 552,
+        "name": "Frantic Lizardman",
+        "level": 77,
+        "map": "darkblue",
+        "hp": 15024,
+        "base_xp": 8990,
+        "spawn_count": 20,
+        "points_cm": [
+          [
+            336150,
+            337150
+          ],
+          [
+            340050,
+            349050
+          ],
+          [
+            346150,
+            343150
+          ]
+        ],
+        "coordinates": [
+          [
+            3361.5,
+            3371.5
+          ],
+          [
+            3400.5,
+            3490.5
+          ],
+          [
+            3461.5,
+            3431.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 736,
+        "name": "Pirate 008",
+        "level": 70,
+        "map": "darkblue",
+        "hp": 39507,
+        "base_xp": 27000,
+        "spawn_count": 15,
+        "points_cm": [
+          [
+            229150,
+            324250
+          ],
+          [
+            231550,
+            326650
+          ],
+          [
+            233950,
+            325450
+          ]
+        ],
+        "coordinates": [
+          [
+            2291.5,
+            3242.5
+          ],
+          [
+            2315.5,
+            3266.5
+          ],
+          [
+            2339.5,
+            3254.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 735,
+        "name": "Pirate 007",
+        "level": 68,
+        "map": "darkblue",
+        "hp": 28704,
+        "base_xp": 20000,
+        "spawn_count": 15,
+        "points_cm": [
+          [
+            229150,
+            324250
+          ],
+          [
+            231550,
+            326650
+          ],
+          [
+            233950,
+            325450
+          ]
+        ],
+        "coordinates": [
+          [
+            2291.5,
+            3242.5
+          ],
+          [
+            2315.5,
+            3266.5
+          ],
+          [
+            2339.5,
+            3254.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 546,
+        "name": "Evil Pumpkin Knight",
+        "level": 67,
+        "map": "garner",
+        "hp": 5088,
+        "base_xp": 4170,
+        "spawn_count": 11,
+        "points_cm": [
+          [
+            30150,
+            156350
+          ],
+          [
+            32550,
+            157550
+          ],
+          [
+            35050,
+            158750
+          ]
+        ],
+        "coordinates": [
+          [
+            301.5,
+            1563.5
+          ],
+          [
+            325.5,
+            1575.5
+          ],
+          [
+            350.5,
+            1587.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 734,
+        "name": "Pirate 006",
+        "level": 65,
+        "map": "darkblue",
+        "hp": 22034,
+        "base_xp": 18000,
+        "spawn_count": 10,
+        "points_cm": [
+          [
+            289050,
+            286150
+          ],
+          [
+            291750,
+            286150
+          ],
+          [
+            294350,
+            287450
+          ]
+        ],
+        "coordinates": [
+          [
+            2890.5,
+            2861.5
+          ],
+          [
+            2917.5,
+            2861.5
+          ],
+          [
+            2943.5,
+            2874.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 65,
+        "name": "Terra Artificer",
+        "level": 70,
+        "map": "magicsea",
+        "hp": 6096,
+        "base_xp": 5079,
+        "spawn_count": 8,
+        "points_cm": [
+          [
+            129950,
+            305950
+          ],
+          [
+            137150,
+            312950
+          ],
+          [
+            142550,
+            307550
+          ]
+        ],
+        "coordinates": [
+          [
+            1299.5,
+            3059.5
+          ],
+          [
+            1371.5,
+            3129.5
+          ],
+          [
+            1425.5,
+            3075.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 68,
+        "name": "Terra Elder",
+        "level": 70,
+        "map": "magicsea",
+        "hp": 10000,
+        "base_xp": 5079,
+        "spawn_count": 8,
+        "points_cm": [
+          [
+            129950,
+            305950
+          ],
+          [
+            137150,
+            312950
+          ],
+          [
+            142550,
+            307550
+          ]
+        ],
+        "coordinates": [
+          [
+            1299.5,
+            3059.5
+          ],
+          [
+            1371.5,
+            3129.5
+          ],
+          [
+            1425.5,
+            3075.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 263,
+        "name": "Terra Captain",
+        "level": 70,
+        "map": "magicsea",
+        "hp": 8500,
+        "base_xp": 5079,
+        "spawn_count": 6,
+        "points_cm": [
+          [
+            129950,
+            305950
+          ],
+          [
+            137150,
+            312950
+          ],
+          [
+            142550,
+            307550
+          ]
+        ],
+        "coordinates": [
+          [
+            1299.5,
+            3059.5
+          ],
+          [
+            1371.5,
+            3129.5
+          ],
+          [
+            1425.5,
+            3075.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 761,
+        "name": "Fox Spirit",
+        "level": 65,
+        "map": "darkblue",
+        "hp": 8800,
+        "base_xp": 8500,
+        "spawn_count": 5,
+        "points_cm": [
+          [
+            313850,
+            247350
+          ],
+          [
+            313850,
+            254550
+          ],
+          [
+            315050,
+            254550
+          ]
+        ],
+        "coordinates": [
+          [
+            3138.5,
+            2473.5
+          ],
+          [
+            3138.5,
+            2545.5
+          ],
+          [
+            3150.5,
+            2545.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 568,
+        "name": "Terra Warrior Leader",
+        "level": 72,
+        "map": "magicsea",
+        "hp": 4838,
+        "base_xp": 4640,
+        "spawn_count": 4,
+        "points_cm": [
+          [
+            129950,
+            305950
+          ],
+          [
+            137150,
+            312950
+          ],
+          [
+            142550,
+            307550
+          ]
+        ],
+        "coordinates": [
+          [
+            1299.5,
+            3059.5
+          ],
+          [
+            1371.5,
+            3129.5
+          ],
+          [
+            1425.5,
+            3075.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 36,
+        "name": "Feral White Bobcat",
+        "level": 70,
+        "map": "lonetower",
+        "hp": 6096,
+        "base_xp": 5079,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            34097,
+            28341
+          ]
+        ],
+        "coordinates": [
+          [
+            340.97,
+            283.41
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 766,
+        "name": "Zombie (Hu)",
+        "level": 70,
+        "map": "eastgoaf",
+        "hp": 16096,
+        "base_xp": 10500,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            5114,
+            38697
+          ]
+        ],
+        "coordinates": [
+          [
+            51.14,
+            386.97
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 776,
+        "name": "Fox Sage",
+        "level": 70,
+        "map": "darkblue",
+        "hp": 831920,
+        "base_xp": 135000,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            313500,
+            246900
+          ]
+        ],
+        "coordinates": [
+          [
+            3135.0,
+            2469.0
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 523,
+        "name": "Mad Tribal Witchdoctor",
+        "level": 69,
+        "map": "lonetower",
+        "hp": 5654,
+        "base_xp": 4390,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            27217,
+            26260
+          ]
+        ],
+        "coordinates": [
+          [
+            272.17,
+            262.6
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 524,
+        "name": "Frenzied Lizardman",
+        "level": 69,
+        "map": "darkblue",
+        "hp": 4523,
+        "base_xp": 4390,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            374058,
+            275853
+          ]
+        ],
+        "coordinates": [
+          [
+            3740.58,
+            2758.53
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 524,
+        "name": "Frenzied Lizardman",
+        "level": 69,
+        "map": "lonetower",
+        "hp": 4523,
+        "base_xp": 4390,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            26346,
+            26435
+          ]
+        ],
+        "coordinates": [
+          [
+            263.46,
+            264.35
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 525,
+        "name": "Nimble Forest Hunter",
+        "level": 69,
+        "map": "lonetower",
+        "hp": 5654,
+        "base_xp": 4390,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            26311,
+            27867
+          ]
+        ],
+        "coordinates": [
+          [
+            263.11,
+            278.67
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 526,
+        "name": "Nimble Shadow Hunter",
+        "level": 71,
+        "map": "lonetower",
+        "hp": 6072,
+        "base_xp": 4570,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            3068,
+            17055
+          ]
+        ],
+        "coordinates": [
+          [
+            30.68,
+            170.55
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 527,
+        "name": "Terra Soldier Leader",
+        "level": 71,
+        "map": "lonetower",
+        "hp": 4857,
+        "base_xp": 4570,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            2767,
+            4825
+          ]
+        ],
+        "coordinates": [
+          [
+            27.67,
+            48.25
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 511,
+        "name": "Lumbering Treant",
+        "level": 68,
+        "map": "darkblue",
+        "hp": 8514,
+        "base_xp": 4280,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            194864,
+            55663
+          ]
+        ],
+        "coordinates": [
+          [
+            1948.64,
+            556.63
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 511,
+        "name": "Lumbering Treant",
+        "level": 68,
+        "map": "magicsea",
+        "hp": 8514,
+        "base_xp": 4280,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            151506,
+            338646
+          ]
+        ],
+        "coordinates": [
+          [
+            1515.06,
+            3386.46
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 529,
+        "name": "Elite Terra Warrior",
+        "level": 72,
+        "map": "lonetower",
+        "hp": 4838,
+        "base_xp": 4640,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            2922,
+            5486
+          ]
+        ],
+        "coordinates": [
+          [
+            29.22,
+            54.86
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 509,
+        "name": "Elite Shadow Hunter",
+        "level": 73,
+        "map": "lonetower",
+        "hp": 4800,
+        "base_xp": 4710,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            10272,
+            25717
+          ]
+        ],
+        "coordinates": [
+          [
+            102.72,
+            257.17
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 532,
+        "name": "Vicious Grassland Elder",
+        "level": 73,
+        "map": "lonetower",
+        "hp": 5400,
+        "base_xp": 4710,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            2967,
+            27320
+          ]
+        ],
+        "coordinates": [
+          [
+            29.67,
+            273.2
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 533,
+        "name": "Terra Artificer Leader",
+        "level": 73,
+        "map": "lonetower",
+        "hp": 6000,
+        "base_xp": 4710,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            3342,
+            31309
+          ]
+        ],
+        "coordinates": [
+          [
+            33.42,
+            313.09
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 765,
+        "name": "Zombie (Gang)",
+        "level": 67,
+        "map": "eastgoaf",
+        "hp": 14654,
+        "base_xp": 9100,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            4935,
+            37956
+          ]
+        ],
+        "coordinates": [
+          [
+            49.35,
+            379.56
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 531,
+        "name": "Feral White Bobcat",
+        "level": 74,
+        "map": "lonetower",
+        "hp": 4780,
+        "base_xp": 4780,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            2804,
+            28838
+          ]
+        ],
+        "coordinates": [
+          [
+            28.04,
+            288.38
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 548,
+        "name": "Deadly Werewolf Archer",
+        "level": 74,
+        "map": "darkblue",
+        "hp": 5976,
+        "base_xp": 4780,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            327230,
+            345861
+          ]
+        ],
+        "coordinates": [
+          [
+            3272.3,
+            3458.61
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 35,
+        "name": "Black Bobcat",
+        "level": 75,
+        "map": "lonetower",
+        "hp": 6000,
+        "base_xp": 6091,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            2860,
+            15803
+          ]
+        ],
+        "coordinates": [
+          [
+            28.6,
+            158.03
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 534,
+        "name": "Feral Black Bobcat",
+        "level": 75,
+        "map": "lonetower",
+        "hp": 4800,
+        "base_xp": 4850,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            24326,
+            6469
+          ]
+        ],
+        "coordinates": [
+          [
+            243.26,
+            64.69
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 550,
+        "name": "Evil Guardian Angel",
+        "level": 75,
+        "map": "lonetower",
+        "hp": 5400,
+        "base_xp": 4850,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            24278,
+            7289
+          ]
+        ],
+        "coordinates": [
+          [
+            242.78,
+            72.89
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 757,
+        "name": "Pirate Captain 008",
+        "level": 75,
+        "map": "darkblue",
+        "hp": 1440000,
+        "base_xp": 105500,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            238817,
+            316578
+          ]
+        ],
+        "coordinates": [
+          [
+            2388.17,
+            3165.78
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 764,
+        "name": "Zombie (Pong)",
+        "level": 65,
+        "map": "eastgoaf",
+        "hp": 12632,
+        "base_xp": 8200,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            10479,
+            26351
+          ]
+        ],
+        "coordinates": [
+          [
+            104.79,
+            263.51
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 557,
+        "name": "Cursed White Bobcat",
+        "level": 76,
+        "map": "lonetower",
+        "hp": 6000,
+        "base_xp": 4920,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            24341,
+            9188
+          ]
+        ],
+        "coordinates": [
+          [
+            243.41,
+            91.88
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 553,
+        "name": "Ruthless Forest Hunter",
+        "level": 77,
+        "map": "lonetower",
+        "hp": 6024,
+        "base_xp": 4990,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            47727,
+            29695
+          ]
+        ],
+        "coordinates": [
+          [
+            477.27,
+            296.95
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 559,
+        "name": "Cursed Black Bobcat",
+        "level": 77,
+        "map": "lonetower",
+        "hp": 4819,
+        "base_xp": 4990,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            48356,
+            12167
+          ]
+        ],
+        "coordinates": [
+          [
+            483.56,
+            121.67
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 554,
+        "name": "Ruthless Shadow Hunter",
+        "level": 78,
+        "map": "lonetower",
+        "hp": 4819,
+        "base_xp": 5060,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            45156,
+            12129
+          ]
+        ],
+        "coordinates": [
+          [
+            451.56,
+            121.29
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 190,
+        "name": "Anubis",
+        "level": 79,
+        "map": "eastgoaf",
+        "hp": 35072,
+        "base_xp": 15130,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            79246,
+            36900
+          ]
+        ],
+        "coordinates": [
+          [
+            792.46,
+            369.0
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      }
+    ],
+    "80": [
+      {
+        "model": 552,
+        "name": "Frantic Lizardman",
+        "level": 77,
+        "map": "darkblue",
+        "hp": 15024,
+        "base_xp": 8990,
+        "spawn_count": 20,
+        "points_cm": [
+          [
+            336150,
+            337150
+          ],
+          [
+            340050,
+            349050
+          ],
+          [
+            346150,
+            343150
+          ]
+        ],
+        "coordinates": [
+          [
+            3361.5,
+            3371.5
+          ],
+          [
+            3400.5,
+            3490.5
+          ],
+          [
+            3461.5,
+            3431.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 551,
+        "name": "Evil Tribal Shaman",
+        "level": 76,
+        "map": "darkblue",
+        "hp": 9400,
+        "base_xp": 10920,
+        "spawn_count": 20,
+        "points_cm": [
+          [
+            336150,
+            337150
+          ],
+          [
+            340050,
+            349050
+          ],
+          [
+            346150,
+            343150
+          ]
+        ],
+        "coordinates": [
+          [
+            3361.5,
+            3371.5
+          ],
+          [
+            3400.5,
+            3490.5
+          ],
+          [
+            3461.5,
+            3431.5
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 50,
+        "name": "Relic Protector",
+        "level": 80,
+        "map": "lonetower",
+        "hp": 13000,
+        "base_xp": 7222,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            45900,
+            27100
+          ]
+        ],
+        "coordinates": [
+          [
+            459.0,
+            271.0
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 63,
+        "name": "Dharma Pharaoh",
+        "level": 80,
+        "map": "eastgoaf",
+        "hp": 58000,
+        "base_xp": 15200,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            68066,
+            27904
+          ]
+        ],
+        "coordinates": [
+          [
+            680.66,
+            279.04
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 786,
+        "name": "Lizardman Warrior Commander",
+        "level": 80,
+        "map": "darkblue",
+        "hp": 154457,
+        "base_xp": 151800,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            322724,
+            335064
+          ]
+        ],
+        "coordinates": [
+          [
+            3227.24,
+            3350.64
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 190,
+        "name": "Anubis",
+        "level": 79,
+        "map": "eastgoaf",
+        "hp": 35072,
+        "base_xp": 15130,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            79246,
+            36900
+          ]
+        ],
+        "coordinates": [
+          [
+            792.46,
+            369.0
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 554,
+        "name": "Ruthless Shadow Hunter",
+        "level": 78,
+        "map": "lonetower",
+        "hp": 4819,
+        "base_xp": 5060,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            45156,
+            12129
+          ]
+        ],
+        "coordinates": [
+          [
+            451.56,
+            121.29
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 553,
+        "name": "Ruthless Forest Hunter",
+        "level": 77,
+        "map": "lonetower",
+        "hp": 6024,
+        "base_xp": 4990,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            47727,
+            29695
+          ]
+        ],
+        "coordinates": [
+          [
+            477.27,
+            296.95
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 559,
+        "name": "Cursed Black Bobcat",
+        "level": 77,
+        "map": "lonetower",
+        "hp": 4819,
+        "base_xp": 4990,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            48356,
+            12167
+          ]
+        ],
+        "coordinates": [
+          [
+            483.56,
+            121.67
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 557,
+        "name": "Cursed White Bobcat",
+        "level": 76,
+        "map": "lonetower",
+        "hp": 6000,
+        "base_xp": 4920,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            24341,
+            9188
+          ]
+        ],
+        "coordinates": [
+          [
+            243.41,
+            91.88
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 35,
+        "name": "Black Bobcat",
+        "level": 75,
+        "map": "lonetower",
+        "hp": 6000,
+        "base_xp": 6091,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            2860,
+            15803
+          ]
+        ],
+        "coordinates": [
+          [
+            28.6,
+            158.03
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 534,
+        "name": "Feral Black Bobcat",
+        "level": 75,
+        "map": "lonetower",
+        "hp": 4800,
+        "base_xp": 4850,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            24326,
+            6469
+          ]
+        ],
+        "coordinates": [
+          [
+            243.26,
+            64.69
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 550,
+        "name": "Evil Guardian Angel",
+        "level": 75,
+        "map": "lonetower",
+        "hp": 5400,
+        "base_xp": 4850,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            24278,
+            7289
+          ]
+        ],
+        "coordinates": [
+          [
+            242.78,
+            72.89
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 561,
+        "name": "Huge Cyborg",
+        "level": 85,
+        "map": "eastgoaf",
+        "hp": 62080,
+        "base_xp": 12500,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            67882,
+            53780
+          ]
+        ],
+        "coordinates": [
+          [
+            678.82,
+            537.8
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 757,
+        "name": "Pirate Captain 008",
+        "level": 75,
+        "map": "darkblue",
+        "hp": 1440000,
+        "base_xp": 105500,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            238817,
+            316578
+          ]
+        ],
+        "coordinates": [
+          [
+            2388.17,
+            3165.78
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      },
+      {
+        "model": 788,
+        "name": "Evil Tribal Chieftian",
+        "level": 85,
+        "map": "darkblue",
+        "hp": 65724,
+        "base_xp": 166500,
+        "spawn_count": 1,
+        "points_cm": [
+          [
+            351400,
+            310400
+          ]
+        ],
+        "coordinates": [
+          [
+            3514.0,
+            3104.0
+          ]
+        ],
+        "normal_source_spawn": true,
+        "dry_combat_points": true
+      }
+    ]
+  },
+  "not_fixed_per_actor": true,
+  "runtime_uses_actual_level_gear_skills_hp_and_observed_xp": true,
+  "transport_requires_owned_ticket_fare_and_native_arrival": true,
+  "live_monsters_and_open_maps_not_proven_by_static_sources": true
+}

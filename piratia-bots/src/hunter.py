@@ -225,6 +225,11 @@ class Hunter:
         return bool(self.supply_funding_goal) or self.camp_route_active(now) or mine_approach() or bool(
             getattr(self,'fast_progression',False) and self.region and last is not None and now-last>=180)
 
+    def bank_income_audit_due(self,now):
+        return bool(self.bank and self.supply_funding_goal and
+                    (any(i.identity in (1000,684,1092) for i in getattr(self.world,'bank',{}).values())
+                     or not self.bank.patchouli_audited and now-self.started>=900))
+
     def available_spot(self,point,now):
         return not any(e.identity!=self.world.own_id and e.control==1 and e.alive
                        and distance(point,self.world.position(now,e.identity))<100
@@ -675,12 +680,12 @@ class Hunter:
     def opportunity_models(self):
         if self.starter_models():return self.starter_models()
         if not self.region:return self.farm_models()
-        return self.learning.choose(self.local_hunting_region(funding=self.fast_progression),self.world.own,self.clock,fallback=True,hold=bool(self.target),position=self.position(self.clock))
+        return self.learning.choose(self.local_hunting_region(funding=self.fast_progression),self.world.own,self.clock,fallback=True,hold=bool(self.target) or self.camp_route_active(self.clock),position=self.position(self.clock))
 
     def farm_models(self):
         if self.starter_models():return self.starter_models()
         if not self.region:return (71,75)
-        return self.learning.choose(self.local_hunting_region(funding=self.fast_progression),self.world.own,self.clock,hold=bool(self.target),position=self.position(self.clock))
+        return self.learning.choose(self.local_hunting_region(funding=self.fast_progression),self.world.own,self.clock,hold=bool(self.target) or self.camp_route_active(self.clock),position=self.position(self.clock))
 
     def local_hunting_region(self,funding=False):
         if not self.region or not (funding or self.activity.hunting(self.clock)) or not hasattr(self.nav,'land_component'):return self.region
@@ -692,7 +697,8 @@ class Hunter:
         if getattr(self,'local_region_key',None)!=key:
             farms={}
             for model,record in self.region['farms'].items():
-                points=[p for p in record['points'] if self.nav.land_component(p)==component]
+                points=[p for p in record['points'] if self.nav.land_component(p)==component
+                        and getattr(self.nav,'combat_allowed',lambda p:True)(p)]
                 if points:farms[model]=dict(record,points=points)
             self.local_region_key=key;self.local_region=dict(self.region,farms=farms)
         return self.local_region
@@ -917,6 +923,10 @@ class Hunter:
         return not self.coordination or self.coordination.visit(self.owner,self.world.map,point,now,mandatory)
 
     def task(self,key,feature,callback,now):
+        if (self.fast_progression and self.world.own.values.get(LV,1)>=40
+                and key in ('career','story','adventure') and not self.mandatory_work()
+                and not (feature and (getattr(feature,'context',None) or getattr(feature,'pending',None)))):
+            return False
         local_maintenance=(getattr(feature,'nearby_maintenance',lambda *args:None)(self,now) if key=='town' and feature and not self.target else None)
         local_maintenance=isinstance(local_maintenance,tuple)
         local_fruit=bool(key=='town' and feature and not self.target
@@ -1420,7 +1430,7 @@ class Hunter:
         self.supply_funding_models=set()
         if (self.economy and getattr(self.economy,'all_mobs_patchouli',False) and self.town and self.region
                 and self.world.bag_ready and not self.world.bag_disabled and not self.mandatory_work() and not self.assist_target):
-            repair_cost=self.repair.weapon_funding_target() if self.repair else 0
+            repair_cost=self.repair.maintenance_funding_target() if self.repair else 0
             budget=self.town.essential_funding_target(repair_cost)
             if self.hunt_travel:
                 budget=max(budget,self.hunt_travel.funding_target())
@@ -1551,7 +1561,11 @@ class Hunter:
             self.drop_target()
             self.clear_zone()
         if self.resting:
-            if hp / maximum >= .85 and not (self.mana_resting and self.combat_skills and self.combat_skills.needs_mana(now,True)):
+            ticket_ready=True
+            if (self.hunt_travel and self.hunt_travel.plan and self.hunt_travel.plan['kind']=='ticket'
+                    and not self.hunt_travel.plan.get('walking_alternative') and not self.hunt_travel.purchase_goals()):
+                ticket_ready=self.hunt_travel.prepare_ticket(now,self)
+            if ticket_ready and hp / maximum >= .85 and not (self.mana_resting and self.combat_skills and self.combat_skills.needs_mana(now,True)):
                 if self.sitting.tick(now,self,False):
                     self.change('встаёт после восстановления');return
                 self.resting = False;self.mana_resting=False;self.retreat_goal=None
@@ -1588,7 +1602,8 @@ class Hunter:
             self.chests.tick(now,self,False)
             if self.chests.pending:
                 self.change('ожидает содержимое сундука от сервера');self.next_action=now+.2;return
-        if (self.professions and not self.transaction_busy() and
+        if (self.professions and (own.values.get(LV,1)<40 or getattr(self.professions,'pending',None)
+                or getattr(self.professions,'context',None)) and not self.transaction_busy() and
                 self.professions.tick(now,self,safe=not self.target,dialogue_busy=any(getattr(f,'context',None) for f in (self.town,self.vendor,self.travel,self.adventure,self.career,self.story) if f))):
             self.change(self.professions.reason);self.next_action=now+.2;return
         if (self.petcare and not self.transaction_busy() and
@@ -1709,6 +1724,9 @@ class Hunter:
                 travelling=False
             if travelling:
                 self.drop_target();self.clear_zone();self.change(self.hunt_travel.reason);return
+            if (self.hunt_travel.plan and self.hunt_travel.plan.get('onward_hunt')
+                    and self.hunt_travel.purchase_goals()):
+                self.pause_camp(now)
         if self.owner_services and not (self.target and self.world.entities.get(self.target) and self.world.entities[self.target].alive):
             if self.owner_services.tick(now,self,safe,loot_dialogue or bool(self.town and self.town.context)):
                 self.drop_target();self.clear_zone();self.change(self.owner_services.reason);return
@@ -1763,7 +1781,7 @@ class Hunter:
             self.drop_target();self.clear_zone();self.change(self.treasure.reason);return
         if self.economy and self.economy.business(self.world,now) and self.task('market',self.market,lambda:self.market.tick(now,self,safe and not mandatory,market_dialogue),now):
             self.drop_target();self.clear_zone();self.change(self.market.reason or 'городская торговля');return
-        if bank_available and not relief and (not self.activity.hunting(now) or business) and self.bank.tick(now,self,safe,market_dialogue):
+        if bank_available and not relief and (not self.activity.hunting(now) or business or self.bank_income_audit_due(now)) and self.bank.tick(now,self,safe,market_dialogue):
             self.drop_target();self.pause_camp(now);self.change(self.bank.reason);return
         if self.task('market',self.market,lambda:self.market.tick(now,self,safe and not mandatory,market_dialogue),now):
             self.drop_target();self.clear_zone();self.change(self.market.reason or 'торговые дела');return
@@ -1775,7 +1793,7 @@ class Hunter:
             self.drop_target();self.clear_zone();self.change('сюжетное задание: жизненные навыки');return
         if self.task('town',self.town,lambda:self.town.tick(now,self,safe,dialogue_busy or bool(self.career and self.career.context) or bool(self.story and self.story.context)),now):
             self.drop_target();self.pause_camp(now);self.change(self.town.reason);return
-        if self.crafting and self.crafting.tick(now,self,safe,market_dialogue):
+        if self.crafting and (own.values.get(LV,1)<40 or self.crafting.busy) and self.crafting.tick(now,self,safe,market_dialogue):
             self.drop_target();self.clear_zone();self.change(self.crafting.reason);return
         if self.xp_boosters and self.xp_boosters.tick(now,self,safe,market_dialogue):
             self.change(self.xp_boosters.reason);self.next_action=now+.2;return
@@ -2082,6 +2100,8 @@ class Hunter:
                     'coordinates':[[round(p[0]/100,2),round(p[1]/100,2)] for p in points]})
         paused=self.paused_camp
         return {'sites':sites,'current_goal_cm':self.search_goal,'camp_choices_cm':self.camp_choices,
+                'leveling_tier':max(40,self.world.own.values.get(LV,1)//10*10) if self.world.own.values.get(LV,1)>=40 else None,
+                'xp_priority_40plus':self.fast_progression and self.world.own.values.get(LV,1)>=40,
                 'camp_route_deadline_remaining_seconds':max(0,self.search_deadline-self.clock) if self.search_goal else 0,
                 'camp_route_length_estimate_cm':getattr(getattr(self.nav,'local',None),'route_estimate',None),
                 'switches_to_ready_route':self.camp_route_switches,

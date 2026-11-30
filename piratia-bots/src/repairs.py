@@ -59,6 +59,15 @@ class Repairs:
 
     def retry_key(self,key):
         return key,fingerprint(self.item(key)),self.world.own.values.get(8,0)
+
+    def maintenance_funding_target(self):
+        """Keep worn armour repair affordable as well as the current weapon."""
+        target=self.weapon_funding_target()
+        if not self.budget_preflight:return target
+        fees=[self.estimated_fee(key) for key in self.candidates() if key[0]==1]
+        cheapest=min((fee for fee in fees if fee),default=0)
+        return max(target,cheapest+100 if cheapest else 0)
+
     def defer_item(self,now,denied=False):
         if not self.candidate or self.item(self.candidate['key']) is None:return
         key=self.retry_key(self.candidate['key']);old=self.item_retries.get(key,(0,0))
