@@ -39,6 +39,9 @@ def normal_attack(actor, number, fight, skill, target, handle, position, approac
     return action_header(actor, number, 2) + bytes([2, fight & 255]) + points + struct.pack('>III', skill, target, handle)
 
 
+from weapon_recovery import WeaponRecovery
+
+
 class Hunter:
     def __init__(self, world, navigation, send, report, tell=print, seed=None):
         self.world, self.nav, self.send = world, navigation, send
@@ -1420,6 +1423,9 @@ class Hunter:
             self.change(self.stuck_return.reason);return
         if self.repair and self.repair.busy:
             if self.repair.tick(now,self,False):self.change(self.repair.reason or 'ожидает ремонт от сервера');return
+        if (self.equipment and isinstance(getattr(self.equipment,'weapon_recovery',None),WeaponRecovery)
+                and not self.equipment.pending and self.equipment.weapon_recovery.tick(now,self)):
+            self.change(self.equipment.weapon_recovery.reason);self.next_action=now+.2;return
         self.cancel_protected_fight(now)
         if self.refresh_class_intent:self.refresh_class_intent()
         if self.adventure and hasattr(self.adventure,'review_objective'):
@@ -1802,7 +1808,6 @@ class Hunter:
             self.clear_zone()
             self.change(self.adventure.reason)
             return
-        if not defence and self.mine_camp_tick(now):return
         shared_models=self.quest_models()
         caster=own.values.get(4) in (4,5,13,14,16) and self.combat_skills
         needs_spell=bool(caster and not self.combat_skills.select(now,ignore_cooldown=True))
@@ -1811,6 +1816,12 @@ class Hunter:
                 and not (self.owner_services and self.combat_skills.training_weapon_bridge())):
             self.drop_target();self.change('готовит магию: '+(self.combat_skills.reason or 'нужен изученный боевой навык и подходящее снаряжение'))
             self.next_action=now+.5;return
+        if (self.world.default_skill not in NORMAL_ATTACKS and
+                not (self.combat_skills and self.combat_skills.select(now,ignore_cooldown=True))):
+            self.drop_target();self.clear_zone()
+            self.change('нет рабочей атаки: проверяет оружие, замену и оплачиваемый ремонт')
+            self.next_action=now+.5;return
+        if not defence and self.mine_camp_tick(now):return
         target = self.world.entities.get(self.target)
         if target and funding_attack and target.model not in self.supply_funding_models:
             self.drop_target()

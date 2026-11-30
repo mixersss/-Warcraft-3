@@ -1,12 +1,12 @@
-"""Package cumulative Alpha97; server modules unchanged from Alpha95."""
+"""Package cumulative Alpha98 with independent identical-gem sockets and sword recovery."""
 import hashlib,json,zipfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent;REPO=ROOT.parent
-OUT=REPO/'releases/piratia/complete-97';NAME='Piratia-Alpha97-Complete'
+OUT=REPO/'releases/piratia/complete-98';NAME='Piratia-Alpha98-Complete'
 
 def main():
  OUT.mkdir(parents=True,exist_ok=True);target=OUT/(NAME+'.zip');files={}
- with zipfile.ZipFile(REPO/'releases/piratia/auto-bots-97/Piratia-Auto-Bots-Alpha97.zip') as bots:
+ with zipfile.ZipFile(REPO/'releases/piratia/auto-bots-98/Piratia-Auto-Bots-Alpha98.zip') as bots:
   for name in bots.namelist():files[NAME+'/'+name.split('/',1)[1]]=bots.read(name)
  for relative in ('README.md','AGENTS.md','src/restore_shop_knowledge.py','RESTORE-BOT-SHOPS.cmd','knowledge/OWNER-EXECUTION.md','knowledge/SERVER-SHOPS-REQUEST.md','knowledge/ALPHA90.md','knowledge/ALPHA94-FIX01.md','knowledge/upgrade94-fix01-check.json'):
   raw=(REPO/'piratia-bots'/relative).read_bytes()
@@ -21,7 +21,7 @@ def main():
   files[NAME+'/'+command+'.cmd']=('@echo off\r\ncall "%~dp0server-shops\\'+inner+'.cmd"\r\n').encode()
  files[NAME+'/FIX-GEM-DESCRIPTIONS.cmd']=b'@echo off\r\ncall "%~dp0server-shops\\FIX-GEM-DESCRIPTIONS.cmd"\r\n'
  files[NAME+'/OPEN-ITEM-DATABASE.cmd']=b'@echo off\r\nstart "" "%~dp0server-shops\\native\\item-database.html"\r\n'
- files[NAME+'/START-HERE.md']=(REPO/'piratia-bots/knowledge/ALPHA97.md').read_bytes()
+ files[NAME+'/START-HERE.md']=(REPO/'piratia-bots/knowledge/ALPHA98.md').read_bytes()
  with zipfile.ZipFile(target,'w',zipfile.ZIP_DEFLATED,compresslevel=9) as archive:
   for name,raw in sorted(files.items()):
    info=zipfile.ZipInfo(name,date_time=(2026,11,15,0,0,0));info.compress_type=zipfile.ZIP_DEFLATED;archive.writestr(info,raw)
@@ -75,6 +75,7 @@ def main():
  manifest.update(cumulative_bots='Alpha95 includes Alpha94 Fix01 and previous releases',bot_checks=1114,native_patch_checks=89,alpha95={'audit_reports':400,'bounded_tree_detour_search':True,'route_length_camp_deadline':True,'shared_static_component_farms':True,'gun_specific_future_skill_plan':True,'actual_headwear_kind':20,'headwear_forge_and_transfer':True,'client_prices_and_drop_chances_unchanged_from94':True,'all_stalls_or_xp_blocks_fixed_live':False,'live_windows_verified':False})
  manifest.update(cumulative_bots='Alpha96 includes Alpha95 and previous releases',bot_checks=1119,alpha96={'audit_reports':399,'exact_classic_b_tables':True,'large_fleet_gil_switch_seconds':.001,'near_level_essential_funding':True,'decision_phase_timing':True,'server_patch_changed':False,'live_windows_verified':False})
  manifest.update(cumulative_bots='Alpha97 includes Alpha96 and previous releases',bot_checks=1135,alpha97={'xp_priority_from_level':40,'level_milestones':[40,50,60,70,80],'stage_source_camps':[47,34,43,52,16],'committed_camp_plan':True,'multi_leg_hunt_routes_max_legs':5,'multi_leg_native_confirmation_required':True,'ticket_full_recovery':True,'ticket_recovery_limits_seconds':[45,300],'camp_goals_exclude_safe_zones':True,'worn_armour_repair_funding':True,'cash_scrolls_to_npc':True,'old_cash_scroll_bank_recovery':True,'current_equipment_tier_preferred':True,'gem_seller_roles':160,'argent_stall_capacity':96,'server_patch_changed':False,'live_windows_verified':False})
- (OUT/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n');(OUT/'README.md').write_bytes((REPO/'piratia-bots/knowledge/ALPHA97.md').read_bytes())
+ manifest.update(cumulative_bots='Alpha98 includes Alpha97 and previous releases',bot_checks=1142,native_patch_checks=93,alpha98={'broken_primary_sword_recovery':True,'native_attack_confirmation_required':True,'three_identical_gems':True,'independent_socket_upgrade':True,'gem_slot_cap':3,'gem_rank_cap':9,'server_patch_changed':True,'client_prices_and_drop_chances_unchanged':True,'live_windows_verified':False})
+ (OUT/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n');(OUT/'README.md').write_bytes((REPO/'piratia-bots/knowledge/ALPHA98.md').read_bytes())
  print(target);print(manifest['sha256'])
 if __name__=='__main__':main()

@@ -121,7 +121,7 @@ local function migrate(role,npc,quote)
     return LUA_TRUE
 end
 
-local function request(role, mode, material_slot)
+local function request(role, mode, material_slot, selected_socket)
     material_slot = material_slot or 1
     local target = GetChaItem(role, 2, 0)
     local material = GetChaItem(role, 2, material_slot)
@@ -181,6 +181,15 @@ local function request(role, mode, material_slot)
             first_free = i
         end
     end
+    if selected_socket then
+        if selected_socket < 1 or selected_socket > 3 then return nil, "Выбери гнездо 1, 2 или 3." end
+        if types[selected_socket] ~= 0 and types[selected_socket] ~= stone then
+            return nil, "В выбранном гнезде другой самоцвет. Его замена запрещена."
+        end
+        slot = types[selected_socket] ~= 0 and selected_socket or nil
+        first_free = selected_socket
+        rank = slot and ranks[slot] + 1 or 1
+    end
     if rank > 9 then return nil, "Этот самоцвет уже 9-го ранга." end
     if not slot and not first_free then return nil, "Все гнёзда заняты другими самоцветами." end
     local required = math.max(1, rank - 1)
@@ -207,9 +216,11 @@ local function request(role, mode, material_slot)
         return nil, "До ранга "..rank.." нужен один гем ранга "..required.." или "..cost.." одинаковых гемов первого ранга."
     end
     local sockets = GetNum_Part1(num)
-    if not slot and used >= sockets then num = SetNum_Part1(num, used + 1) end
+    if selected_socket then
+        if sockets < selected_socket then num = SetNum_Part1(num, selected_socket) end
+    elseif not slot and used >= sockets then num = SetNum_Part1(num, used + 1) end
     local result
-    if base then
+    if base or selected_socket then
         local socket = slot or first_free
         local put_stone = ({SetNum_Part2, SetNum_Part4, SetNum_Part6})[socket]
         local put_rank = ({SetNum_Part3, SetNum_Part5, SetNum_Part7})[socket]
@@ -251,14 +262,14 @@ local function handle_action(role, npc, action)
     local x, y = GetChaPos(role)
     local near_private=(x-225750)^2+(y-277050)^2<=500^2
     local near_public=(x-219750)^2+(y-270350)^2<=500^2
-    if GetChaMapName(role) ~= "garner" or not (near_private or ((action==11 or action==4 or action==2 or action==6) and near_public)) then
+    if GetChaMapName(role) ~= "garner" or not (near_private or ((action==11 or action==5 or action==4 or action==2 or action==6 or (action>=12 and action<=17)) and near_public)) then
         return notice(role, npc, "Подойди ближе к личной кузнице.")
     end
     if unavailable then return notice(role, npc, "Кузница остановлена после сбоя. Нужна проверка сервера.") end
     if action == 5 then
         return notice(role, npc, "Для ковки до рангов 1-9, в гемах первого ранга: 1, 1, 2, 4, 8, 16, 32, 64, 128. Принеси один гем соответствующего ранга.")
     end
-    if action < 1 or (action > 11 and (action < 20 or action > 25)) then return LUA_FALSE end
+    if action < 1 or (action > 17 and action < 20) or action > 25 then return LUA_FALSE end
     local actor = GetCharID(role)
     if type(actor) ~= "number" or actor == 0 then
         return notice(role, npc, "Сервер не распознал персонажа. Открой кузницу заново.")
@@ -301,14 +312,20 @@ local function handle_action(role, npc, action)
         pending[actor]={transfer=true,first=snapshot(plan.source),second=snapshot(plan.target),expires=now+60}
         return notice(role,npc,message,true)
     end
-    if action <= 3 or action == 6 then
+    if action <= 3 or action == 6 or (action>=12 and action<=17) then
         pending[actor] = nil
         local mode = action == 6 and 2 or action
         local material_slot = 1
         if mode == 2 and ForgeGroundStacks then material_slot = action == 6 and 3 or 2 end
-        local plan, message = request(role, mode, material_slot)
+        local selected_socket
+        if action>=12 and action<=17 then
+            mode=2
+            material_slot=action<=14 and 2 or 3
+            selected_socket=(action-12)%3+1
+        end
+        local plan, message = request(role, mode, material_slot, selected_socket)
         if not plan then return notice(role, npc, message) end
-        pending[actor] = {mode=mode, material_slot=material_slot, first=snapshot(plan.target), second=plan.material and snapshot(plan.material),
+        pending[actor] = {mode=mode, material_slot=material_slot, selected_socket=selected_socket, first=snapshot(plan.target), second=plan.material and snapshot(plan.material),
                           count=plan.count, raw=plan.raw, expires=now+60}
         return notice(role, npc, message, true)
     end
@@ -324,7 +341,7 @@ local function handle_action(role, npc, action)
     if quote.migration then return migrate(role,npc,quote) end
     if quote.combination then return confirm_combination(role,npc,quote) end
     if quote.restore_gems then return restore_gems(role,npc,quote) end
-    local plan = request(role, quote.mode, quote.material_slot)
+    local plan = request(role, quote.mode, quote.material_slot, quote.selected_socket)
     if not plan or quote.count ~= plan.count or quote.raw ~= plan.raw
             or not unchanged(plan.target, quote.first)
             or (quote.second and not unchanged(plan.material, quote.second)) then
@@ -367,6 +384,16 @@ function OwnerPersonalForgeAction(role, npc, action)
     return notice(role, npc, "Сервер не завершил операцию. Проверь рюкзак. Причина записана в журнал кузницы.")
 end
 
+local function socket_menu()
+    Talk(6,"Вещь в ячейке 1. Выбери гнездо: одинаковые гемы разрешены. Каждое гнездо улучшается отдельно до ранга 9.")
+    for socket=1,3 do
+        Text(6,"Гнездо "..socket..": гем из ячейки 3",OwnerPersonalForgeAction,11+socket)
+        Text(6,"Гнездо "..socket..": гем из ячейки 4",OwnerPersonalForgeAction,14+socket)
+    end
+    Text(6,"Стоимость улучшений",OwnerPersonalForgeAction,5)
+    Text(6,"Назад",JumpPage,1)
+end
+
 function OwnForgePrivate()
     if ForgeGroundStacks then
         Talk(1, "Слияние: аппарель в 1, основа во 2. Ковка: вещь в 1, гемы в 3 и 4.")
@@ -384,7 +411,7 @@ function OwnForgePrivate()
     end
     Text(1, "Усиление аппарели 110%", OwnerPersonalForgeAction, 3)
     Text(1, "Скомбинировать гемы", OwnerPersonalForgeAction, 8)
-    Text(1, "Сколько гемов нужно", OwnerPersonalForgeAction, 5)
+    Text(1, "Три одинаковых гема: выбрать гнездо", JumpPage, 6)
     Text(1, "Перенести ковку: ячейка 1 -> 2", OwnerPersonalForgeAction, 11)
     Text(1, "Закрыть", CloseTalk)
     Talk(2, "Сначала проверь операцию.")
@@ -392,6 +419,7 @@ function OwnForgePrivate()
     Text(2, "Назад", JumpPage, 1)
     Talk(3, "Личная кузница")
     Text(3, "Назад", JumpPage, 1)
+    socket_menu()
     Talk(4, "Скомбинировать гемы")
     Text(4, "Назад", JumpPage, 1)
     Text(4, "Следующие виды", OwnerPersonalForgeAction, 9)
@@ -408,6 +436,7 @@ if type(OwnerForge)=="function" then
         for page,stock in ipairs(OwnerNativeShops.forge.pages) do
             Text(1,"Материалы для ковки "..page,OwnerOpenTrade,"forge",page)
         end
+        Text(1,"Одинаковые гемы: выбрать гнездо 1/2/3",JumpPage,6)
         Text(1,"Обычная ковка и другие услуги",JumpPage,5)
         Text(1,"Закрыть",CloseTalk)
         Talk(2,"Подтверждение операции")
@@ -415,6 +444,7 @@ if type(OwnerForge)=="function" then
         Text(2,"Назад",JumpPage,1)
         Talk(3,"Перенос самоцветов")
         Text(3,"Назад",JumpPage,1)
+        socket_menu()
         Talk(5,"Обычные услуги кузнеца")
         Text(5,"Вставить самоцветы",OpenForge)
         Text(5,"Объединить самоцветы",OpenUnite)

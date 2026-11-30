@@ -48,9 +48,17 @@ class Town:
     def combat_supply_required(self):
         w=self.world;job=w.own.values.get(4)
         if job in (4,16):return self.urgent_coral()
-        kinds=(9,) if job in (5,13,14) else (3,4) if job in (2,12) else ()
+        if job in (1,8,9):
+            detail=w.own.equipment_details.get(9,{})
+            primary=w.own.equipment.get(9)
+            broken=(primary and detail.get('identity')==primary and
+                    (detail.get('valid') is False or
+                     (detail.get('max_endurance',0)>0 and detail.get('endurance',0)<=0)))
+            observed_unarmed=(not primary and w.default_skill_updates>0 and not w.default_skill)
+            if not broken and not observed_unarmed:return False
+        kinds=(9,) if job in (5,13,14) else (3,4) if job in (2,12) else (1,2) if job in (1,8,9) else ()
         if not kinds:return False
-        for link in ((9,) if 9 in kinds else (6,9)):
+        for link in ((9,) if job in (1,8,9) or 9 in kinds else (6,9)):
             identity=w.own.equipment.get(link);detail=w.own.equipment_details.get(link,{})
             if (self.gear.types.get(identity) in kinds and detail.get('valid',True)
                     and (detail.get('max_endurance',0)<=0 or detail.get('endurance',0)>0)):return False
@@ -111,6 +119,11 @@ class Town:
     def critical_items(self,map_name=None):
         w=self.world;job=w.own.values.get(4);result=[];shop_map=map_name or w.map
         w.own.required_coral_links=required_links(w)
+        if job in (1,8,9) and self.combat_supply_required():
+            swords=[i for shop in self.life.services['shops'].get(shop_map,[]) for i in shop['offers']
+                    if self.gear.types.get(i) in (1,2) and self.gear.compatible(w.own,i)
+                    and self.life.prices.get(i,0)>0]
+            if swords:result.append(min(swords,key=lambda i:(self.life.prices[i],i)))
         if job in (5,13,14) and not (self.gear.types.get(w.own.equipment.get(9))==9 and w.own.equipment_details.get(9,{}).get('valid',True)):
             if not any(self.gear.types.get(i.identity)==9 and self.gear.compatible(w.own,i.identity) and i.valid for i in w.bag.values()):
                 staves=[i for shop in self.life.services['shops'].get(shop_map,[]) for i in shop['offers'] if self.gear.types.get(i)==9 and self.gear.compatible(w.own,i)]

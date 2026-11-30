@@ -206,6 +206,8 @@ class Equipment:
         self.progression_first=False;self.next_optional=0;self.pending_bag=None
         self.blacklist={}
         self.requests=self.confirmed=self.failed=0
+        from weapon_recovery import WeaponRecovery
+        self.weapon_recovery=WeaponRecovery(world,catalog)
 
     def loot_needs(self):
         own=self.world.own
@@ -221,6 +223,9 @@ class Equipment:
             return link in own.required_coral_links and (self.catalog.types.get(own.equipment.get(link))!=29
                     or worn.get('energy',0)<need or worn.get('valid') is False)
         job=own.values.get(4)
+        if job in (1,8,9) and kind in (1,2) and link==9:
+            current=own.equipment_details.get(9,{})
+            return not own.equipment.get(9) or current.get('valid') is False or current.get('endurance',1)<=0
         weapon=({3,4} if job in (2,12) else {9} if job in (5,13,14) else set())
         for hand in (6,9):
             equipped=own.equipment_details.get(hand,{})
@@ -305,6 +310,7 @@ class Equipment:
 
     def summary(self):
         return {'plan_scans':getattr(self,'plan_scans',0),'cached_plan_reuses':getattr(self,'cached_scans',0),'candidate_blockers':self.blockers[:24],'pending_item':self.pending[0] if self.pending else None,'requests':self.requests,'confirmed_equips':self.confirmed,
+                'weapon_recovery':self.weapon_recovery.summary(),
                 'confirmation_timeouts':self.failed,'bag_received':self.world.bag_ready,
                 'inventory_paused':self.world.bag_disabled,
                 'equipped_items':dict(self.world.own.equipment),'equipped_item_details':dict(self.world.own.equipment_details)}
