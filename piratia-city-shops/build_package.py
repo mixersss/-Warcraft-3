@@ -2,11 +2,11 @@
 import hashlib,json,zipfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent;REPO=ROOT.parent
-OUT=REPO/'releases/piratia/complete-98-fix01';NAME='Piratia-Alpha98-Fix01-Complete'
+OUT=REPO/'releases/piratia/complete-99';NAME='Piratia-Alpha99-Complete'
 
 def main():
  OUT.mkdir(parents=True,exist_ok=True);target=OUT/(NAME+'.zip');files={}
- with zipfile.ZipFile(REPO/'releases/piratia/auto-bots-98-fix01/Piratia-Auto-Bots-Alpha98-Fix01.zip') as bots:
+ with zipfile.ZipFile(REPO/'releases/piratia/auto-bots-99/Piratia-Auto-Bots-Alpha99.zip') as bots:
   for name in bots.namelist():files[NAME+'/'+name.split('/',1)[1]]=bots.read(name)
  for relative in ('README.md','AGENTS.md','src/restore_shop_knowledge.py','RESTORE-BOT-SHOPS.cmd','knowledge/OWNER-EXECUTION.md','knowledge/SERVER-SHOPS-REQUEST.md','knowledge/ALPHA90.md','knowledge/ALPHA94-FIX01.md','knowledge/upgrade94-fix01-check.json'):
   raw=(REPO/'piratia-bots'/relative).read_bytes()
@@ -21,7 +21,7 @@ def main():
   files[NAME+'/'+command+'.cmd']=('@echo off\r\ncall "%~dp0server-shops\\'+inner+'.cmd"\r\n').encode()
  files[NAME+'/FIX-GEM-DESCRIPTIONS.cmd']=b'@echo off\r\ncall "%~dp0server-shops\\FIX-GEM-DESCRIPTIONS.cmd"\r\n'
  files[NAME+'/OPEN-ITEM-DATABASE.cmd']=b'@echo off\r\nstart "" "%~dp0server-shops\\native\\item-database.html"\r\n'
- files[NAME+'/START-HERE.md']=(REPO/'piratia-bots/knowledge/ALPHA98-FIX01.md').read_bytes()
+ files[NAME+'/START-HERE.md']=(REPO/'piratia-bots/knowledge/ALPHA99.md').read_bytes()
  with zipfile.ZipFile(target,'w',zipfile.ZIP_DEFLATED,compresslevel=9) as archive:
   for name,raw in sorted(files.items()):
    info=zipfile.ZipInfo(name,date_time=(2026,11,15,0,0,0));info.compress_type=zipfile.ZIP_DEFLATED;archive.writestr(info,raw)
@@ -77,6 +77,7 @@ def main():
  manifest.update(cumulative_bots='Alpha97 includes Alpha96 and previous releases',bot_checks=1135,alpha97={'xp_priority_from_level':40,'level_milestones':[40,50,60,70,80],'stage_source_camps':[47,34,43,52,16],'committed_camp_plan':True,'multi_leg_hunt_routes_max_legs':5,'multi_leg_native_confirmation_required':True,'ticket_full_recovery':True,'ticket_recovery_limits_seconds':[45,300],'camp_goals_exclude_safe_zones':True,'worn_armour_repair_funding':True,'cash_scrolls_to_npc':True,'old_cash_scroll_bank_recovery':True,'current_equipment_tier_preferred':True,'gem_seller_roles':160,'argent_stall_capacity':96,'server_patch_changed':False,'live_windows_verified':False})
  manifest.update(cumulative_bots='Alpha98 includes Alpha97 and previous releases',bot_checks=1142,native_patch_checks=93,alpha98={'broken_primary_sword_recovery':True,'native_attack_confirmation_required':True,'three_identical_gems':True,'independent_socket_upgrade':True,'gem_slot_cap':3,'gem_rank_cap':9,'server_patch_changed':True,'client_prices_and_drop_chances_unchanged':True,'live_windows_verified':False})
  manifest.update(cumulative_bots='Alpha98 Fix01 includes all prior updates',native_patch_checks=95,alpha98_fix01={'lua50_modulo_syntax_fixed':True,'classic_vm_regressions':True,'old98_parse_failure_reproduced':True,'prior98_owned_block_recognized':True,'item_monster_npc_tables_and_client_bytes_unchanged':True,'live_windows_verified':False})
- (OUT/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n');(OUT/'README.md').write_bytes((REPO/'piratia-bots/knowledge/ALPHA98-FIX01.md').read_bytes())
+ manifest.update(cumulative_bots='Alpha99 includes all prior updates',bot_checks=1156,alpha99={'preserve_numeric_appearance_slots':True,'optional_visit_seconds':90,'optional_purchase_limit':3,'optional_visit_requires_earned_xp':True,'camp_route_requires_forward_progress':True,'auxiliary_stage_timing':True,'check_leveling_progress_command':True,'existing_stall_roles_unchanged':True,'server_patch_changed':False,'live_windows_verified':False})
+ (OUT/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n');(OUT/'README.md').write_bytes((REPO/'piratia-bots/knowledge/ALPHA99.md').read_bytes())
  print(target);print(manifest['sha256'])
 if __name__=='__main__':main()

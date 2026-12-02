@@ -35,26 +35,27 @@ def skip_look(reader, equipment=None, details=None):
         reader.take(14)
         return model
     reader.short()  # hair
-    if equipment is not None:
-        equipment.clear()
     previous=dict(details or {})
-    if details is not None:details.clear()
+    # SWITCH is a complete replacement; CHANGE carries only changed numeric
+    # slots. Zero in CHANGE means unchanged, not an unequipped item. Commit only
+    # after the complete appearance was decoded, so truncation cannot erase gear.
+    next_equipment=dict(equipment or {}) if synchronization == 1 else {}
+    next_details=dict(previous) if synchronization == 1 else {}
     # Native WriteLookData 0x4e5d60 uses TEN slots, no modern DBID/level fields.
     for slot in range(10):
         item = reader.short()
         if not item:
             continue
-        if equipment is not None:
-            equipment[slot] = item
+        next_equipment[slot] = item
         if synchronization == 1:
             endurance,energy,valid=reader.short(),reader.short(),reader.byte()
             info=dict(previous.get(slot,{})) if previous.get(slot,{}).get('identity')==item else {}
             info.update(identity=item,endurance=endurance,energy=energy,valid=bool(valid))
-            if details is not None:details[slot]=info
+            next_details[slot]=info
             continue
         count,endurance,max_endurance,energy,max_energy=[reader.short() for _ in range(5)]
         forge,valid=reader.byte(),reader.byte()
-        if details is not None:details[slot]={'identity':item,'count':count,'endurance':endurance,
+        next_details[slot]={'identity':item,'count':count,'endurance':endurance,
             'max_endurance':max_endurance,'energy':energy,'max_energy':max_energy,'forge':forge,'valid':bool(valid)}
         detail = reader.byte()
         if detail not in (0, 1):
@@ -65,7 +66,11 @@ def skip_look(reader, equipment=None, details=None):
             if instance not in (0, 1):
                 raise ProtocolError('Invalid instance flag')
             attributes=tuple((reader.short(),reader.short()) for _ in range(5)) if instance else ()
-            if details is not None:details[slot].update(parameters=parameters,instance_attributes=attributes)
+            next_details[slot].update(parameters=parameters,instance_attributes=attributes)
+    if equipment is not None:
+        equipment.clear();equipment.update(next_equipment)
+    if details is not None:
+        details.clear();details.update(next_details)
     return model
 
 

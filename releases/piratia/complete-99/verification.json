@@ -1,0 +1,18 @@
+{
+  "bot_suite": {
+    "tests": 1156,
+    "seconds": 99.227,
+    "passed": true,
+    "includes_real_socket_integrations": true
+  },
+  "focused_regressions": {
+    "tests": 87,
+    "passed": true
+  },
+  "saved_appearances_replayed": 400,
+  "archive_files": 571,
+  "archive_source_and_integrity_checked": true,
+  "server_gameplay_sources_changed": false,
+  "private_data_included": false,
+  "live_windows_verified": false
+}

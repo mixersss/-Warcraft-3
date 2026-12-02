@@ -43,6 +43,31 @@ class Town:
         self.progression_visit=False
         self.local_maintenance=None;self.next_maintenance=0
         self.trip_purchase=False
+        from service_budget import ServiceBudget
+        self.service_budget=ServiceBudget()
+        self.optional_purchase=False
+
+    def optional_allowed(self,now):
+        return self.service_budget.allowed(now,self.world.own)
+
+    def required_purchase(self,identity):
+        return identity in self.required_purchases()
+
+    def required_purchases(self):
+        """Keep real recovery/class/travel purchases possible during hunting debt."""
+        from recovery import HP_FOOD,SP_FOOD
+        from pet_care import PET_IDS
+        # A committed remote supplier can provide a weapon unavailable in the
+        # current map's offers; keep that essential choice while still unarmed.
+        committed=set(getattr(self,'combat_items',())) if self.combat_supply_required() else set()
+        self.critical_items()
+        self.combat_items.update(committed)
+        trip={i for i,_,_ in self.hunt_travel.purchase_goals()} if self.hunt_travel else set()
+        result=self.combat_items|committed|set(HP_FOOD)|set(SP_FOOD)|trip
+        if self.petcare and not self.petcare.any_fairy():result.update(PET_IDS)
+        if self.petcare and self.petcare.needs_food_visit():result.add(2312)
+        if self.emergency_ticket and not self.count(self.emergency_ticket):result.add(self.emergency_ticket)
+        return result
     def urgent_coral(self):
         return self.world.own.values.get(4) in (4,16) and not damage_ready(self.world,self.gear)
     def combat_supply_required(self):
@@ -236,6 +261,11 @@ class Town:
             for identity,count,_ in self.hunt_travel.purchase_goals():
                 price=self.life.prices.get(identity,0)
                 if 0<price<=self.spend_limit(identity):return identity,min(count,self.spend_limit(identity)//price)
+        if getattr(self,'hunting_debt',False):
+            if self.petcare and not self.petcare.any_fairy():
+                identity=self.petcare.purchase_identity()
+                if 0<self.life.prices.get(identity,0)<=self.spend_limit(identity):return identity,1
+            return None
         if getattr(self,'local_boost_item',None):return self.local_boost_item,1
         if getattr(self,'local_fruit_item',None):return self.local_fruit_item,1
         if self.local_maintenance:return self.local_maintenance
@@ -290,6 +320,7 @@ class Town:
         portals=getattr(getattr(policy,'travel',None),'portals',None)
         if not isinstance(portals,dict):portals=None
         owned={i.identity for i in w.bag.values()};options=[]
+        required=self.required_purchases() if not self.optional_allowed(now) else None
         trip_items={i for i,n,r in self.hunt_travel.purchase_goals()} if self.hunt_travel and self.hunt_travel.plan else set()
         repeated={}
         for feature in (self.crafting,self.xp_boosters,self.hunt_travel):
@@ -313,6 +344,7 @@ class Town:
             for shop in self.npcs.shops(map_name):
                 if self.failed_suppliers.get(shop['key'],0)>now:continue
                 for identity in shop['offers']:
+                    if required is not None and identity not in required:continue
                     if identity in owned and identity not in combat_items and identity not in repeated:continue
                     if coral_only and not (identity in combat_items and self.gear.types.get(identity)==29):continue
                     price=self.life.prices.get(identity,0)
@@ -357,6 +389,7 @@ class Town:
         self.knowledge_plans+=1;return min(options,key=lambda row:row[0])[1]
 
     def nearby_fairy_fruit(self,policy,now):
+        if not self.optional_allowed(now):return None
         fruit=getattr(self.petcare,'ripe_fruit',lambda:None)()
         if not fruit or self.petcare.count(fruit) or self.combat_supply_required():return None
         w=self.world
@@ -368,7 +401,7 @@ class Town:
     def nearby_maintenance(self,policy,now):
         """One paid development purchase per city interval, never an idle trip."""
         w=self.world
-        if (now<self.next_maintenance or now<self.next_shop or not w.bag_ready or w.bag_disabled
+        if (not self.optional_allowed(now) or now<self.next_maintenance or now<self.next_shop or not w.bag_ready or w.bag_disabled
                 or (w.bag_capacity or 0)-len(w.bag)<2 or not w.own.values.get(4)
                 or self.combat_supply_required()):return None
         from skill_plan import SkillPlan
@@ -379,6 +412,9 @@ class Town:
         if self.petcare and not self.petcare.fairy():
             identity=self.petcare.purchase_identity()
             if 0<self.life.prices.get(identity,0)<=self.spend_limit(identity) and self.nearby_supplier(policy,identity,now):return identity,1
+        goal=self.equipment_goal()
+        if goal and 0<self.life.prices.get(goal,0)<=self.spend_limit(goal) and self.nearby_supplier(policy,goal,now):
+            return goal,1
         return None
 
     def nearby_supplier(self,policy,identity,now):
@@ -386,11 +422,13 @@ class Town:
         component=policy.nav.land_component(origin)
         for shop in self.life.services['shops'].get(self.world.map,[]):
             if (identity in shop['offers'] and math.dist(origin,shop['position'])<=4500
-                    and (not component or policy.nav.land_component(shop['position'])==component)):
+                    and (not component or any(policy.nav.land_component((shop['position'][0]+dx,shop['position'][1]+dy))==component
+                         for dx,dy in ((0,0),(-150,0),(150,0),(0,-150),(0,150))))):
                 return True
         return False
 
     def nearby_xp_boost(self,policy,now):
+        if not self.optional_allowed(now):return None
         from xp_boosters import STRIVE_AMPLIFIERS
         w=self.world
         if (not self.xp_boosters or now<self.next_shop or not w.bag_ready or w.bag_disabled
@@ -454,6 +492,7 @@ class Town:
         if self.pending:
             identity,before,cash,deadline=self.pending
             if self.count(identity)>before and w.own.values.get(8,cash)<cash:
+                if self.optional_purchase:self.service_budget.complete()
                 if self.local_maintenance and identity==self.local_maintenance[0]:self.next_maintenance=now+120
                 from xp_boosters import STRIVE_AMPLIFIERS
                 purchases=getattr(self.xp_boosters,'purchased_items',None)
@@ -471,11 +510,16 @@ class Town:
                 self.timeouts+=1;self.finish(now,300)
             return True
         if not safe or dialogue_busy:return False
+        optional_allowed=self.optional_allowed(now)
+        self.hunting_debt=not optional_allowed
         activity=getattr(policy,'activity',None)
         self.progression_visit=bool(activity and activity.hunting(now) is True)
         self.local_maintenance=self.nearby_maintenance(policy,now) if not medical else None
         self.local_fruit_item=self.nearby_fairy_fruit(policy,now) if not medical else None
         self.local_boost_item=self.nearby_xp_boost(policy,now) if not medical else None
+        planned=self.supply_plan['item'] if self.supply_plan else self.wanted[0] if self.wanted else None
+        if not optional_allowed and planned is not None and not self.required_purchase(planned):
+            self.finish(now,0)
         food_needed=bool(self.petcare and not self.combat_supply_required() and self.petcare.needs_food_visit())
         trip_items={i for i,_,_ in self.hunt_travel.purchase_goals()} if self.hunt_travel else set()
         if self.progression_visit or self.trip_purchase:
@@ -543,6 +587,11 @@ class Town:
             if not shops:self.finish(now,300);return False
             self.target_shop=min(shops,key=lambda s:math.dist(policy.position(now),s['position']))
         self.trip_purchase=self.wanted[0] in trip_items
+        self.optional_purchase=not self.required_purchase(self.wanted[0])
+        if self.optional_purchase:
+            if not self.optional_allowed(now):
+                self.finish(now,0);return False
+            self.service_budget.begin(now,w.own)
         point=self.target_shop['position']
         key=(w.map,self.wanted[0],tuple(point))
         if self.visit_key!=key:
@@ -578,4 +627,4 @@ class Town:
         for goal in goals:
             if policy.move_to(goal,now):return True
         self.finish(now,300);return False
-    def summary(self):return {'wanted_item':self.wanted[0] if self.wanted else None,'visit_stage':self.context[1] if self.context else 'approach' if self.wanted else None,'approach_timeouts':self.approach_timeouts,'urgent_coral_supply':self.urgent_coral(),'last_purchase_failure':self.last_purchase_failure,'knowledge_purchase_plans':self.knowledge_plans,'shopping_destination':self.supply_plan['map'] if self.supply_plan else None,'planned_item':self.supply_plan['item'] if self.supply_plan else None,'shopping_goal':self.supply_plan['reason'] if self.supply_plan else None,'purchase_requests':self.requests,'confirmed_purchases':self.confirmed,'timeouts':self.timeouts,'city_breaks':self.breaks,'city_walk_stops':self.walk_stops,'state':self.reason,'rest_due_after_tasks':self.rest_due,'kills_since_break':self.work_kills,'quests_since_break':self.work_quests,'bench_sitting_implemented':False}
+    def summary(self):return {'service_budget':self.service_budget.summary(),'wanted_item':self.wanted[0] if self.wanted else None,'visit_stage':self.context[1] if self.context else 'approach' if self.wanted else None,'approach_timeouts':self.approach_timeouts,'urgent_coral_supply':self.urgent_coral(),'last_purchase_failure':self.last_purchase_failure,'knowledge_purchase_plans':self.knowledge_plans,'shopping_destination':self.supply_plan['map'] if self.supply_plan else None,'planned_item':self.supply_plan['item'] if self.supply_plan else None,'shopping_goal':self.supply_plan['reason'] if self.supply_plan else None,'purchase_requests':self.requests,'confirmed_purchases':self.confirmed,'timeouts':self.timeouts,'city_breaks':self.breaks,'city_walk_stops':self.walk_stops,'state':self.reason,'rest_due_after_tasks':self.rest_due,'kills_since_break':self.work_kills,'quests_since_break':self.work_quests,'bench_sitting_implemented':False}

@@ -7,8 +7,17 @@ class ProgressMonitor:
         self.recoveries=0;self.reason='';self.idle_seconds=0
         self.work_signature=None;self.work_since=None;self.last_target=None;self.last_target_hp=None
         self.farm_search=None;self.farm_search_advanced_at=None
+        self.earned_signature=None;self.earned_since=None;self.earned_idle_seconds=0
+        self.route_goal=None;self.route_distance=None;self.route_progress_at=None
+        self.arrival_grace_until=0
     def fast_tick(self,now,policy):
         w=policy.world;own=w.own;target=w.entities.get(policy.target)
+        earned=(own.values.get(0,1),own.values.get(15,0))
+        if self.earned_signature is None or earned>self.earned_signature:
+            self.earned_since=now
+        self.earned_signature=earned
+        self.earned_idle_seconds=max(0,now-self.earned_since)
+        missing_xp=own.values.get(0,1)>=40 and self.earned_idle_seconds>=180
         travel=getattr(policy,'hunt_travel',None)
         signature=(w.map,getattr(travel,'confirmed',0),tuple(own.values.get(i) for i in (0,15,4,7,8,13)),
                    tuple(sorted((i,s.get('level')) for i,s in w.skills.items())),
@@ -19,6 +28,8 @@ class ProgressMonitor:
         damage=(key is not None and key==self.last_target and hp is not None
                 and self.last_target_hp is not None and hp<self.last_target_hp)
         self.last_target,self.last_target_hp=key,hp
+        if self.work_signature is not None and signature[:2]!=self.work_signature[:2]:
+            self.arrival_grace_until=now+45
         if signature!=self.work_signature or damage or self.work_since is None:
             self.work_signature=signature;self.work_since=now;self.since=now
         point=own.position
@@ -26,6 +37,8 @@ class ProgressMonitor:
             self.anchor=point;self.since=now
         self.idle_seconds=max(0,now-(self.since if self.since is not None else now))
         if policy.transaction_busy():self.reason='ждёт штатное подтверждение операции';return
+        if now<self.arrival_grace_until:
+            self.reason='прибытие подтверждено; выходит к мобам на новой карте';return
         ticket=getattr(travel,'ticket_recovery',None)
         if policy.resting and ticket and now-ticket[1]<300 and now-ticket[3]<45:
             self.reason='подтверждённо восстанавливает полные HP/SP перед билетом';return
@@ -37,16 +50,27 @@ class ProgressMonitor:
             goal=policy.nav.nearest(travel.plan['position'],3)
             started=travel.target_started
             deadline=travel.approach_clock[1]
+        route_key=(w.map,tuple(goal)) if goal else None
+        remaining=math.dist(point,goal) if goal else None
+        if self.route_progress_at is None:self.route_progress_at=now
+        if route_key!=self.route_goal:
+            # Changing the goal is not evidence that the route advanced.
+            self.route_goal=route_key;self.route_distance=remaining
+        elif remaining is not None and remaining<=self.route_distance-200:
+            self.route_distance=remaining;self.route_progress_at=now
         pending=policy.nav.pending_farm_search(goal) if goal and hasattr(policy.nav,'pending_farm_search') else None
         if pending!=self.farm_search:
             self.farm_search=pending;self.farm_search_advanced_at=now
-        if (self.idle_seconds<60 and now-self.work_since<180) or now<self.next_recovery:return
+        if (self.idle_seconds<60 and now-self.work_since<180 and not missing_xp) or now<self.next_recovery:return
+        if target and target.alive and now-self.work_since<30:
+            self.reason='бой продолжается с подтверждённым изменением цели';return
         if goal and now<deadline:
             from route_atlas import RouteAtlas
             maximum_wait=60 if isinstance(getattr(policy.nav,'route_atlas',None),RouteAtlas) else 300
             if pending and now-started<maximum_wait and now-self.farm_search_advanced_at<15:
                 self.reason='поиск пути к лагерю продолжает продвигаться';return
-            if policy.move_goal==goal and self.idle_seconds<15:
+            if (policy.move_goal==goal and self.idle_seconds<15
+                    and (not missing_xp or now-self.route_progress_at<60)):
                 self.reason='движется к лагерю по подтверждённому пути';return
         if any(getattr(f,'context',None) or getattr(f,'pending',None) for f in
                (policy.town,policy.vendor,policy.career,policy.story,policy.adventure) if f):
@@ -66,6 +90,8 @@ class ProgressMonitor:
         policy.learning.until=0;policy.learning.next_idle_probe=now
         policy.resting=False;policy.mana_resting=False
         if policy.economy:policy.economy.emergency_until=now+120
+        budget=getattr(getattr(policy,'town',None),'service_budget',None)
+        if budget:budget.defer(now,own)
         for key in ('market','career','story','adventure'):policy.task_budget.paused[key]=now+60
         self.since=self.work_since=now
         self.reason='аварийная охота: прерывает бесполезный маршрут и заново выбирает доступную цель'
@@ -104,4 +130,4 @@ class ProgressMonitor:
         policy.move_goal=None;policy.stuck=5;policy.next_recovery=now;policy.next_action=now
         policy.learning.until=0;policy.learning.next_idle_probe=now
         self.reason='45секунд без результата: меняет маршрут и переоценивает охоту'
-    def summary(self):return {'seconds_without_native_progress':round(self.idle_seconds,1),'recovery_decisions':self.recoveries,'reason':self.reason,'chat_never_pauses_play':True}
+    def summary(self):return {'seconds_without_native_progress':round(self.idle_seconds,1),'seconds_without_earned_xp':round(self.earned_idle_seconds,1),'recovery_decisions':self.recoveries,'reason':self.reason,'chat_never_pauses_play':True}

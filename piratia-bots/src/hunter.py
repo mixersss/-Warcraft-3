@@ -2660,6 +2660,8 @@ def hunt(client, seconds, stop, report, navigation, tell=print, bot_name='', cha
              f'здоровье {world.own.values[HP]}/{world.own.values[MAX_HP]}.')
         next_snapshot=0
         next_think=0
+        from auxiliary_work import AuxiliaryWork
+        auxiliary_work=AuxiliaryWork(bot_index)
         combat_seen=(world.combat_revision,world.stop_revision)
         think_stats={"count":0,"max_seconds":0,"total_seconds":0}
         from connection_watchdog import ConnectionWatchdog
@@ -2718,12 +2720,9 @@ def hunt(client, seconds, stop, report, navigation, tell=print, bot_name='', cha
                 policy_finished=time.monotonic()
                 think_stats['policy_max_seconds']=max(think_stats.get('policy_max_seconds',0),policy_finished-policy_started)
                 now = time.monotonic()
-                if cooperation:cooperation.tick(now)
-                if contacts:contacts.tick(now)
                 alive = world.own.alive
                 safe = (alive and now-policy.started >= 3 and not policy.resting
                         and world.own.values.get(HP, 0) > world.own.values.get(MAX_HP, 1) * .5)
-                progression.tick(now, safe and not policy.transaction_busy())
                 social.activity='quest' if policy.adventure and ('NPC' in policy.mode or 'задани' in policy.mode or 'поручен' in policy.mode) else 'hunt'
                 if policy.equipment.confirmed>seen_equips:social.event('equipment',now)
                 if policy.skills and policy.skills.confirmed>seen_skills:social.event('skill',now)
@@ -2741,9 +2740,15 @@ def hunt(client, seconds, stop, report, navigation, tell=print, bot_name='', cha
                 seen_shopping=policy.town.confirmed if policy.town else 0
                 social.busy_state=bool(policy.target or (policy.market and policy.market.busy)
                     or any(getattr(f,'context',None) for f in (policy.adventure,policy.career,policy.story,policy.town,policy.vendor,policy.travel,policy.shortcut,policy.repair) if f))
-                social.tick(now, policy.resting, alive and now-policy.started >= 3)
-                if chat_adapter:chat_adapter.tick(now)
-                public_chat.tick(now,alive and now-policy.started>=3,policy.market)
+                auxiliary_work.run({
+                    'cooperation':(lambda:cooperation.tick(time.monotonic())) if cooperation else None,
+                    'contacts':(lambda:contacts.tick(time.monotonic())) if contacts else None,
+                    'attributes':lambda:progression.tick(time.monotonic(),safe and not policy.transaction_busy()),
+                    'social':lambda:social.tick(time.monotonic(),policy.resting,alive and now-policy.started>=3),
+                    'dialogue':(lambda:chat_adapter.tick(time.monotonic())) if chat_adapter else None,
+                    'public_chat':lambda:public_chat.tick(time.monotonic(),alive and now-policy.started>=3,policy.market),
+                },combat=bool(policy.target or policy.pending_action))
+                think_stats['auxiliary_work']=auxiliary_work.summary()
                 think_stats['cpu_seconds']=think_stats.get('cpu_seconds',0)+time.thread_time()-think_cpu_started
                 think_stats['after_policy_max_seconds']=max(think_stats.get('after_policy_max_seconds',0),time.monotonic()-policy_finished)
                 think_stats['count']+=1

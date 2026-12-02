@@ -1,0 +1,20 @@
+{
+  "input_reports": 400,
+  "counterfactual_numeric_updates": {
+    "numeric_updates_without_lost_gear": 400,
+    "available_damage_skill_preserved": 301,
+    "already_partial_snapshots_require_full_resynchronization": 25
+  },
+  "damage_skill_preserved_by_job": {
+    "14": 56,
+    "16": 62,
+    "8": 62,
+    "9": 59,
+    "1": 2,
+    "13": 54,
+    "5": 5,
+    "12": 1
+  },
+  "live_windows_verified": false,
+  "method": "Replay one numeric slot update against each saved appearance; preserve current damage-skill eligibility. No restoration of unknown slots and no fabricated rewards."
+}
