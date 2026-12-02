@@ -1,0 +1,27 @@
+{
+  "bot_suite": {
+    "tests": 1171,
+    "seconds": 99.041,
+    "passed": true,
+    "includes_real_socket_integrations": true
+  },
+  "powershell_state_safety_test": {
+    "passed": true,
+    "through_population": 600,
+    "old400_protected": true,
+    "native_confirmation_guard": true
+  },
+  "setup_helpers_parse_checked_without_sql_execution": true,
+  "archive_files": 576,
+  "archive_sources_and_integrity_checked": true,
+  "fixed_population_growth": {
+    "from": 400,
+    "to": 600,
+    "new": 200,
+    "resumable": true,
+    "duplicate_prefix_refused": true
+  },
+  "server_gameplay_sources_changed": false,
+  "private_data_included": false,
+  "live_windows_verified": false
+}

@@ -142,4 +142,4 @@ class PopulationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'conflict'):
             plan_population(classes={8:67,9:67,12:67,13:67,14:66,16:66})
         with self.assertRaises(ValueError):
-            plan_population(races={1: 401}, classes={9:401})
+            plan_population(races={1: 601}, classes={9:601})

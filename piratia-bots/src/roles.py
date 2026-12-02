@@ -21,7 +21,7 @@ class RoleStore:
 
     def read_records(self):
         records=json.loads(self.path.read_text(encoding='utf-8')) if self.path.exists() else {}
-        if not isinstance(records,dict) or len(records)>400:
+        if not isinstance(records,dict) or len(records)>600:
             raise ProtocolError('Некорректный реестр классов ботов.')
         if any(not isinstance(v,dict) or set(v)!={'body','target_job'}
                or type(v['body']) is not int or type(v['target_job']) is not int
@@ -69,8 +69,8 @@ class RoleStore:
                 if saved['body']!=body or actual_job not in (0,FIRST_JOB[target],target):
                     raise ProtocolError('Сохранённый класс не совпадает с персонажем; автоматическая смена запрещена.')
             else:
-                if len(records)>=400:
-                    raise ProtocolError('Реестр уже содержит 400 персонажей.')
+                if len(records)>=600:
+                    raise ProtocolError('Реестр уже содержит 600 персонажей.')
                 allowed = [job for job in ALLOWED[body] if actual_job in (0,FIRST_JOB[job],job)]
                 if not allowed:
                     raise ProtocolError('Для существующей профессии нет настроенного пути развития.')

@@ -24,6 +24,23 @@ class HuntTravel:
   self.requests=0;self.confirmed=0;self.timeouts=0;self.reason='';self.clock=0;self.target_started=0
   self.journey=None
   self.ticket_recovery=None
+  self.stale_sites_released=0
+
+ def refresh_site(self,now,policy):
+  """A camp's ten-minute stay is valid only on its actual map/component."""
+  site=self.site_camp
+  site_map=site[0] if site else self.site_arrival[0] if self.site_arrival else None
+  if site_map is None:return
+  stale=site_map!=self.world.map
+  component=getattr(policy.nav,'land_component',None)
+  if not stale and site and site[2] and component:
+   own_component=component(policy.position(now))
+   camp_component=component(site[2][0])
+   stale=bool(own_component and camp_component and own_component!=camp_component)
+  if stale:
+   self.site_camp=None;self.site_arrival=None;self.site_until=0;self.preferred_model=None
+   self.hunt_options=[]
+   self.next_check=min(self.next_check,now);self.stale_sites_released+=1
  @property
  def busy(self):return bool(self.context or self.pending)
  def mine_approach(self):
@@ -368,6 +385,7 @@ class HuntTravel:
   if self.context:
    if now>=self.context['deadline']:self.timeouts+=1;self.abort(now,'Нет ответа портальщицы')
    return self.busy
+  self.refresh_site(now,policy)
   if not safe or dialogue_busy or not w.bag_ready or w.bag_disabled:
    self.approach_clock=None
    return False
@@ -466,4 +484,4 @@ class HuntTravel:
    if not npc:self.abort(now,'Нет видимой портальщицы');return False
    self.send(301,talk_request(npc.identity));self.context={'npc':npc.identity,'stage':'menu','deadline':now+8};return True
   return self.use_visible_event(now,policy,plan)
- def summary(self):return {'state':self.reason,'plan':self.plan,'camp_options':self.hunt_options,'site_camp':self.site_camp,'preferred_model':self.preferred_model,'requests':self.requests,'confirmed_arrivals':self.confirmed,'timeouts':self.timeouts,'mine_door_requests':self.mine_requests,'confirmed_mine_arrivals':self.mine_arrivals,'last_arrival':self.last_arrival,'known_island_portals':len(self.data['island_nodes']),'known_tickets':len(self.data['tickets']),'known_entrances':len(self.data['entrances']),'spawn_regions_are_not_live_mob_positions':True}
+ def summary(self):return {'stale_sites_released':self.stale_sites_released,'state':self.reason,'plan':self.plan,'camp_options':self.hunt_options,'site_camp':self.site_camp,'preferred_model':self.preferred_model,'requests':self.requests,'confirmed_arrivals':self.confirmed,'timeouts':self.timeouts,'mine_door_requests':self.mine_requests,'confirmed_mine_arrivals':self.mine_arrivals,'last_arrival':self.last_arrival,'known_island_portals':len(self.data['island_nodes']),'known_tickets':len(self.data['tickets']),'known_entrances':len(self.data['entrances']),'spawn_regions_are_not_live_mob_positions':True}

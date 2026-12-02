@@ -21,7 +21,7 @@ from classic_wire import ProtocolError
 from headless import Client, Report, ServerError
 
 ROOT = Path(__file__).resolve().parents[1]
-BOT_VERSION = 'AutoAccountsAlpha99'
+BOT_VERSION = 'AutoAccountsAlpha99Fix01'
 
 
 def prepare_accounts(count,existing_count=0):
@@ -246,12 +246,12 @@ def main():
     parser.add_argument('--seconds', type=int, default=7200)
     parser.add_argument('--port', type=int, default=1973)
     parser.add_argument('--mode', choices=('idle', 'hunt', 'adventure', 'mixed'), default='mixed')
-    parser.add_argument('--grow-to', type=int, choices=[300,400], help='resume the authorised saved200 to300 or saved300 to400 expansion')
+    parser.add_argument('--grow-to', type=int, choices=[300,400,600], help='resume authorised expansion: 200 to300,300 to400,or400 to600')
     parser.add_argument('--allow-new-bots', action='store_true',
                         help='explicitly allow a new population or extending saved accounts')
     args = parser.parse_args()
-    if not 1 <= args.count <= 400 or not (args.seconds==0 or 5 <= args.seconds <= 86400) or not 1 <= args.port <= 65535:
-        parser.error('count: 1..400; seconds: 0 (continuous) or 5..86400; port: 1..65535')
+    if not 1 <= args.count <= 600 or not (args.seconds==0 or 5 <= args.seconds <= 86400) or not 1 <= args.port <= 65535:
+        parser.error('count: 1..600; seconds: 0 (continuous) or 5..86400; port: 1..65535')
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, 'reconfigure'):
             stream.reconfigure(encoding='utf-8', errors='replace')
@@ -316,7 +316,7 @@ def main():
             growth.assign(bots)
             pending=sum(not b['preserve_existing'] for b in bots)
             setup_report.result['population_growth']={'target_count':growth.TARGET,'protected_count':growth.TARGET-pending,'pending_new_characters':pending}
-            print(f'Расширение до{growth.TARGET}: защищено{growth.TARGET-pending}, новых персонажей осталось создать{pending}. Повторный запуск не добавляет ещё100.')
+            print(f'Расширение до{growth.TARGET}: защищено{growth.TARGET-pending}, новых персонажей осталось создать{pending}. Повторный запуск не увеличивает выбранную популяцию.')
             setup_report.write(report_path)
         print('Аккаунты готовы. Создаю недостающих персонажей и подключаю ботов…')
         from regions import Regions

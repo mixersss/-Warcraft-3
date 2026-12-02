@@ -15,7 +15,7 @@ def plan_population(races=None, classes=None):
     classes = dict(CLASS_TARGETS if classes is None else classes)
     if (set(races) - set(ALLOWED) or set(classes) - {8, 9, 12, 13, 14, 16}
             or any(type(n) is not int or n < 0 for n in [*races.values(), *classes.values()])
-            or not 1 <= sum(races.values()) <= 400
+            or not 1 <= sum(races.values()) <= 600
             or sum(races.values()) != sum(classes.values())):
         raise ValueError('Invalid population quotas')
     # Integral max flow: never manufacture an illegal race/class pairing to meet quotas.
@@ -27,7 +27,7 @@ def plan_population(races=None, classes=None):
         edge('start', ('race', race), count)
         for job in ALLOWED[race]:
             if job in classes:
-                edge(('race', race), ('job', job), 400)
+                edge(('race', race), ('job', job), 600)
     for job, count in sorted(classes.items()):
         edge(('job', job), 'end', count)
     flow = 0
@@ -41,7 +41,7 @@ def plan_population(races=None, classes=None):
                     queue.append(target)
         if 'end' not in parents:
             break
-        amount, node = 400, 'end'
+        amount, node = 600, 'end'
         while parents[node] is not None:
             previous = parents[node]
             amount = min(amount, graph[previous][node])

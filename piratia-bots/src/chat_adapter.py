@@ -1,5 +1,5 @@
 """Nonblocking chat above unchanged native client handlers; gameplay always runs."""
-import hashlib,math,random,re
+import hashlib,math,random,re,time
 from collections import Counter,deque
 from classic_wire import Reader,ProtocolError
 from social import say_request
@@ -59,6 +59,17 @@ class ChatAdapter:
         self.next_registration=0;self.last_tick=0
         self.quote_scopes={};self.batch_serial=0
         self.next_market_sample=0;self.sale=None;self.wanted=()
+        self.coordination_deferrals=0;self.phase_max={};self.scene_notifications=deque(maxlen=8)
+        self.last_scene_summary={}
+
+    def timed(self,stage,callback):
+        started=time.monotonic()
+        try:return callback()
+        finally:self.phase_max[stage]=max(self.phase_max.get(stage,0),time.monotonic()-started)
+
+    def flush_scene_notifications(self):
+        while self.scene_notifications:
+            self.coordinator.sent(*self.scene_notifications[0]);self.scene_notifications.popleft()
     def state(self):
         w=self.world;p=self.policy;own=w.own
         from professions import describe
@@ -92,13 +103,15 @@ class ChatAdapter:
         if now>=self.next_market_sample:
             self.next_market_sample=now+10;self.sale=None;self.wanted=()
             if p.market:
-                self.wanted=tuple(p.market.needed())
+                self.wanted=tuple(self.timed('market_sample',p.market.needed))
                 if p.market.active_confirmed and p.market.state=='selling':
                     for _,price,count,slot in p.market.stock:
                         item=w.bag.get(slot)
                         if item and item.valid and item.count>=count:self.sale=(item.identity,price);break
-        self.coordinator.register(self.name,{'identity':w.own_id,'map':w.map,'position':w.position(now),'visible':visible,
-            'ready':w.own.alive,'cash':w.own.values.get(8,0),'until':now+15,'sale':self.sale,'wanted':self.wanted})
+        row={'identity':w.own_id,'map':w.map,'position':w.position(now),'visible':visible,
+             'ready':w.own.alive,'cash':w.own.values.get(8,0),'until':now+15,'sale':self.sale,'wanted':self.wanted}
+        acquired,_=self.coordinator.try_run(lambda:self.coordinator.register(self.name,row))
+        if not acquired:self.coordination_deferrals+=1;self.next_registration=now+.2
     def observe(self,command,payload,now):
         try:return self._observe(command,payload,now)
         except OSError:raise
@@ -106,6 +119,10 @@ class ChatAdapter:
             self.errors[type(exc).__name__]+=1;self.decision('decode','unknown','chat error isolated from gameplay');return False
     def _observe(self,command,payload,now):
         self.last_tick=now;self.register(now);r=Reader(payload);identity=None
+        # A real echo may arrive before the next periodic tick. Commit already
+        # sent scene notifications before matching it; never send chat again.
+        if self.scene_notifications:
+            with self.coordinator.lock:self.flush_scene_notifications()
         if command==501:
             identity=r.long();text=r.string();r.end();entity=self.world.entities.get(identity)
             if not entity or entity.control!=1:return True
@@ -268,7 +285,27 @@ class ChatAdapter:
         except OSError:raise
         except Exception as exc:self.errors[type(exc).__name__]+=1
     def _tick(self,now):
-        self.last_tick=now;self.register(now)
+        self.last_tick=now;self.timed('registration',lambda:self.register(now))
+        acquired,row=self.coordinator.try_run(lambda:self.timed('prepare',lambda:self.prepare_reply(now)))
+        if not acquired:self.coordination_deferrals+=1;return
+        if row is None:return
+        # In particular, never hold the fleet coordinator across TCP sendall.
+        channel,text,peer=row['channel'],row['text'],row['peer']
+        if channel in ('world','trade'):
+            if not self.timed('send',lambda:self.public.reply(channel,text,now)):return
+        else:
+            if not self.social.budget.claim(now):return
+            if channel=='private':self.timed('send',lambda:self.send(6403,private_request(peer,text)))
+            else:self.timed('send',lambda:self.send(1,say_request(text)))
+        self.queue.popleft();self.sent[channel]+=1;self.next_send=now+(3 if not row.get('last_part',True) else 15 if self.data.settings['intensity']=='quiet' else 6 if self.data.settings['intensity']=='normal' else 4)
+        if row['context'] and row.get('last_part',True):
+            row['context']['last_reply']=row.get('full_reply',text);self.memory.remember(row['context'],'self',row.get('full_reply',text))
+        if row['scene'] is not None:
+            self.scene_notifications.append((row['scene'],self.name,text))
+            self.coordinator.try_run(self.flush_scene_notifications)
+
+    def prepare_reply(self,now):
+        self.flush_scene_notifications()
         for key,context in self.memory.contexts.items():
             context['promises']=[promise for promise in context['promises'] if promise['until']>now]
             for promise in context['promises']:
@@ -291,17 +328,12 @@ class ChatAdapter:
                      math.dist(self.world.position(now),self.world.position(now,e.identity))<=2000]
             if not visible:self.queue.popleft();return
         if not self.coordinator.claim_pair(self.name,peer,channel,now):return
-        if channel in ('world','trade'):
-            if not self.public.reply(channel,text,now):return
-        else:
-            if not self.social.budget.claim(now):return
-            if channel=='private':self.send(6403,private_request(peer,text))
-            else:self.send(1,say_request(text))
-        self.queue.popleft();self.sent[channel]+=1;self.next_send=now+(3 if not row.get('last_part',True) else 15 if self.data.settings['intensity']=='quiet' else 6 if self.data.settings['intensity']=='normal' else 4)
-        if row['context'] and row.get('last_part',True):
-            row['context']['last_reply']=row.get('full_reply',text);self.memory.remember(row['context'],'self',row.get('full_reply',text))
-        if row['scene'] is not None:self.coordinator.sent(row['scene'],self.name,text)
-    def summary(self):return {'enabled':True,**self.data.summary(),'personality':self.profile.kind,'intensity':self.data.settings['intensity'],
+        return row
+    def summary(self):
+        acquired,scene_summary=self.coordinator.try_run(self.coordinator.summary)
+        if acquired:self.last_scene_summary=scene_summary
+        return {'enabled':True,**self.data.summary(),'personality':self.profile.kind,'intensity':self.data.settings['intensity'],
                               'sent_by_channel':dict(self.sent),'recognized_intents':dict(self.intents),'isolated_errors':dict(self.errors),
                               'pending_replies':len(self.queue),'memory_contexts':len(self.memory.contexts),'decisions':list(self.decisions),
-                              'scene_coordination':self.coordinator.summary(),'maximum_reply_parts':2,'transcripts_saved':False,'external_llm':False,'dialogue_never_pauses_actions':True}
+                              'scene_coordination':dict(self.last_scene_summary),'coordination_deferrals':self.coordination_deferrals,
+                              'phase_max_seconds':dict(self.phase_max),'maximum_reply_parts':2,'transcripts_saved':False,'external_llm':False,'dialogue_never_pauses_actions':True}

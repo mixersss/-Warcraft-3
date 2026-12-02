@@ -34,11 +34,13 @@ class BuildStore:
         with LOCK:
             data=json.loads(self.path.read_text()) if self.path.exists() else {'version':1,'profiles':{}}
             records=data.get('profiles')
-            if data.get('version')!=1 or not isinstance(records,dict) or len(records)>500:
+            if data.get('version')!=1 or not isinstance(records,dict) or len(records)>600:
                 raise ProtocolError('Неверный реестр билдов; распределение очков остановлено.')
             if any(not isinstance(v,dict) or set(v)!={'job','build'} or profile(v['job'],v['build']) is None for v in records.values()):
                 raise ProtocolError('В реестре неизвестный билд; распределение очков остановлено.')
             saved=records.get(key)
+            if saved is None and len(records)>=600:
+                raise ProtocolError('Реестр уже содержит 600 билдов; новые записи не добавлены.')
             if saved and saved['job']==job:return saved['build']
             if saved and not allow_novice_change:
                 raise ProtocolError('Билд не совпадает с сохранённым классом. Автоматический сброс запрещён.')

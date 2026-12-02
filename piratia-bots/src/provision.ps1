@@ -1,4 +1,4 @@
-param([ValidateRange(1,400)][int]$Count = 3, [ValidateRange(0,400)][int]$ExistingCount = 0)
+param([ValidateRange(1,600)][int]$Count = 3, [ValidateRange(0,600)][int]$ExistingCount = 0)
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)

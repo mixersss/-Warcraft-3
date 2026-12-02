@@ -5,8 +5,8 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT.parent / 'releases' / 'piratia' / 'auto-bots-99'
-NAME = 'Piratia-Auto-Bots-Alpha99'
+OUT = ROOT.parent / 'releases' / 'piratia' / 'auto-bots-99-fix01'
+NAME = 'Piratia-Auto-Bots-Alpha99-Fix01'
 
 
 def main():
@@ -34,7 +34,7 @@ def main():
     sources += [ROOT/'knowledge/ALPHA96.md',ROOT/'knowledge/fleet-alpha95-audit96.json']
     sources += [ROOT/'knowledge/ALPHA98-FIX01.md',ROOT/'knowledge/ALPHA98.md',ROOT/'knowledge/ALPHA97.md',ROOT/'knowledge/LEVELING-ROUTES97.md',ROOT/'knowledge/leveling-routes97.json',ROOT/'tools/build_leveling_routes.py']
     sources += [ROOT/'knowledge/leveling-audit97.json']
-    sources += [ROOT/'knowledge/ALPHA99.md',ROOT/'knowledge/fleet-replay99.json']
+    sources += [ROOT/'knowledge/ALPHA99.md',ROOT/'knowledge/ALPHA99-FIX01.md',ROOT/'knowledge/fleet-replay99.json']
     sources += sorted((ROOT / 'src').glob('*.py'))
     sources += sorted((ROOT / 'src').glob('*.ps1'))
     sources += sorted((ROOT / 'tests').glob('test_*.py'))
@@ -474,8 +474,9 @@ def main():
     manifest.update(alpha98={'bot_tests':1142,'native_tests':93,'broken_primary_sword_recovery':True,'native_attack_confirmation_required':True,'three_identical_gems':True,'independent_socket_upgrade':True,'gem_slot_cap':3,'gem_rank_cap':9,'drop_chances_unchanged':True,'live_windows_verified':False},status='Alpha98: confirmed primary sword recovery and independently upgradeable identical gems in three sockets.')
     manifest.update(alpha98_fix01={'lua50_modulo_syntax_fixed':True,'classic_vm_regressions':True,'native_tests':95,'prior98_owned_block_recognized':True,'original98_archive_retained':True,'live_windows_verified':False},status='Alpha98 Fix01 repairs incompatible Lua5.0 syntax that prevented NPC script loading; identical gems preserved.')
     manifest.update(alpha99={'bot_tests':1156,'preserve_numeric_appearance_slots':True,'whole_optional_visit_seconds':90,'optional_purchase_limit':3,'earned_xp_required_before_next_optional_visit':True,'auxiliary_stages_paced':True,'per_stage_wall_and_cpu_metrics':True,'server_patch_changed':False,'live_windows_verified':False},status='Alpha99: preserve equipped weapons, bound optional maintenance by earned XP, and pace auxiliary work.')
+    manifest.update(runtime_limit=600,alpha99_fix01={'bot_tests':1171,'authorised_growth_from':400,'authorised_growth_to':600,'new_bots':200,'periodic_chat_coordinator_never_waits':True,'tcp_send_outside_fleet_chat_lock':True,'deferred_replies_retained':True,'stale_map_camp_cooldown_released':True,'server_patch_changed':False,'live_windows_verified':False},status='Alpha99 Fix01: nonwaiting periodic dialogue coordination and immediate hunt replanning after leaving an old camp map.')
     (OUT / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
-    (OUT / 'README.md').write_bytes((ROOT / 'knowledge/ALPHA99.md').read_bytes())
+    (OUT / 'README.md').write_bytes((ROOT / 'knowledge/ALPHA99-FIX01.md').read_bytes())
     print(artifact)
     print(manifest['sha256'])
 

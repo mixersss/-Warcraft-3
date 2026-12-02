@@ -59,7 +59,7 @@ try {
     Assert-True ($migrated.bots[2].secondary_password_dpapi -eq 'protected-secondary-placeholder') 'Migrated encrypted field was lost.'
     # Alpha41 accepts300; preserve every existing encrypted credential.
     # Mix legacy missing PIN fields with already-provisioned records; never reroll.
-    foreach ($populationCount in @(1, 10, 30, 60, 100, 200, 300, 400)) {
+    foreach ($populationCount in @(1, 10, 30, 60, 100, 200, 300, 400, 600)) {
         $population = [PSCustomObject]@{version=1;windows_sid='test';bots=@()}
         for ($index=1; $index -le $populationCount; $index++) {
             $entry = [PSCustomObject]@{account="test$index";password_dpapi="keep-login-$index"}
@@ -82,7 +82,7 @@ try {
         $changed = Initialize-BotSecondaryPasswordState -State $reloaded -Count $populationCount -CreateProtectedPassword { throw 'Existing population must not generate credentials.' }
         Assert-True (-not $changed) 'Population migration was not idempotent.'
     }
-    foreach ($invalidCount in @(0,401)) {
+    foreach ($invalidCount in @(0,601)) {
         $rejected = $false
         try {
             Initialize-BotSecondaryPasswordState -State $population -Count $invalidCount -CreateProtectedPassword { throw 'Invalid count reached generator.' }
@@ -109,13 +109,33 @@ try {
     catch { $rejected = $true }
     Assert-True $rejected 'Confirmed new account was allowed to be replaced.'
     Assert-BotAccountMayBeCreated -Ordinal 400 -ExistingCount 300 -ConfirmedIndices $protected
+    $sixHundred = [PSCustomObject]@{version=1;base_count=400;target_count=600;confirmed_indices=@(401,599)}
+    $sixPath = Join-Path $root 'population-growth-600.json'
+    [IO.File]::WriteAllText($sixPath, ($sixHundred | ConvertTo-Json))
+    $protected = @(Get-BotGrowthConfirmedIndices -DataPath $root)
+    Assert-True ($protected.Count -eq 5 -and 401 -in $protected -and 599 -in $protected) '600 confirmations were lost.'
+    foreach ($ordinal in @(1,400,401,599)) {
+        $rejected = $false
+        try { Assert-BotAccountMayBeCreated -Ordinal $ordinal -ExistingCount 400 -ConfirmedIndices $protected }
+        catch { $rejected = $true }
+        Assert-True $rejected 'An old400 or confirmed new account could be recreated.'
+    }
+    Assert-BotAccountMayBeCreated -Ordinal 600 -ExistingCount 400 -ConfirmedIndices $protected
+    $sixHundred.base_count = 500
+    [IO.File]::WriteAllText($sixPath, ($sixHundred | ConvertTo-Json))
+    $rejected = $false
+    try { Get-BotGrowthConfirmedIndices -DataPath $root }
+    catch { $rejected = $true }
+    Assert-True $rejected 'Wrong 600 base count was accepted.'
+    $sixHundred.base_count = 400
+    [IO.File]::WriteAllText($sixPath, ($sixHundred | ConvertTo-Json))
     $newGrowth.confirmed_indices = @(201)
     [IO.File]::WriteAllText((Join-Path $root 'population-growth-400.json'), ($newGrowth | ConvertTo-Json))
     $rejected = $false
     try { Get-BotGrowthConfirmedIndices -DataPath $root }
     catch { $rejected = $true }
     Assert-True $rejected 'Out of range expansion confirmation was accepted.'
-    [Console]::Out.WriteLine('PASS: saves, backups, restart and PIN migration preserve credentials; populations 1/10/30/60/100/200/300/400 accepted, 0/401 rejected.')
+    [Console]::Out.WriteLine('PASS: saves, backups, restart and PIN migration preserve credentials; populations through600 accepted, 0/601 rejected; old400 and native-confirmed new accounts protected.')
 } finally {
     [IO.Directory]::Delete($root, $true)
 }

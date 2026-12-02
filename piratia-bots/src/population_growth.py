@@ -1,4 +1,4 @@
-"""Authorised resumable expansions 200 -> 300 and 300 -> 400; preserve saved prefixes."""
+"""Authorised resumable expansions up to600; preserve every saved prefix."""
 import hashlib
 import json
 import os
@@ -44,9 +44,10 @@ class PopulationGrowth:
     TARGET=300
 
     def __init__(self,data,target=300):
-        if type(target) is not int or target not in (300,400):raise ValueError('Разрешено расширение только до300 или400.')
-        self.BASE,self.TARGET=target-100,target
-        self.data=Path(data);self.path=self.data/('population-growth.json' if target==300 else 'population-growth-400.json');self.lock=threading.Lock()
+        bases={300:200,400:300,600:400}
+        if type(target) is not int or target not in bases:raise ValueError('Разрешено расширение только до300,400 или600.')
+        self.BASE,self.TARGET=bases[target],target
+        self.data=Path(data);self.path=self.data/('population-growth.json' if target==300 else f'population-growth-{target}.json');self.lock=threading.Lock()
         self.state=json.loads((self.data/'bot-local.json').read_text(encoding='utf-8-sig'))
         if self.state.get('version')!=1 or not isinstance(self.state.get('bots'),list):
             raise RuntimeError('Неверный формат сохранённой популяции; расширение остановлено.')
@@ -60,14 +61,18 @@ class PopulationGrowth:
             # A complete legacy population is protected, not treated as unfinished.
             self.ledger=None
         elif count==self.BASE:
-            if self.TARGET==400 and (self.data/'population-growth.json').exists():
-                previous=PopulationGrowth(self.data,target=300)
-                if previous.ledger and set(previous.ledger['confirmed_indices'])!=set(range(201,301)):
-                    raise RuntimeError('Сначала заверши создание прежних300: Start-World.cmd --grow-to 300. Существующие персонажи не заменены.')
+            previous_target=self.BASE if self.BASE in (300,400) else None
+            previous_name='population-growth.json' if previous_target==300 else f'population-growth-{previous_target}.json'
+            if previous_target and (self.data/previous_name).exists():
+                previous=PopulationGrowth(self.data,target=previous_target)
+                if previous.ledger and set(previous.ledger['confirmed_indices'])!=set(range(previous.BASE+1,previous.TARGET+1)):
+                    raise RuntimeError(f'Сначала заверши создание прежних{previous_target}: Start-Bot.cmd --grow-to {previous_target} --seconds 0 --mode mixed. Существующие персонажи не заменены.')
             roles=RoleStore(self.data/'bot-roles.json').read_records()
             names=[r['character'] for r in self.state['bots']]
             if len(set(names))!=self.BASE or any(name not in roles for name in names):
                 raise RuntimeError(f'Для расширения нужен реестр классов всех нынешних{self.BASE}ботов. Сохрани полную data; старые персонажи не заменяются.')
+            if len(roles)+self.TARGET-self.BASE>600:
+                raise RuntimeError('В реестре классов есть лишние сохранённые записи; расширение превысит600. Реестр не изменён.')
             backup=self.data/'backups'/f'before-growth-{self.TARGET}'
             # Never overwrite the pre-expansion snapshot, including after a crash.
             backup.mkdir(parents=True,exist_ok=True)
@@ -88,7 +93,7 @@ class PopulationGrowth:
                 or d.get('prefix_digest')!=prefix_digest(self.state,self.BASE)):
             raise RuntimeError(f'Журнал расширения не совпадает с нынешними{self.BASE}ботами; замена запрещена.')
         plans=d.get('plans',[]);confirmed=d.get('confirmed_indices',[])
-        if (len(plans)!=100 or any(not isinstance(p,dict) or set(p)!={'body','target_job'}
+        if (len(plans)!=self.TARGET-self.BASE or any(not isinstance(p,dict) or set(p)!={'body','target_job'}
                 or p['target_job'] not in ALLOWED.get(p['body'],()) for p in plans)
                 or not isinstance(confirmed,list) or len(set(confirmed))!=len(confirmed)
                 or any(type(i) is not int or not self.BASE<i<=len(self.state['bots']) for i in confirmed)):
@@ -105,6 +110,8 @@ class PopulationGrowth:
         current=json.loads((self.data/'bot-local.json').read_text(encoding='utf-8-sig'))
         if len(bots)!=self.TARGET or prefix_digest(current,self.BASE)!=prefix_digest(self.state,self.BASE):
             raise RuntimeError('Сохранённые аккаунты изменились во время расширения. Подключение остановлено.')
+        if len({b['account'] for b in bots})!=self.TARGET or len({b['character'] for b in bots})!=self.TARGET:
+            raise RuntimeError('Повторяющиеся аккаунты или персонажи; расширение остановлено без замены прежних.')
         for before,after in zip(current['bots'],bots):
             if before['account']!=after['account'] or before['character']!=after['character']:
                 raise RuntimeError('Порядок сохранённых аккаунтов изменился; создание остановлено.')
@@ -117,6 +124,7 @@ class PopulationGrowth:
                     if saved is not None and saved['body']!=plan['body']:
                         raise RuntimeError('Новый профиль не совпадает с журналом расширения; автоматическая замена запрещена.')
                     if saved is None:records[name]=plan.copy() # Keep legitimate novice rebalancing/earned intent.
+                if len(records)>600:raise RuntimeError('Расширение превысит600 записей классов; прежний реестр не изменён.')
                 store.save_records(records)
         for index,bot in enumerate(bots,1):
             bot['preserve_existing']=not self.permits_creation(index)

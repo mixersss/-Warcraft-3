@@ -8,6 +8,11 @@ class BotCoordinator:
         self.scene=None;self.serial=0;self.next_scene=0;self.global_local=0;self.pairs={}
         self.owners=OrderedDict();self.offers=OrderedDict();self.questions=OrderedDict()
         self.rng=random.Random('piratia-social-scheduler50');self.started=self.finished=self.interrupted=0
+    def try_run(self,callback):
+        """Periodic social work must never queue the AI behind a shared lock."""
+        if not self.lock.acquire(blocking=False):return False,None
+        try:return True,callback()
+        finally:self.lock.release()
     def register(self,name,row):
         with self.lock:self.rows[name]=dict(row)
     def remove(self,name):
