@@ -1,6 +1,8 @@
 """Process-local expiring reservations; game ownership and loot rights remain server-owned."""
 import threading
 import math
+import queue
+from contextlib import contextmanager
 
 
 class Coordination:
@@ -13,6 +15,24 @@ class Coordination:
         self.assistants={}
         self.next_sweep=0
         self.empty_camps={}
+        self.deferred=queue.SimpleQueue()
+        self.lock_deferrals=0
+
+    @contextmanager
+    def _locked(self):
+        acquired=self.lock.acquire(blocking=False)
+        if not acquired:self.lock_deferrals+=1
+        try:
+            if acquired:
+                while True:
+                    try:method,args=self.deferred.get_nowait()
+                    except queue.Empty:break
+                    if method=='release':self._release(*args)
+                    elif method=='visit':self.visits.pop(args[0],None)
+                    else:self.zones.pop(args[0],None)
+            yield acquired
+        finally:
+            if acquired:self.lock.release()
 
     def _expire(self,now):
         if now<self.next_sweep:return
@@ -28,7 +48,8 @@ class Coordination:
         for pair,(_,until) in list(self.assistants.items()):
             if until<=now:self.assistants.pop(pair,None)
     def grant_assist(self,requester,helper,key,now):
-        with self.lock:
+        with self._locked() as acquired:
+            if not acquired:return False
             self._expire(now)
             holder=self.targets.get(key)
             if holder is None or holder[1]<=now:return True
@@ -40,13 +61,15 @@ class Coordination:
         return bool(grant and holder and grant[0]==holder[0] and grant[1]>now)
 
     def available(self,owner,key,now,shared=False):
-        with self.lock:
+        with self._locked() as acquired:
+            if not acquired:return False # A busy reservation is never permission to attack.
             self._expire(now)
             holder=self.targets.get(key)
             return shared or holder is None or holder[1]<=now or holder[0]==owner or self._assisting(owner,key,now)
 
     def claim(self,owner,key,now,shared=False):
-        with self.lock:
+        with self._locked() as acquired:
+            if not acquired:return False
             self._expire(now)
             reservation=self.targets.get(key)
             if reservation and reservation[1]>now and reservation[0]!=owner:
@@ -57,12 +80,16 @@ class Coordination:
             return True
 
     def release(self,owner,zone=False):
-        with self.lock:
-            for key,(holder,_) in list(self.targets.items()):
-                if holder==owner:self.targets.pop(key,None)
-            if zone:self.zones.pop(owner,None)
-            for pair,(requester,_) in list(self.assistants.items()):
-                if pair[1]==owner or requester==owner:self.assistants.pop(pair,None)
+        with self._locked() as acquired:
+            if not acquired:self.deferred.put(('release',(owner,zone)));return
+            self._release(owner,zone)
+
+    def _release(self,owner,zone):
+        for key,(holder,_) in list(self.targets.items()):
+            if holder==owner:self.targets.pop(key,None)
+        if zone:self.zones.pop(owner,None)
+        for pair,(requester,_) in list(self.assistants.items()):
+            if pair[1]==owner or requester==owner:self.assistants.pop(pair,None)
 
     def choose_zone(self,owner,map_name,goals,now,origin=None,mine=False):
         """Keep a leased destination; otherwise prefer the least occupied real farm."""
@@ -74,42 +101,52 @@ class Coordination:
             goals=sorted(goals,key=lambda p:math.dist(origin,p))[:24]
         owner=(owner,'mine') if mine else owner
         map_name=(map_name,'mine') if mine else map_name
-        with self.lock:
+        # Density scoring is read-only and can run outside the shared lock.
+        # Returning an already checked walking goal does not grant a target.
+        previous=self.zones.get(owner)
+        if previous and previous[1]>now and previous[0][0]==map_name and previous[0][1] in goals:
+            selected=previous[0][1]
+        else:
+            patches={}
+            for (name,point),until in list(self.zones.values()):
+                if name==map_name and until>now:
+                    patches.setdefault((point[0]//2500,point[1]//2500),[]).append(point)
+            def cost(point):
+                x,y=point[0]//2500,point[1]//2500
+                density=sum(max(0,2500-math.dist(point,p))+(1000 if point==p else 0)
+                            for i in range(x-1,x+2) for j in range(y-1,y+2)
+                            for p in patches.get((i,j),()))
+                travel=math.dist(origin,point)*(.08 if mine else .2) if origin is not None else 0
+                return density+travel
+            selected=min(goals,key=cost)
+        with self._locked() as acquired:
+            if not acquired:return selected
             self._expire(now)
             previous=self.zones.get(owner)
             if previous and previous[1]>now and previous[0][0]==map_name and previous[0][1] in goals:
                 selected=previous[0][1]
-            else:
-                patches={}
-                for (name,point),until in self.zones.values():
-                    if name==map_name and until>now:
-                        patches.setdefault((point[0]//2500,point[1]//2500),[]).append(point)
-                def cost(point):
-                    x,y=point[0]//2500,point[1]//2500
-                    density=sum(max(0,2500-math.dist(point,p))+(1000 if point==p else 0)
-                                for i in range(x-1,x+2) for j in range(y-1,y+2)
-                                for p in patches.get((i,j),()))
-                    travel=math.dist(origin,point)*(.08 if mine else .2) if origin is not None else 0
-                    return density+travel
-                selected=min(goals,key=cost)
             self.zones[owner]=((map_name,selected),now+(90 if mine else 45))
             return selected
 
     def note_empty_camp(self,map_name,point,now):
-        with self.lock:
+        with self._locked() as acquired:
+            if not acquired:return
             self._expire(now)
             self.empty_camps[(map_name,point[0]//1500,point[1]//1500)]=now+30
             while len(self.empty_camps)>2048:self.empty_camps.pop(next(iter(self.empty_camps)))
 
     def available_camps(self,map_name,goals,now):
-        with self.lock:
+        with self._locked() as acquired:
+            if not acquired:
+                return [p for p in goals if self.empty_camps.get((map_name,p[0]//1500,p[1]//1500),0)<=now]
             self._expire(now)
             return [p for p in goals if self.empty_camps.get((map_name,p[0]//1500,p[1]//1500),0)<=now]
 
     def visit(self,owner,map_name,point,now,mandatory=False):
         """Admission, not a queue: denied optional visitors continue hunting."""
         site=(map_name,tuple(point))
-        with self.lock:
+        with self._locked() as acquired:
+            if not acquired:return False
             self._expire(now)
             previous=self.visits.get(owner)
             if previous and previous[2]>now and previous[0]==site:
@@ -121,14 +158,19 @@ class Coordination:
             self.visits[owner]=(site,mandatory,now+15);return True
 
     def leave_visit(self,owner):
-        with self.lock:self.visits.pop(owner,None)
+        with self._locked() as acquired:
+            if acquired:self.visits.pop(owner,None)
+            else:self.deferred.put(('visit',(owner,)))
 
     def leave_zone(self,owner,mine=False):
         if mine:owner=(owner,'mine')
-        with self.lock:self.zones.pop(owner,None)
+        with self._locked() as acquired:
+            if acquired:self.zones.pop(owner,None)
+            else:self.deferred.put(('zone',(owner,)))
 
     def renew_zone(self,owner,map_name,position,now):
-        with self.lock:
+        with self._locked() as acquired:
+            if not acquired:return
             row=self.zones.get(owner)
             if row and row[1]>now and row[0][0]==map_name and math.dist(row[0][1],position)<=2500:
                 self.zones[owner]=(row[0],now+45)

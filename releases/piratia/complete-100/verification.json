@@ -1,0 +1,45 @@
+{
+  "artifact_sha256": "1e4868ba7ac54fe1ed44a503c3e56aa601a25349127f47e6538a1ff1026baa31",
+  "archive_files": 579,
+  "runtime_sources_byte_checked": 115,
+  "unchanged_server_payload_files_byte_checked": 113,
+  "private_data_included": false,
+  "server_gameplay_sources_changed": false,
+  "live_windows_verified": false,
+  "native_combat": {
+    "synthetic_fixtures": 8,
+    "original_executable_not_included": true,
+    "writer_hash": "f60aa51c8a8d08ee097bc4a6003b5a07dd97f6dc5d6ea8ae4c8425fa3660f6c5"
+  },
+  "baseline_fleet_audit": {
+    "reports": 600,
+    "median_max_decision_seconds": 34.348,
+    "worst_decision_seconds": 446.183,
+    "median_max_before_policy_seconds": 17.027,
+    "worst_policy_seconds": 430.484,
+    "hp_above_110percent_maxhp": 162,
+    "no_xp_600seconds": 526,
+    "server_confirmed_selling_stalls": 41,
+    "new_200_reported_level1": 76
+  },
+  "population": {
+    "limit": 600,
+    "new_growth_beyond600": false,
+    "preserve_all_saved_data_required": true
+  },
+  "powershell_state_safety_test": {
+    "passed": true,
+    "through_population": 600
+  },
+  "bot_suite": {
+    "tests": 1190,
+    "seconds": 102.505,
+    "passed": true,
+    "includes_real_socket_integrations": true,
+    "frozen_runtime_sources_tested": true
+  },
+  "focused_coordination_market_and_combat_regressions": {
+    "tests": 62,
+    "passed": true
+  }
+}

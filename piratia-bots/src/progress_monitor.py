@@ -17,7 +17,7 @@ class ProgressMonitor:
             self.earned_since=now
         self.earned_signature=earned
         self.earned_idle_seconds=max(0,now-self.earned_since)
-        missing_xp=own.values.get(0,1)>=40 and self.earned_idle_seconds>=180
+        missing_xp=self.earned_idle_seconds>=180
         travel=getattr(policy,'hunt_travel',None)
         signature=(w.map,getattr(travel,'confirmed',0),tuple(own.values.get(i) for i in (0,15,4,7,8,13)),
                    tuple(sorted((i,s.get('level')) for i,s in w.skills.items())),

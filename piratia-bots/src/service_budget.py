@@ -15,7 +15,6 @@ class ServiceBudget:
         self.started=None;self.purchases=0
 
     def allowed(self,now,own):
-        if own.values.get(0,1)<40:return True
         if self.debt is not None:
             if now<self.deferred_until or self.progress(own)<=self.debt:return False
             self.debt=None
@@ -24,12 +23,13 @@ class ServiceBudget:
         return True
 
     def begin(self,now,own):
-        if own.values.get(0,1)>=40 and self.started is None:self.started=now
+        if self.started is None:self.started=now
 
     def complete(self):self.purchases+=1
 
     def summary(self):
         return {'optional_visit_seconds':90,'optional_purchase_limit':3,
+                'minimum_level':1,
                 'purchases_in_visit':self.purchases,'yielded_visits':self.yields,
                 'awaiting_earned_xp':self.debt is not None,
                 'essential_supplies_remain_allowed':True}

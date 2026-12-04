@@ -375,8 +375,7 @@ class Navigation:
         if atlas and atlas.path(self,self.cell(start),self.cell(goal)):return True
         blocked=tuple(sorted(getattr(self.local,'blocked_cells',())))
         key=(self.cell(start),self.cell(goal),25000,blocked,'foreground')
-        with self.cache_lock:
-            result=self.completed.get(key[:4])
+        result=self.completed.get(key[:4]) # Immutable cached route, no LRU edit.
         if result is not None:return len(result)>1
         route=self._reuse_corridor(key)
         if not route:return False
@@ -391,6 +390,7 @@ class Navigation:
                 'yields':getattr(l,'yields',0),'expanded_nodes':getattr(l,'expansions',0),
                 'completed_searches':getattr(l,'finished',0),'pending_searches':len(getattr(l,'searches',{})),
                 'shared_route_hits':getattr(l,'shared_route_hits',0),
+                'shared_cache_deferrals':getattr(l,'cache_deferrals',0),
                 'bounded_detour_trials_pending':len(getattr(l,'detour_trials',{})),
                 'short_tree_detours_removed':getattr(l,'short_detours_removed',0),
                 'compiled_ground_route_hits':getattr(l,'atlas_hits',0),'compiled_ground_route_error':getattr(self,'atlas_error',None),
@@ -429,9 +429,8 @@ class Navigation:
 
     def _runtime_path(self,key):
         route_key=key[:4]
-        with self.cache_lock:
-            if route_key in self.completed:
-                self.completed.move_to_end(route_key);return self.completed[route_key]
+        result=self.completed.get(route_key)
+        if result is not None:return result
         local=self.local
         atlas=getattr(self,'route_atlas',None)
         if atlas and math.dist(key[0],key[1])>=20:
@@ -511,9 +510,13 @@ class Navigation:
     def _reuse_corridor(self,key):
         """Join a checked long route and check any final leg to a nearby goal."""
         goal_key=(key[1],key[3])
-        with self.cache_lock:
+        if not self.cache_lock.acquire(blocking=False):
+            self.local.cache_deferrals=getattr(self.local,'cache_deferrals',0)+1
+            return ()
+        try:
             routes=tuple(self.corridors.get(goal_key,()))
             cached=tuple((entry,paths[-1]) for entry,paths in self.corridors.items()) if not routes and math.dist(key[0],key[1])>=50 else ()
+        finally:self.cache_lock.release()
         if not self.free(key[0]) or not self.free(key[1]):return ()
         choices=[(route,()) for route in routes]
         nearby=[(cell,route) for (cell,obstacles),route in cached
@@ -546,7 +549,10 @@ class Navigation:
         return ()
 
     def _remember(self,key,result):
-        with self.cache_lock:
+        if not self.cache_lock.acquire(blocking=False):
+            self.local.cache_deferrals=getattr(self.local,'cache_deferrals',0)+1
+            return result # An optional cache cannot block an already checked path.
+        try:
             route_key=key[:4]
             self.completed[route_key]=result;self.completed.move_to_end(route_key)
             while len(self.completed)>512:self.completed.popitem(last=False)
@@ -556,6 +562,7 @@ class Navigation:
                 del routes[:-4]
                 self.corridors.move_to_end(goal_key)
                 while len(self.corridors)>128:self.corridors.popitem(last=False)
+        finally:self.cache_lock.release()
         return result
 
     @lru_cache(maxsize=256)

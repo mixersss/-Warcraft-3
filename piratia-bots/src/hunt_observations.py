@@ -58,6 +58,8 @@ class HuntObservations:
             self.dirty = True
 
     def points(self,name):
+        points=self.points_by_map.get(name)
+        if points is not None:return points
         with self.lock:
             points = self.points_by_map.get(name)
             if points is None:

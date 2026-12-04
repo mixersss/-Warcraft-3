@@ -1,29 +1,48 @@
 """Native opt-in bot parties; never invite or accept unknown human characters."""
-import struct,threading,math,random
+import struct,threading,math,random,queue
 from classic_wire import Reader,string,ProtocolError
 
 class BotDirectory:
-    def __init__(self):self.lock=threading.Lock();self.rows={};self.invites={}
+    def __init__(self):
+        self.lock=threading.Lock();self.rows={};self.invites={};self.update_deferrals=0
+        self.annotations=queue.SimpleQueue()
     def update(self,name,index,map_name,position,level,now):
-        with self.lock:
+        # A periodic presence heartbeat must not park a combat worker behind
+        # hundreds of other heartbeats. Retry next pulse; party events below
+        # still commit under the lock. Published rows are replaced, not edited.
+        if not self.lock.acquire(blocking=False):
+            self.update_deferrals+=1;return False
+        try:
+            while True:
+                try:who,fields=self.annotations.get_nowait()
+                except queue.Empty:break
+                if who in self.rows:self.rows[who]=dict(self.rows[who],**fields)
             old=self.rows.get(name,{})
             self.rows[name]=dict(old,index=index,map=map_name,position=position,level=level,until=now+15)
+            return True
+        finally:self.lock.release()
     def active_count(self,now):
-        with self.lock:return sum(row["until"]>now for row in self.rows.values())
+        return sum(row['until']>now for row in list(self.rows.values()))
     def annotate(self,name,**fields):
-        with self.lock:
-            if name in self.rows:self.rows[name].update(fields)
+        if not self.lock.acquire(blocking=False):
+            self.annotations.put((name,fields));return
+        try:
+            while True:
+                try:who,previous=self.annotations.get_nowait()
+                except queue.Empty:break
+                if who in self.rows:self.rows[who]=dict(self.rows[who],**previous)
+            if name in self.rows:self.rows[name]=dict(self.rows[name],**fields)
+        finally:self.lock.release()
     def lookup(self,name,now):
-        with self.lock:
-            row=self.rows.get(name)
-            return dict(row) if row and row['until']>now else None
+        row=self.rows.get(name)
+        return dict(row) if row and row['until']>now else None
     def claim_recruit(self,leader,name,now):
         with self.lock:
             row=self.rows.get(leader,{})
             if row.get('offer_until',0)<=now:return False
             claims={n:t for n,t in row.get('recruits',{}).items() if t>now}
             if name not in claims and len(claims)>=4:return False
-            claims[name]=now+90;row['recruits']=claims;return True
+            claims[name]=now+90;self.rows[leader]=dict(row,recruits=claims);return True
     def reserve_invite(self,leader,recipient,now):
         with self.lock:
             self.invites={n:v for n,v in self.invites.items() if v[1]>now}
@@ -37,20 +56,20 @@ class BotDirectory:
             if self.invites.get(recipient,(None,))[0]==leader:self.invites.pop(recipient,None)
     def clear_team(self,name):
         with self.lock:
-            for row in self.rows.values():
-                if name in row.get('team',()):row['team']=()
+            for key,row in list(self.rows.items()):
+                if name in row.get('team',()):self.rows[key]=dict(row,team=())
     def remove(self,name):
         self.clear_team(name)
         with self.lock:
             self.rows.pop(name,None)
             self.invites={n:v for n,v in self.invites.items() if n!=name and v[0]!=name}
     def peers(self,name,now):
-        with self.lock:return {k:dict(v) for k,v in self.rows.items() if v['until']>now and k!=name}
+        return {k:dict(v) for k,v in list(self.rows.items()) if v['until']>now and k!=name}
     def team(self,names):
         with self.lock:
             if not all(n in self.rows for n in names):return False
             for n in names:
-                self.rows[n]['team']=tuple(names)
+                self.rows[n]=dict(self.rows[n],team=tuple(names))
                 self.invites.pop(n,None)
             return True
 

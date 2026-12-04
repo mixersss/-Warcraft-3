@@ -113,17 +113,20 @@ class MarketDirectory:
         from stall_pitches import city_pitches
         if spawns:home=spawns[0]
         key=(city,tuple(home))
-        with self.lock:
-            if key not in self.pitch_cache:self.pitch_cache[key]=city_pitches(city,home,nav,npcs,spawns)
-            return self.pitch_cache[key]
+        cached=self.pitch_cache.get(key)
+        if cached is not None:return cached
+        pitches=city_pitches(city,home,nav,npcs,spawns)
+        # Static geometry work must not hold the live stall reservation lock.
+        return self.pitch_cache.setdefault(key,pitches)
     def reserve(self,name,city,now):
+        live=self.live_count(now) if self.live_count else None
         with self.lock:
             self.rows={k:v for k,v in self.rows.items() if v['until']>now}
             limits=self.city_limits
             if self.live_count:
-                total=self.live_count(now)//10;argent=round(total*.75);rest=total-argent
+                total=live//10;argent=round(total*.75);rest=total-argent
                 limits={'garner':argent,'magicsea':(rest+1)//2,'darkblue':rest//2}
-                if self.argent_target is not None:limits['garner']=min(self.argent_target,self.live_count(now))
+                if self.argent_target is not None:limits['garner']=min(self.argent_target,live)
             limit=limits.get(city,0) if limits is not None else self.limit
             if name in self.rows:
                 if self.rows[name]['slot']>=limit:self.rows.pop(name,None);return None
@@ -545,7 +548,7 @@ class Market:
         return bool((self.gem_seller and surplus>=3 or free<=4 and surplus>0) and self.offers(policy))
     def loot_needs(self):return self.gem_ids() if getattr(self,'gem_only',False) else set(self.catalog.items)
     def summary(self):
-        return {'gem_only':getattr(self,'gem_only',False),'gem_surplus_units':sum(max(0,self.count(i)-self.reserve_count(i)) for i in self.gem_ids()),'seller_shift_seconds':[600,900] if self.gem_seller and getattr(self,'gem_only',False) else [300,300] if getattr(self,'gem_only',False) else None,'state_confirmed_closes':self.state_confirmed_closes,'closure_resyncs':self.close_resyncs,'economic_role':'gem_seller' if self.forging_economy and self.gem_seller else 'developer' if self.forging_economy else None,'broad_useful_goods':self.broad_goods,'saleable_catalog_items':len(self.catalog.items),'minimum_level':self.minimum_level,'level_eligible':self.world.own.values.get(0,0)>=self.minimum_level,'owned_stall_books':self.count(3296),'unspent_life_points':self.world.own.values.get(13,0),'next_shift':self.next_shift,'state':self.state,'open_requests':self.open_requests,'confirmed_opens':self.confirmed_opens,
+        return {'active_confirmed':self.active_confirmed,'gem_only':getattr(self,'gem_only',False),'gem_surplus_units':sum(max(0,self.count(i)-self.reserve_count(i)) for i in self.gem_ids()),'seller_shift_seconds':[600,900] if self.gem_seller and getattr(self,'gem_only',False) else [300,300] if getattr(self,'gem_only',False) else None,'state_confirmed_closes':self.state_confirmed_closes,'closure_resyncs':self.close_resyncs,'economic_role':'gem_seller' if self.forging_economy and self.gem_seller else 'developer' if self.forging_economy else None,'broad_useful_goods':self.broad_goods,'saleable_catalog_items':len(self.catalog.items),'minimum_level':self.minimum_level,'level_eligible':self.world.own.values.get(0,0)>=self.minimum_level,'owned_stall_books':self.count(3296),'unspent_life_points':self.world.own.values.get(13,0),'next_shift':self.next_shift,'state':self.state,'open_requests':self.open_requests,'confirmed_opens':self.confirmed_opens,
                 'close_requests':self.close_requests,'purchase_requests':self.buy_requests,'confirmed_purchases':self.confirmed_buys,
                 'sold_units_server_notices':self.sold_units,'timeouts':self.timeouts,'stall_skill_learned':bool(self.world.skills.get(241,{}).get('level',0)),
                 'confirmed_book_learns':self.confirmed_learns,'goals':self.needed(),'rune_exchange_goal':self.rune_goal(),'black_market_barter_implemented':False}

@@ -1,12 +1,12 @@
-"""Package cumulative Alpha98 with independent identical-gem sockets and sword recovery."""
+"""Package cumulative Alpha100 with complete combat attributes and fleet recovery."""
 import hashlib,json,zipfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent;REPO=ROOT.parent
-OUT=REPO/'releases/piratia/complete-99-fix01';NAME='Piratia-Alpha99-Fix01-Complete'
+OUT=REPO/'releases/piratia/complete-100';NAME='Piratia-Alpha100-Complete'
 
 def main():
  OUT.mkdir(parents=True,exist_ok=True);target=OUT/(NAME+'.zip');files={}
- with zipfile.ZipFile(REPO/'releases/piratia/auto-bots-99-fix01/Piratia-Auto-Bots-Alpha99-Fix01.zip') as bots:
+ with zipfile.ZipFile(REPO/'releases/piratia/auto-bots-100/Piratia-Auto-Bots-Alpha100.zip') as bots:
   for name in bots.namelist():files[NAME+'/'+name.split('/',1)[1]]=bots.read(name)
  for relative in ('README.md','AGENTS.md','src/restore_shop_knowledge.py','RESTORE-BOT-SHOPS.cmd','knowledge/OWNER-EXECUTION.md','knowledge/SERVER-SHOPS-REQUEST.md','knowledge/ALPHA90.md','knowledge/ALPHA94-FIX01.md','knowledge/upgrade94-fix01-check.json'):
   raw=(REPO/'piratia-bots'/relative).read_bytes()
@@ -21,7 +21,7 @@ def main():
   files[NAME+'/'+command+'.cmd']=('@echo off\r\ncall "%~dp0server-shops\\'+inner+'.cmd"\r\n').encode()
  files[NAME+'/FIX-GEM-DESCRIPTIONS.cmd']=b'@echo off\r\ncall "%~dp0server-shops\\FIX-GEM-DESCRIPTIONS.cmd"\r\n'
  files[NAME+'/OPEN-ITEM-DATABASE.cmd']=b'@echo off\r\nstart "" "%~dp0server-shops\\native\\item-database.html"\r\n'
- files[NAME+'/START-HERE.md']=(REPO/'piratia-bots/knowledge/ALPHA99-FIX01.md').read_bytes()
+ files[NAME+'/START-HERE.md']=(REPO/'piratia-bots/knowledge/ALPHA100.md').read_bytes()
  with zipfile.ZipFile(target,'w',zipfile.ZIP_DEFLATED,compresslevel=9) as archive:
   for name,raw in sorted(files.items()):
    info=zipfile.ZipInfo(name,date_time=(2026,11,15,0,0,0));info.compress_type=zipfile.ZIP_DEFLATED;archive.writestr(info,raw)
@@ -79,6 +79,7 @@ def main():
  manifest.update(cumulative_bots='Alpha98 Fix01 includes all prior updates',native_patch_checks=95,alpha98_fix01={'lua50_modulo_syntax_fixed':True,'classic_vm_regressions':True,'old98_parse_failure_reproduced':True,'prior98_owned_block_recognized':True,'item_monster_npc_tables_and_client_bytes_unchanged':True,'live_windows_verified':False})
  manifest.update(cumulative_bots='Alpha99 includes all prior updates',bot_checks=1156,alpha99={'preserve_numeric_appearance_slots':True,'optional_visit_seconds':90,'optional_purchase_limit':3,'optional_visit_requires_earned_xp':True,'camp_route_requires_forward_progress':True,'auxiliary_stage_timing':True,'check_leveling_progress_command':True,'existing_stall_roles_unchanged':True,'server_patch_changed':False,'live_windows_verified':False})
  manifest.update(cumulative_bots='Alpha99 Fix01 includes all prior updates',bot_checks=1171,runtime_limit=600,fixed_authorised_expansion={'from':400,'to':600,'new':200,'preserve_old_prefix':True,'native_creation_verified':False},alpha99_fix01={'periodic_chat_coordinator_never_waits':True,'tcp_send_outside_fleet_chat_lock':True,'deferred_replies_retained':True,'stale_map_camp_cooldown_released':True,'server_patch_changed':False,'live_windows_verified':False})
- (OUT/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n');(OUT/'README.md').write_bytes((REPO/'piratia-bots/knowledge/ALPHA99-FIX01.md').read_bytes())
+ manifest.update(cumulative_bots='Alpha100 includes all prior updates',bot_checks=1190,alpha100={'complete_classic_combat_attributes':True,'native_writer_hash_verified':True,'periodic_presence_nonblocking':True,'native_position_route_stall_seconds':10,'optional_visit_minimum_level':1,'earned_xp_watchdog_all_levels':True,'server_patch_changed':False,'live_windows_verified':False})
+ (OUT/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n');(OUT/'README.md').write_bytes((REPO/'piratia-bots/knowledge/ALPHA100.md').read_bytes())
  print(target);print(manifest['sha256'])
 if __name__=='__main__':main()

@@ -19,7 +19,7 @@ def collect(root,now=None):
             rows.append({'bot':r['bot_index'],'version':r.get('version',''),
                 'level':w['level'],'earned_levels_this_session':max(0,p['level']-p['start_level']),
                 'gold':w['gold'],'map':w['map'],'state':h['state'],
-                'confirmed_stall':bool(market.get('active_confirmed') and market.get('state')=='selling'),
+                'confirmed_stall':bool(market.get('active_confirmed',market.get('confirmed_opens',0)>0) and market.get('state')=='selling'),
                 'xp_net':learn['session_xp_net'],'xp_per_minute':learn['session_xp_per_minute'],
                 'seconds_without_xp':round(learn['seconds_without_xp']),
                 'kills_with_own_hit':h['observed_deaths_with_own_hit'],

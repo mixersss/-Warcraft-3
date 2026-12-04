@@ -60,6 +60,8 @@ class Hunter:
         self.move_endpoint=None;self.move_packet=None
         self.sent_move_points=();self.move_map=None;self.cancelled_move_packet=None
         self.move_stop_seen=-1;self.blocked_move_stops=0;self.last_blocked_step=None
+        self.native_move_anchor=None;self.native_move_since=None;self.native_move_samples=0;self.native_move_map=None
+        self.native_move_stalls=0
         self.assist_target=None;self.helper=None
         self.group_hunt=None
         self.repair=None
@@ -576,33 +578,55 @@ class Hunter:
                     and distance(origin,self.move_endpoint)>150):
                 self.blocked_move_stops+=1;self.stuck=5
                 self.action_open=False;self.move_until=now
-                # Locate the rejected forward step, never the occupied origin.
-                # Corrections far from the sent route do not imply a new obstacle.
-                closest=None
-                for a,b in zip(self.sent_move_points,self.sent_move_points[1:]):
-                    dx,dy=b[0]-a[0],b[1]-a[1];length=math.hypot(dx,dy)
-                    if not length:continue
-                    t=max(0,min(1,((origin[0]-a[0])*dx+(origin[1]-a[1])*dy)/(length*length)))
-                    projected=(a[0]+dx*t,a[1]+dy*t)
-                    score=distance(origin,projected)
-                    if t<1 and (closest is None or score<closest[0]):closest=(score,projected,(dx/length,dy/length),length*(1-t))
-                if closest and closest[0]<=150 and hasattr(self.nav,'avoid_cell'):
-                    _,point,direction,left=closest
-                    for step in (80,120,160):
-                        step=min(step,left)
-                        ahead=(round(point[0]+direction[0]*step),round(point[1]+direction[1]*step))
-                        cell=self.nav.cell(ahead)
-                        if cell!=self.nav.cell(origin) and self.nav.avoid_cell(cell,now):
-                            self.last_blocked_step={'map':w.map,'position':list(self.nav.position(cell)),
-                                                    'stop_position':list(origin),'packet':self.move_packet}
-                            break
+                self.avoid_rejected_step(origin,now)
                 return
+            # Prediction may traverse a server-accepted route even when the
+            # next native acknowledgement starts at the same blocked shore.
+            # Require repeated matching ACKs and ten seconds without actual
+            # coordinate progress; elapsed prediction is not physical proof.
+            if w.move_packet_number==self.move_packet and self.cancelled_move_packet!=self.move_packet:
+                point=w.own.position
+                if (self.native_move_map!=w.map or self.native_move_anchor is None
+                        or distance(point,self.native_move_anchor)>=100):
+                    self.native_move_anchor=point;self.native_move_since=now
+                    self.native_move_samples=1;self.native_move_map=w.map
+                else:self.native_move_samples+=1
+                if (self.native_move_samples>=2 and now-self.native_move_since>=10
+                        and distance(point,self.move_endpoint)>150):
+                    self.native_move_stalls+=1;self.stuck=5
+                    self.action_open=False;self.move_until=now
+                    w.motion.pop(w.own_id,None)
+                    self.avoid_rejected_step(point,now)
+                    return
         if self.move_goal and self.cancelled_move_packet!=self.move_packet:
             if distance(origin,self.move_endpoint)<=100:
                 self.motion_anchor=origin;self.motion_progress_at=now;return
             if self.motion_anchor is None or distance(origin,self.motion_anchor)>=100:
                 self.motion_anchor=origin;self.motion_progress_at=now;self.stuck=0
             elif now-self.motion_progress_at>=10:self.stuck=5
+
+    def avoid_rejected_step(self,origin,now):
+        w=self.world
+        # Locate the rejected forward step, never the occupied origin.
+        # Corrections far from the sent route do not imply a new obstacle.
+        closest=None
+        for a,b in zip(self.sent_move_points,self.sent_move_points[1:]):
+            dx,dy=b[0]-a[0],b[1]-a[1];length=math.hypot(dx,dy)
+            if not length:continue
+            t=max(0,min(1,((origin[0]-a[0])*dx+(origin[1]-a[1])*dy)/(length*length)))
+            projected=(a[0]+dx*t,a[1]+dy*t)
+            score=distance(origin,projected)
+            if t<1 and (closest is None or score<closest[0]):closest=(score,projected,(dx/length,dy/length),length*(1-t))
+        if closest and closest[0]<=150 and hasattr(self.nav,'avoid_cell'):
+            _,point,direction,left=closest
+            for step in (80,120,160):
+                step=min(step,left)
+                ahead=(round(point[0]+direction[0]*step),round(point[1]+direction[1]*step))
+                cell=self.nav.cell(ahead)
+                if cell!=self.nav.cell(origin) and self.nav.avoid_cell(cell,now):
+                    self.last_blocked_step={'map':w.map,'position':list(self.nav.position(cell)),
+                                            'stop_position':list(origin),'packet':self.move_packet}
+                    break
 
     def acknowledged_move_deadline(self):
         motion=self.world.motion.get(self.world.own_id)
@@ -2143,7 +2167,7 @@ class Hunter:
 
     def summary(self):
         return {'escape_plan':self.escape_plan.summary() if self.escape_plan else {},'economy':self.economy.summary(self.world,self.clock) if self.economy else {},'farm_reason':self.farm_reason(),'npc_knowledge':self.npc_knowledge.summary(self.world.map,self.world.own.position) if self.npc_knowledge else {},'combat_skills':self.combat_skills.summary() if self.combat_skills else {},'combat_safety':{'zone_revision':getattr(self.nav,'combat_zone_revision','unknown'),'protected_fights_stopped':self.protected_fights_stopped,'protected_target_checks':self.protected_target_checks,'last_protected_target':self.last_protected_target,'immune_fights_released':self.immune_fights_released,'own_position_allows_combat':self.combat_allowed(self.world.own.position) if self.world.own else None},'portal_shortcut':self.shortcut.summary() if self.shortcut else {},'offmesh_recovery':{'reason':self.offmesh_reason,'route':list(self.offmesh_route),'retry_in_seconds':max(0,self.offmesh_next-self.clock),'rejected_steps':len(self.offmesh_blocked)},'mob_knowledge':self.mob_knowledge.summary(self.world.map,self.world.own.position,self.world.own.values.get(LV,1)) if self.mob_knowledge else {},'tactic':self.tactic,'activity':self.activity.summary(),'stuck_return':self.stuck_return.summary(),'offmesh_recovery_requests':self.offmesh_requests,'schedule':self.tactic_schedule.summary() if self.tactic_schedule else None,'state': self.mode,'state_seconds':max(0,self.clock-self.mode_since),
-                'camp_selection_cache_hits':getattr(self,'camp_cache_hits',0),'empty_camps_shared':getattr(self,'empty_camp_observations',0),'background_planning_task':self.background_task,'quest_combat_priority':self.quest_combat_ready,'movement_obstacles':{'unexpected_stops':self.blocked_move_stops,'last_step':self.last_blocked_step},'retreat':{'active':self.resting,'goal_cm':self.retreat_goal,'replans_after_stop':self.retreat_replans},'inventory_blocker':self.inventory_blocker,'farm_plan':{'target':self.target_explanation(),'character_level':self.world.own.values.get(LV),'models':sorted(self.planned_models()),'replans':self.farm_plan_changes},
+                'camp_selection_cache_hits':getattr(self,'camp_cache_hits',0),'empty_camps_shared':getattr(self,'empty_camp_observations',0),'background_planning_task':self.background_task,'quest_combat_priority':self.quest_combat_ready,'movement_obstacles':{'unexpected_stops':self.blocked_move_stops,'accepted_routes_without_native_progress':self.native_move_stalls,'last_step':self.last_blocked_step},'retreat':{'active':self.resting,'goal_cm':self.retreat_goal,'replans_after_stop':self.retreat_replans},'inventory_blocker':self.inventory_blocker,'farm_plan':{'target':self.target_explanation(),'character_level':self.world.own.values.get(LV),'models':sorted(self.planned_models()),'replans':self.farm_plan_changes},
                 'hunting_learning':self.learning.summary(),'hunting_coordinates':self.hunting_coordinates(),
                 'action_wait':{'pending':bool(self.pending_action),'kind':self.pending_action[0][8] if self.pending_action else None,
                                'seconds':round(max(0,self.clock-self.pending_action[1]+.15),2) if self.pending_action else 0,
@@ -2455,6 +2479,10 @@ def hunt(client, seconds, stop, report, navigation, tell=print, bot_name='', cha
         policy.learning.save(now)
         if policy.market and policy.market.catalog.prices:policy.market.catalog.prices.save()
         report.result['decision_loop']=dict(think_stats)
+        report.result['fleet_coordination']={
+            'combat_reservation_deferrals':getattr(policy.coordination,'lock_deferrals',0),
+            'presence_update_deferrals':getattr(getattr(navigation,'directory',None),'update_deferrals',0),
+            'busy_periodic_locks_wait':False}
         if network_pump:report.result['network_pump']=network_pump.summary()
         receive_at=getattr(client.wire,'last_receive_at',None)
         report.result['connection_health']={'seconds_since_received_bytes':round(max(0,now-receive_at),2) if type(receive_at) in (int,float) else None,
@@ -2611,6 +2639,7 @@ def hunt(client, seconds, stop, report, navigation, tell=print, bot_name='', cha
             if policy.travel:policy.travel.on_map(now)
             if policy.shortcut and policy.shortcut.busy:policy.shortcut.on_map(now)
             policy.sent_move_points=();policy.move_map=None;policy.cancelled_move_packet=None
+            policy.native_move_anchor=None;policy.native_move_since=None;policy.native_move_samples=0;policy.native_move_map=None
             policy.motion_anchor=None;policy.motion_progress_at=None;policy.stuck=0
             if policy.vendor:policy.vendor.home=world.own.position;policy.vendor.finish_sale(now)
             if policy.market:

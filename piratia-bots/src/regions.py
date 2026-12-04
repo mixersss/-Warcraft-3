@@ -139,31 +139,30 @@ class Regions:
         points=self.hunt_observations.points(name)
         if not region or not points:
             return region
-        with self.region_lock:
-            cached=self.observed_regions.get(name)
-            if cached and cached[0] is points:
-                return cached[1]
-            farms=dict(region['farms'])
-            nav=self.nav(name)
-            for model,locations in points.items():
-                mob=self.mob_knowledge.get(model)
-                if not mob or mob['territory']!=0:
-                    continue
-                verified=[p for p in locations if nav.land_component(p) and nav.combat_allowed(p)
-                          and not self.abandoned_mine_one(name,p)]
-                if verified:
-                    key=str(model)
-                    farm=farms.get(key,{k:mob[k] for k in ('level','hp','drops','base_xp','defence','attack_max','territory')})
-                    farms[key]=dict(farm,points=list(dict.fromkeys([*farm.get('points',()),*verified])))
-            result=dict(region,farms=farms)
-            self.observed_regions[name]=(points,result)
-            return result
+        cached=self.observed_regions.get(name)
+        if cached and cached[0] is points:return cached[1]
+        # Build from immutable snapshots without holding every map's shared
+        # lock. A concurrent older publication is detected by point identity
+        # on the next read; it never changes passability or live mob positions.
+        farms=dict(region['farms'])
+        nav=self.nav(name)
+        for model,locations in points.items():
+            mob=self.mob_knowledge.get(model)
+            if not mob or mob['territory']!=0:continue
+            verified=[p for p in locations if nav.land_component(p) and nav.combat_allowed(p)
+                      and not self.abandoned_mine_one(name,p)]
+            if verified:
+                key=str(model)
+                farm=farms.get(key,{k:mob[k] for k in ('level','hp','drops','base_xp','defence','attack_max','territory')})
+                farms[key]=dict(farm,points=list(dict.fromkeys([*farm.get('points',()),*verified])))
+        result=dict(region,farms=farms)
+        self.observed_regions[name]=(points,result)
+        return result
 
     def component_region(self,region,nav,component):
         """Share immutable static farm filtering, not per-bot obstacles/goals."""
         key=(id(region),id(nav),component)
-        with self.region_lock:
-            cached=self.component_regions.get(key)
+        cached=self.component_regions.get(key)
         if cached and cached[0] is region:return cached[1]
         farms={}
         for model,record in region['farms'].items():
@@ -171,9 +170,11 @@ class Regions:
                     and getattr(nav,'combat_allowed',lambda p:True)(p)]
             if points:farms[model]=dict(record,points=points)
         result=dict(region,farms=farms)
-        with self.region_lock:
+        if not self.region_lock.acquire(blocking=False):return result
+        try:
             if len(self.component_regions)>=64:self.component_regions.pop(next(iter(self.component_regions)))
             return self.component_regions.setdefault(key,(region,result))[1]
+        finally:self.region_lock.release()
 
     def hunting_arrival_sites(self,map_name,arrival):
         return {model:options[0][0] for model,options in self.hunting_arrival_camps(map_name,arrival).items()}

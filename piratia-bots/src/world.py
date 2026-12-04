@@ -13,8 +13,8 @@ def signed(value):
     return value if value < 0x80000000 else value - 0x100000000
 
 
-def attrs(reader):
-    reader.byte()  # synchronization reason
+def attrs(reader, reason=True):
+    if reason:reader.byte()  # SKILL_SRC has a count without a reason byte.
     count = reader.short()
     if count > 256:
         raise ProtocolError('Too many world attributes')
@@ -24,6 +24,16 @@ def attrs(reader):
         if index in result:
             raise ProtocolError('Duplicate world attribute')
         result[index] = value
+    return result
+
+
+def skill_states(reader):
+    count=reader.byte()
+    result={}
+    for _ in range(count):
+        identity,level=reader.byte(),reader.byte()
+        if identity in result:raise ProtocolError('Duplicate skill state')
+        result[identity]=level
     return result
 
 
@@ -170,6 +180,7 @@ class World:
         self.skill_revision = 0
         self.own_hits = {}
         self.observed_xp_gain_by_map={}
+        self.combat_attribute_updates=0
         self.combat_revision=0
         self.own_attackers={}
         self.own_recent_damage=deque(maxlen=8)
@@ -237,6 +248,28 @@ class World:
     @property
     def own(self):
         return self.entities.get(self.own_id)
+
+    def apply_attributes(self,identity,values):
+        actor=self.entities.get(identity)
+        if not actor:return
+        previous=actor.values
+        if identity==self.own_id and 15 in previous and 15 in values and values[15]>previous[15]:
+            self.observed_xp_gain_by_map[self.map]=self.observed_xp_gain_by_map.get(self.map,0)+values[15]-previous[15]
+        previous.update(values)
+        if values.get(HP,1)<=0 and identity in self.own_hits:
+            if not self.own_hits[identity][1]:self.combat_revision+=1
+            self.own_hits[identity]=(self.own_hits[identity][0],True)
+
+    def apply_states(self,identity,states,partial=False):
+        if identity!=self.own_id or states is None:return
+        if not partial:self.own_states={}
+        for key,level in states.items():
+            if level:self.own_states[key]=level
+            else:self.own_states.pop(key,None)
+        # Consumers use this revision as proof of a complete state snapshot
+        # (in particular native stall closure). A partial skill update cannot
+        # prove that an unrelated state is absent.
+        if not partial:self.own_states_revision+=1
 
     def read_bank(self,reader):
         from inventory import kitbag
@@ -334,14 +367,8 @@ class World:
         elif command == 509:
             identity = reader.long()
             values = attrs(reader)
-            if identity in self.entities:
-                previous=self.entities[identity].values
-                if identity==self.own_id and 15 in previous and 15 in values and values[15]>previous[15]:
-                    self.observed_xp_gain_by_map[self.map]=self.observed_xp_gain_by_map.get(self.map,0)+values[15]-previous[15]
-                previous.update(values)
-                if values.get(HP,1)<=0 and identity in self.own_hits:
-                    if not self.own_hits[identity][1]:self.combat_revision+=1
-                    self.own_hits[identity]=(self.own_hits[identity][0],True)
+            reader.end()
+            self.apply_attributes(identity,values)
         elif command == 510:
             identity=reader.long()
             if identity==self.own_id:
@@ -391,6 +418,20 @@ class World:
             elif action == 3:
                 reader.byte();reader.short();state=reader.short()
                 if state:reader.short()
+                values={};states=None
+                if reader.position<len(reader.data):
+                    reader.long();reader.long()  # skill and attack speed
+                    target_kind=reader.byte()
+                    if target_kind==1:reader.take(12) # ID, position
+                    elif target_kind==2:reader.take(8) # ground position
+                    elif target_kind!=0:raise ProtocolError('Unsupported classic skill target')
+                    reader.short()  # effect time
+                    values=attrs(reader,reason=False)
+                    states=skill_states(reader) # changed states, not a full snapshot
+                    reader.end()
+                self.apply_attributes(identity,values)
+                self.apply_states(identity,states,partial=True)
+                if identity==self.own_id and values:self.combat_attribute_updates+=1
                 if identity==self.own_id:
                     self.skill_action_state=state
                     self.skill_packet_number=packet_id
@@ -401,18 +442,40 @@ class World:
                 reader.byte()  # fight ID
                 state = reader.short()
                 reader.take(2)  # critical, miss
+                knockback=None
                 if reader.byte():
-                    x, y = reader.long(), reader.long()
-                    if current:
-                        current.x, current.y = x, y
-                        self.motion.pop(identity,None)
+                    knockback=reader.long(),reader.long()
                 source=reader.long()
                 reader.take(20)  # source position, skill, two target fields
                 reader.short()  # effect time
                 values = attrs(reader)
+                states=source_states=None;source_values={};source_state=0
+                if reader.position<len(reader.data):
+                    # The target and source blocks are emitted by the exact
+                    # classic writer; the attacker's XP/level often live here.
+                    changed=reader.byte()
+                    if changed not in (0,1):raise ProtocolError('Invalid target state flag')
+                    if changed:states=skill_states(reader)
+                    changed=reader.byte()
+                    if changed not in (0,1):raise ProtocolError('Invalid combat source flag')
+                    if changed:
+                        source_state=reader.short();source_values=attrs(reader)
+                        changed=reader.byte()
+                        if changed not in (0,1):raise ProtocolError('Invalid source state flag')
+                        if changed:source_states=skill_states(reader)
+                    reader.end()
+                # Commit only after the complete body has validated.
+                self.apply_states(identity,states)
+                self.apply_states(source,source_states)
+                self.apply_attributes(source,source_values)
+                if source==self.own_id and source_values:self.combat_attribute_updates+=1
+                if source_state & 0x100 and source in self.entities:self.entities[source].state=7
                 if current:
+                    if knockback:
+                        current.x,current.y=knockback;self.motion.pop(identity,None)
                     before=current.values.get(HP)
-                    current.values.update(values)
+                    self.apply_attributes(identity,values)
+                    if identity==self.own_id and values:self.combat_attribute_updates+=1
                     if identity==self.own_id and before is not None and HP in values and values[HP]<before:
                         stamp=time.monotonic()
                         self.own_recent_damage.append((stamp,before-values[HP]))
@@ -481,4 +544,4 @@ class World:
                 'existence_state':own.state if own else None,
                 'level': own.values.get(LV) if own else None,
                 'default_skill': self.default_skill, 'updates': self.updates,
-                'xp_gained_from_attribute_updates_by_map':dict(self.observed_xp_gain_by_map), 'damage_events': self.damage_events, 'failed_actions': self.failed_actions,'last_failed_action':self.last_failed_action,'failed_action_counts':self.failed_action_counts,'default_skill_updates':self.default_skill_updates,'stop_revision':self.stop_revision,'skill_action_state':self.skill_action_state}
+                'combat_attribute_updates':self.combat_attribute_updates,'xp_gained_from_attribute_updates_by_map':dict(self.observed_xp_gain_by_map), 'damage_events': self.damage_events, 'failed_actions': self.failed_actions,'last_failed_action':self.last_failed_action,'failed_action_counts':self.failed_action_counts,'default_skill_updates':self.default_skill_updates,'stop_revision':self.stop_revision,'skill_action_state':self.skill_action_state}
