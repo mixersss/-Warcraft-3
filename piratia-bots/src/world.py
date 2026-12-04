@@ -407,7 +407,11 @@ class World:
                         self.move_packet_number=packet_id
                         if state:
                             self.stop_revision+=1;self.stop_packet_number=packet_id;self.stop_packet_kind=1
-                    current.x, current.y = x, y
+                    # A stopped packet can retain multiple route points. The
+                    # final point is its authoritative stop, also used by the
+                    # classic client's NetActorMove. Do not retain the old
+                    # route origin as the physical position after stopping.
+                    current.x,current.y=route[-1] if state else (x,y)
                     if stop is not None:
                         current.state = stop
                     current.seen_at = time.monotonic()

@@ -594,7 +594,11 @@ class Hunter:
                 if (self.native_move_samples>=2 and now-self.native_move_since>=10
                         and distance(point,self.move_endpoint)>150):
                     self.native_move_stalls+=1;self.stuck=5
-                    self.action_open=False;self.move_until=now
+                    # State zero still denotes a live native movement action.
+                    # Request its actual stop before replacing the route.
+                    if self.action_open:self.stop_action()
+                    self.next_action=max(self.next_action,now+.2)
+                    self.move_until=now
                     w.motion.pop(w.own_id,None)
                     self.avoid_rejected_step(point,now)
                     return
@@ -972,7 +976,7 @@ class Hunter:
                 or (self.hunt_travel and self.hunt_travel.settling_site(now,self)))
                 and not (feature.context or feature.pending or feature.combat_supply_required() or local_fruit or local_boost or local_maintenance
                          or (self.petcare and self.petcare.urgent_hunger())
-                         or (not self.camp_route_active(now) and self.hunt_travel and self.hunt_travel.plan
+                         or (self.hunt_travel and self.hunt_travel.plan
                              and not self.hunt_travel.plan.get('returning')
                              and self.hunt_travel.purchase_goals()))):
             return False
@@ -1009,7 +1013,7 @@ class Hunter:
             if isinstance(healing,tuple) and (self.world.own.values.get(HP,0)<self.world.own.values.get(MAX_HP,1)*.85
                     or getattr(feature,'nearby_supplier',lambda *args:False)(self,healing[0],now) is True):essential_combat=True
         if key=='repair' and feature and feature.candidates():essential_combat=True
-        if (key in ('town','market','story') and not essential_combat and not ready_stall and not self.mandatory_work()
+        if (key in ('town','market','story') and not essential_combat and not travel_work and not ready_stall and not self.mandatory_work()
                 and self.local_combat_ready(now)):
             return False
         if self.activity.hunting(self.clock) and key!='vendor' and not essential_combat and not travel_work and not ready_stall and not (key in ('adventure','career') and self.mandatory_work()) and not (business and key in ('market','town','story')):return False
@@ -1019,7 +1023,7 @@ class Hunter:
                 and not any(spent_basic(self.world,i) for i in self.world.bag.values())
                 and not getattr(feature,'context',None) and not getattr(feature,'pending',None)):
             return False # A stalled optional selling trip must yield to the earned-XP watchdog.
-        if not feature or (key!='vendor' and not self.task_budget.allow(key,now)):return False
+        if not feature or (key!='vendor' and not travel_work and not self.task_budget.allow(key,now)):return False
         point=None
         if self.coordination and feature and not getattr(feature,'context',None):
             if key=='adventure' and not feature.farm():point=feature.npcs.get(feature.choose_destination())
@@ -1046,7 +1050,7 @@ class Hunter:
         wanted=getattr(feature,'wanted',None) if key=='town' and used else None
         required_supply=(wanted and wanted[0] in getattr(feature,'combat_items',())
                          and feature.combat_supply_required())
-        allowed=self.task_budget.track(key,feature,used,self.position(now),now,progress_only=key=='vendor' or required_supply)
+        allowed=self.task_budget.track(key,feature,used,self.position(now),now,progress_only=key=='vendor' or required_supply or travel_work)
         if used and not allowed:
             if key=='vendor':
                 self.task_budget.paused.pop(key,None)
@@ -1754,7 +1758,7 @@ class Hunter:
                 travelling=False
             if travelling:
                 self.drop_target();self.clear_zone();self.change(self.hunt_travel.reason);return
-            if (self.hunt_travel.plan and self.hunt_travel.plan.get('onward_hunt')
+            if (self.hunt_travel.plan and not self.hunt_travel.plan.get('returning')
                     and self.hunt_travel.purchase_goals()):
                 self.pause_camp(now)
         if self.owner_services and not (self.target and self.world.entities.get(self.target) and self.world.entities[self.target].alive):

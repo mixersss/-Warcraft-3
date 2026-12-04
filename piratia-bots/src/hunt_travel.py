@@ -24,6 +24,7 @@ class HuntTravel:
   self.requests=0;self.confirmed=0;self.timeouts=0;self.reason='';self.clock=0;self.target_started=0
   self.journey=None
   self.ticket_recovery=None
+  self.purchase_clock=None
   self.stale_sites_released=0
 
  def refresh_site(self,now,policy):
@@ -270,6 +271,7 @@ class HuntTravel:
  def abort(self,now,reason):
   self.journey=None
   self.ticket_recovery=None
+  self.purchase_clock=None
   if self.plan:self.blocked[self.route_key(self.plan)]=now+900
   self.context=None;self.pending=None;self.plan=None;self.preferred_model=None;self.approach_clock=None
   self.next_check=now+60;self.reason=reason+'; продолжает доступную охоту'
@@ -350,6 +352,20 @@ class HuntTravel:
    advanced=now
   self.approach_clock=key,deadline,anchor,advanced,search
   return now>=deadline or now-advanced>=35
+ def purchase_expired(self,now,policy,missing):
+  key=self.route_key(self.plan);point=self.world.own.position
+  quantities=tuple((i,self.count(i)) for i,_,_ in missing)
+  old=self.purchase_clock
+  if not old or old[0]!=key:
+   old=(key,self.target_started,point,self.target_started,quantities)
+  _,started,anchor,advanced,before=old
+  town=getattr(policy,'town',None)
+  item=(getattr(town,'wanted',None) or (None,))[0]
+  approaching=item in {i for i,_,_ in missing}
+  if quantities!=before or approaching and math.dist(point,anchor)>=100:
+   anchor,advanced=point,now
+  self.purchase_clock=key,started,anchor,advanced,quantities
+  return now-started>=300 or now-advanced>=120
  def tick(self,now,policy,safe,dialogue_busy=False):
   self.clock=now;w=self.world
   if self.pending:
@@ -451,13 +467,14 @@ class HuntTravel:
   missing=self.purchase_goals()
   if missing:
    self.approach_clock=None
-   if now-self.target_started>=120:
+   if self.purchase_expired(now,policy,missing):
     self.abort(now,'Не удалось купить билеты вовремя');return False
    prices=[self.life.prices.get(identity,0) for identity,_,_ in missing]
    fare=self.plan['fare'] if self.plan['kind']=='portal' else 0
    if min(prices)<=0 or w.own.values.get(8,0)<sum(prices)+(fare+2000 if self.plan['kind']=='portal' else 100):
     self.abort(now,'Не хватает денег на билеты или переход');return False
    self.reason='Ожидает покупку билетов; доступна местная охота';return False
+  self.purchase_clock=None
   plan=self.plan;self.reason='Переход к точке прокачки: '+plan['name']
   if plan['kind']=='ticket':
    if not self.prepare_ticket(now,policy):return False

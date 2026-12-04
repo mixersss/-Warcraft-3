@@ -250,6 +250,11 @@ class Town:
                 if self.gear.types.get(identity)==29 and 0<self.life.prices.get(identity,0)<=self.spend_limit(identity):return identity,1
         healing=self.healing_supply_goal()
         if healing:return healing
+        if (self.hunt_travel and self.hunt_travel.plan and not self.combat_supply_required()
+                and w.own.values.get(1,0)>=w.own.values.get(31,1)*.85):
+            for identity,count,_ in self.hunt_travel.purchase_goals():
+                price=self.life.prices.get(identity,0)
+                if 0<price<=self.spend_limit(identity):return identity,min(count,self.spend_limit(identity)//price)
         from recovery import HP_FOOD
         if food<5 and not any(i.identity in HP_FOOD and i.identity!=1847 and i.valid for i in w.bag.values()) and 0<self.life.prices.get(1847,0)<=self.spend_limit(1847):return 1847,min(10,15-food)
         if cash<120:return None
@@ -315,7 +320,8 @@ class Town:
         # in another city. Without that staff a caster cannot earn more food.
         staff_blocked=(own.values.get(4) in (5,13,14) and self.combat_supply_required()
                        and own.values.get(1,0)>own.values.get(31,1)*.55)
-        coral_only=food<5 and not staff_blocked
+        trip_items={i for i,n,r in self.hunt_travel.purchase_goals()} if self.hunt_travel and self.hunt_travel.plan else set()
+        coral_only=food<5 and not staff_blocked and not trip_items
         if coral_only and not ((food>=2 or self.life.prices.get(867)==1) and self.urgent_coral() and own.values.get(1,0)>own.values.get(31,1)*.55):return None
         portals=getattr(getattr(policy,'travel',None),'portals',None)
         if not isinstance(portals,dict):portals=None
@@ -562,6 +568,12 @@ class Town:
         if self.rest_due and not medical and not business and not self.progression_visit and now>=self.next_break:
             if self.rest_directory and not self.rest_directory.acquire(self.owner,now):return False
             self.rest_until=now+180;return True
+        goals=tuple((i,n) for i,n,_ in self.hunt_travel.purchase_goals()) if self.hunt_travel and self.hunt_travel.plan else ()
+        if goals and goals!=getattr(self,'ticket_goal_signature',None):
+            # A new required trip is not a continuation of an optional-shop
+            # cooldown. Repeated failures for the same goal retain backoff.
+            self.next_shop=min(self.next_shop,now);self.next_supply_check=min(self.next_supply_check,now)
+        self.ticket_goal_signature=goals
         if now<self.next_shop:return False
         if self.supply_plan and now-self.supply_plan['started']>300:self.finish(now,180);return False
         if not self.supply_plan and not self.wanted and not medical and not (self.local_fruit_item or self.local_boost_item):

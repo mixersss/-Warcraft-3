@@ -73,11 +73,16 @@ class WorldTests(unittest.TestCase):
         world.observe(505,b'\0'+struct.pack('>I',456))
         self.assertNotIn(456,world.entities)
 
-    def test_move_uses_authoritative_first_point(self):
+    def test_running_move_starts_at_first_point_and_stop_commits_final_point(self):
         world = world_fixture()
-        packet = struct.pack('>IIBHH',123,1,1,1,1)+sequence(struct.pack('<iiii',223500,278500,223900,278500))
-        world.observe(508,packet)
+        points=sequence(struct.pack('<iiii',223500,278500,223900,278500))
+        world.observe(508,struct.pack('>IIBH',123,1,1,0)+points)
         self.assertEqual(world.own.position,(223500,278500))
+        packet = struct.pack('>IIBHH',123,1,1,1,1)+points
+        world.observe(508,packet)
+        # Classic NetActorMove passes the final point to MoveEnd; keeping
+        # the first here made raw position disagree with stopped prediction.
+        self.assertEqual(world.own.position,(223900,278500))
         self.assertEqual(world.own.state,1)
 
     def test_damage_updates_hp_without_modern_state_timestamps(self):

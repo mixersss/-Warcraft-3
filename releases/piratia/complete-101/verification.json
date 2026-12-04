@@ -1,0 +1,42 @@
+{
+  "archive_files": 581,
+  "artifact_sha256": "31df9a7c4ff5dfe02dddc81b8a14e89fd8decf5555b210da277baa03b69fd933",
+  "runtime_sources_byte_checked": 115,
+  "unchanged_server_payload_files_byte_checked": 113,
+  "private_data_included": false,
+  "server_gameplay_sources_changed": false,
+  "live_windows_verified": false,
+  "baseline_fleet_audit": {
+    "reports": 600,
+    "version_counts": {
+      "AutoAccountsAlpha100": 600
+    },
+    "median_session_seconds": 1429.9632389500039,
+    "positive_gross_xp": 293,
+    "positive_net_xp": 264,
+    "no_xp_600seconds": 445,
+    "choosing_camp_at_snapshot": 217,
+    "ticket_procurement_timeout_state": 126,
+    "waiting_for_ticket_purchase_state": 85,
+    "median_max_decision_seconds": 3.6587993499997538
+  },
+  "population": {
+    "limit": 600,
+    "extra_growth": false,
+    "saved_data_must_be_preserved": true
+  },
+  "bot_suite": {
+    "tests": 1204,
+    "seconds": 97.543,
+    "passed": true,
+    "includes_real_socket_integrations": true,
+    "frozen_runtime_sources_tested": true
+  },
+  "new_regressions": 14,
+  "movement_stop_semantics": {
+    "running_uses_first_point": true,
+    "stopped_uses_final_point_for_physical_and_predicted_position": true,
+    "classic_client_moveend_semantics_reviewed": true,
+    "live_windows_movement_verified": false
+  }
+}

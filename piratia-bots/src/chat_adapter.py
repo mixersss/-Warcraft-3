@@ -61,6 +61,7 @@ class ChatAdapter:
         self.next_market_sample=0;self.sale=None;self.wanted=()
         self.coordination_deferrals=0;self.phase_max={};self.scene_notifications=deque(maxlen=8)
         self.last_scene_summary={}
+        self.incoming=deque();self.incoming_deferrals=0;self.stale_local_messages=0
 
     def timed(self,stage,callback):
         started=time.monotonic()
@@ -118,7 +119,34 @@ class ChatAdapter:
         except Exception as exc:
             self.errors[type(exc).__name__]+=1;self.decision('decode','unknown','chat error isolated from gameplay');return False
     def _observe(self,command,payload,now):
-        self.last_tick=now;self.register(now);r=Reader(payload);identity=None
+        if self.incoming:
+            self.defer_incoming(command,payload,now);return True
+        acquired,result=self.prepare_incoming(command,payload,now)
+        if not acquired:
+            self.defer_incoming(command,payload,now);return True
+        return self.respond_incoming(**result) if isinstance(result,dict) else result
+    def defer_incoming(self,command,payload,now):
+        if len(self.incoming)>=256:
+            raise ConnectionError('Deferred chat queue overflow; reconnect for synchronization')
+        self.incoming.append((command,bytes(payload),now,self.world.map));self.incoming_deferrals+=1
+    def prepare_incoming(self,command,payload,now):
+        self.last_tick=now;self.register(now)
+        return self.coordinator.try_run(lambda:self.timed('incoming_coordination',lambda:self.prepare_observation(command,payload,now)))
+    def drain_incoming(self,now):
+        for _ in range(2):
+            if not self.incoming:return
+            command,payload,received,map_name=self.incoming[0]
+            if command==501 and map_name!=self.world.map:
+                self.incoming.popleft();self.stale_local_messages+=1;continue
+            try:acquired,result=self.prepare_incoming(command,payload,now)
+            except OSError:raise
+            except Exception as exc:
+                self.errors[type(exc).__name__]+=1;self.incoming.popleft();continue
+            if not acquired:return
+            self.incoming.popleft()
+            if isinstance(result,dict):self.respond_incoming(**result)
+    def prepare_observation(self,command,payload,now):
+        r=Reader(payload);identity=None
         # A real echo may arrive before the next periodic tick. Commit already
         # sent scene notifications before matching it; never send chat again.
         if self.scene_notifications:
@@ -172,6 +200,11 @@ class ChatAdapter:
         question=self.coordinator.recent_question(self.name,channel,self.world.map,now,visible) if numeric or normalize(text) in ('а ты','а у тебя') else None
         preferred=offer['owner'] if offer and contextual else question['owner'] if question else None
         if channel!='private' and not self.coordinator.elect(self.name,channel,self.world.map,identity or source,text,now,visible,preferred=preferred):return True
+        return dict(text=text,source=source,identity=identity,channel=channel,now=now,
+                    contextual=contextual,offer=offer,question=question,numeric=numeric)
+    def respond_incoming(self,text,source,identity,channel,now,contextual,offer,question,numeric):
+        # Human requests can initiate real party/trade/contact sends. Execute
+        # those only after releasing the shared chat election lock.
         intent=self.data.recognizer.recognize(text);self.intents[intent.name]+=1
         reply_channel='private' if channel=='world' and (contextual and offer or question) else channel
         context=self.memory.context(reply_channel,self.world.map,source,now)
@@ -285,6 +318,7 @@ class ChatAdapter:
         except OSError:raise
         except Exception as exc:self.errors[type(exc).__name__]+=1
     def _tick(self,now):
+        self.drain_incoming(now)
         self.last_tick=now;self.timed('registration',lambda:self.register(now))
         acquired,row=self.coordinator.try_run(lambda:self.timed('prepare',lambda:self.prepare_reply(now)))
         if not acquired:self.coordination_deferrals+=1;return
@@ -334,6 +368,6 @@ class ChatAdapter:
         if acquired:self.last_scene_summary=scene_summary
         return {'enabled':True,**self.data.summary(),'personality':self.profile.kind,'intensity':self.data.settings['intensity'],
                               'sent_by_channel':dict(self.sent),'recognized_intents':dict(self.intents),'isolated_errors':dict(self.errors),
-                              'pending_replies':len(self.queue),'memory_contexts':len(self.memory.contexts),'decisions':list(self.decisions),
+                              'deferred_incoming':len(self.incoming),'incoming_deferrals':self.incoming_deferrals,'stale_local_messages':self.stale_local_messages,'pending_replies':len(self.queue),'memory_contexts':len(self.memory.contexts),'decisions':list(self.decisions),
                               'scene_coordination':dict(self.last_scene_summary),'coordination_deferrals':self.coordination_deferrals,
                               'phase_max_seconds':dict(self.phase_max),'maximum_reply_parts':2,'transcripts_saved':False,'external_llm':False,'dialogue_never_pauses_actions':True}
