@@ -48,6 +48,7 @@ class HuntLearning:
   self.events=[];self.location_observer=None
   self.async_rewards=False;self.pending_rewards=[];self.reward_xp_floor=None
   self.server_xp_rate=None;self.session_combat_rates={}
+  self.session_wins={}
   self.catalog=None
   self.inefficient_models=set();self.candidate_details={}
   self.probe_attempts={};self.probing=False;self.last_probe_trial=-1
@@ -108,6 +109,12 @@ class HuntLearning:
    row.update(observed_level=a['level'],level_xp=0,level_seconds=0,level_wins=0)
   row['level_seconds']+=duration
   if outcome=='win':
+   sample=(a['level'],a['model'])
+   if not self.session_wins.get(sample,0) and not row.get('level_xp',0):
+    # Old zero-XP buckets may predate complete combat attribute decoding.
+    # Keep lifetime wins/danger/cost/income; rebuild only the unproven XP bucket.
+    row.update(dry_wins=0,level_seconds=duration,level_wins=0)
+   self.session_wins[sample]=self.session_wins.get(sample,0)+1
    row['wins']+=1
    level_ups=max(0,own.values.get(0,a['level'])-a['level']);row['level_ups']+=level_ups
    # Native ATTR_CEXP is cumulative, including a level transition.
@@ -197,7 +204,8 @@ class HuntLearning:
   for model in models:
    row=self.rows.get(str(model),{})
    if (str(model) in region['farms'] and row.get('observed_level')==level
-       and row.get('level_wins',0)>=2 and row.get('level_seconds',0)>0):
+       and row.get('level_wins',0)>=2 and row.get('level_seconds',0)>0
+       and (row.get('level_xp',0)>0 or self.session_wins.get((level,model),0)>=2)):
     rates[model]=row.get('level_xp',0)/row['level_seconds']
   best=max(rates.values(),default=0)
   return {model for model,rate in rates.items() if best>0 and rate<best*.5}
@@ -268,13 +276,15 @@ class HuntLearning:
     wins=row.get('wins',0);losses=row.get('losses',0)+row.get('stalls',0)*.5
     safety=(wins+1)/(wins+losses+1)
     base*=safety/(1+row.get('hp_cost',0)/max(1,wins+losses))
-    if best_rate>0 and row.get('level_wins',0)>=2 and row.get('observed_level')==level:
+    fresh_zero=self.session_wins.get((level,model),0)>=2
+    if (best_rate>0 and row.get('level_wins',0)>=2 and row.get('observed_level')==level
+        and (row.get('level_xp',0)>0 or fresh_zero)):
      # Real XP/time must outweigh modest level/HP/personality preferences.
      # A safe species earning ten times less XP is not an equivalent farm.
      rate=row.get('level_xp',0)/max(1,row.get('level_seconds',0));base*=.15+4*min(1,rate/best_rate)
     if row.get('level_ups',0):base*=1.15
-    if wins>=2 and not row.get('xp') and not row.get('level_ups'):base*=.3
-    if row.get('dry_wins',0)>=2:base*=.2
+    if fresh_zero and wins>=2 and not row.get('xp') and not row.get('level_ups'):base*=.3
+    if fresh_zero and row.get('dry_wins',0)>=2:base*=.2
     if self.profile[0] in ('практичный','собиратель') and row.get('gold',0)>0:
      base*=1+min(.5,row['gold']/max(1,row['seconds'])/20)
    jitter=int.from_bytes(hashlib.sha256(f'{self.seed}:{model}'.encode()).digest()[:2],'big')/65535

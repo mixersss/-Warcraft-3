@@ -2,6 +2,7 @@
 import json
 import math
 from pathlib import Path
+from registry_cache import read_json
 
 CASTER_JOBS={4,5,13,14,16}
 CORE={5:(99,),13:(99,),14:(99,),4:(214,),16:(216,214)}
@@ -11,7 +12,7 @@ PRIORITY=(99,216,214,213,97,210,211)
 class CombatSkills:
     def __init__(self,world,catalog,assets):
         self.world,self.catalog=world,catalog
-        self.rules={int(k):v for k,v in json.loads((Path(assets)/'combat-skills.json').read_text())['skills'].items()}
+        self.rules={int(k):v for k,v in read_json(Path(assets)/'combat-skills.json')['skills'].items()}
         self.ready_at={};self.last_sent_at=0;self.requests=0;self.heals=0;self.last_skill=None;self.reason=''
 
     def hand_ok(self,slot,requirements):

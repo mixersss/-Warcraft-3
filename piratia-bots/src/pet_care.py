@@ -60,6 +60,9 @@ class PetCare:
   return bool(fairy and fairy[1].endurance<2000 and self.count(2312)+self.count(227)==0)
  def purchase_identity(self):
   return self.preferred
+ def food_stock_target(self):
+  price=self.life.prices.get(2312,0)
+  return 20 if self.world.own.values.get(0,1)>=40 and price>0 and self.world.own.values.get(8,0)>=20*price+100 else 6
  def savings(self):
   if getattr(self,'maintenance_only',False):return 0
   owner=getattr(self.life,'owner_shops',None)
@@ -89,7 +92,8 @@ class PetCare:
   goals=[];fairy=self.fairy()
   if not fairy:goals.append((self.purchase_identity(),1,'копит и покупает выбранную фею второго поколения/Джун'))
   owned=self.any_fairy()
-  if owned and self.count(2312)<6:goals.insert(0,(2312,6-self.count(2312),'пополняет запас автокорма феи'))
+  target=self.food_stock_target()
+  if owned and self.count(2312)<target:goals.insert(0,(2312,target-self.count(2312),'пополняет запас автокорма феи'))
   if getattr(self,'maintenance_only',False):return [g for g in goals if g[0]==2312]
   fruit=self.ripe_fruit(fairy)
   if fruit and not self.count(fruit):goals.append((fruit,1,'покупает плод одной выбранной статы'))
@@ -239,7 +243,7 @@ class PetCare:
  def summary(self):
   fairy=self.fairy()
   fruit=self.ripe_fruit(fairy)
-  return {'fairy_skill_requests':self.pet_skill_requests,'fairy_training_attempts':self.pet_training_attempts,'possession_cast_requests':self.possession_requests,'confirmed_possession_states':self.possession_confirmed,'native_skill_states':dict(getattr(self.world,'own_states',{})),'savings_goal':self.savings(),'purchase_blocker':self.purchase_blocker(),'purchase_choice':self.purchase_identity(),'cash':self.world.own.values.get(8,0),'goal_applies_to_every_bot':True,'food_owned':self.count(2312)+self.count(227),'autofeed_ready':bool(self.slot_count(2,2312)),'food_stock_target':6,'urgently_hungry':self.urgent_hunger(),'state':self.reason,'chosen_stat':self.stat,'preferred_fairy':self.preferred,
+  return {'fairy_skill_requests':self.pet_skill_requests,'fairy_training_attempts':self.pet_training_attempts,'possession_cast_requests':self.possession_requests,'confirmed_possession_states':self.possession_confirmed,'native_skill_states':dict(getattr(self.world,'own_states',{})),'savings_goal':self.savings(),'purchase_blocker':self.purchase_blocker(),'purchase_choice':self.purchase_identity(),'cash':self.world.own.values.get(8,0),'goal_applies_to_every_bot':True,'food_owned':self.count(2312)+self.count(227),'autofeed_ready':bool(self.slot_count(2,2312)),'food_stock_target':self.food_stock_target(),'urgently_hungry':self.urgent_hunger(),'state':self.reason,'chosen_stat':self.stat,'preferred_fairy':self.preferred,
    'owner_shops_ready':bool(getattr(self.life,'owner_shops',None) and self.life.owner_shops.get('catalog_revision',0)>=48 and self.life.owner_shops.get('fresh_fairies')),
    'observed_fairy':dict(fairy[2],slot=fairy[0],id=fairy[1].identity) if fairy else None,
    'pending':self.pending['kind'] if self.pending else None,'moves':self.moves,'feeding_requests':self.feed_requests,

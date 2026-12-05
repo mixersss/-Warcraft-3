@@ -21,7 +21,7 @@ from classic_wire import ProtocolError
 from headless import Client, Report, ServerError
 
 ROOT = Path(__file__).resolve().parents[1]
-BOT_VERSION = 'AutoAccountsAlpha102'
+BOT_VERSION = 'AutoAccountsAlpha103'
 
 
 def prepare_accounts(count,existing_count=0):
@@ -351,6 +351,7 @@ def main():
         fleet=Fleet(args.count,ROOT/'population-status.json')
         fleet.write()
         pool = concurrent.futures.ThreadPoolExecutor(max_workers=args.count)
+        next_launch_status=time.monotonic()
         try:
             futures = []
             try:
@@ -359,6 +360,12 @@ def main():
                         break
                     futures.append(pool.submit(run_bot, index, bot, args.port, args.seconds, stop,
                                                ROOT, args.mode, navigation, chat_budget, fleet))
+                    if time.monotonic()>=next_launch_status:
+                        status=fleet.write()
+                        setup_report.stage('launching_bots')
+                        setup_report.result.update(submitted_bots=len(futures),connected_bots=status['connected'],peak_connected=status['peak_connected'])
+                        setup_report.write(report_path)
+                        next_launch_status=time.monotonic()+15
                 remaining=set(futures)
                 while remaining:
                     _,remaining=concurrent.futures.wait(remaining,timeout=30)

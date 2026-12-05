@@ -65,7 +65,8 @@ class Town:
         trip={i for i,_,_ in self.hunt_travel.purchase_goals()} if self.hunt_travel else set()
         result=self.combat_items|committed|set(HP_FOOD)|set(SP_FOOD)|trip
         if self.petcare and not self.petcare.any_fairy():result.update(PET_IDS)
-        if self.petcare and self.petcare.needs_food_visit():result.add(2312)
+        if self.petcare and (self.petcare.needs_food_visit() or
+                self.petcare.any_fairy() and self.petcare.count(2312)<getattr(self.petcare,'food_stock_target',lambda:6)()):result.add(2312)
         if self.emergency_ticket and not self.count(self.emergency_ticket):result.add(self.emergency_ticket)
         return result
     def urgent_coral(self):
@@ -405,11 +406,19 @@ class Town:
         return fruit if self.nearby_supplier(policy,fruit,now) else None
 
     def nearby_maintenance(self,policy,now):
-        """One paid development purchase per city interval, never an idle trip."""
+        """Nearby essential fairy food or a bounded paid development purchase."""
         w=self.world
-        if (not self.optional_allowed(now) or now<self.next_maintenance or now<self.next_shop or not w.bag_ready or w.bag_disabled
+        if (now<self.next_shop or not w.bag_ready or w.bag_disabled
                 or (w.bag_capacity or 0)-len(w.bag)<2 or not w.own.values.get(4)
                 or self.combat_supply_required()):return None
+        # Refill a real fairy while already near her food seller. This must
+        # never create a new long-distance town trip from a productive camp.
+        if self.petcare and self.petcare.any_fairy():
+            count=getattr(self.petcare,'food_stock_target',lambda:6)()-self.petcare.count(2312)
+            price=self.life.prices.get(2312,0)
+            if count>0 and 0<price<=self.spend_limit(2312) and self.nearby_supplier(policy,2312,now):
+                return 2312,min(count,20,self.spend_limit(2312)//price)
+        if not self.optional_allowed(now) or now<self.next_maintenance:return None
         from skill_plan import SkillPlan
         books=SkillPlan(w,self.role,self.life).missing_books() if self.role else []
         if w.own.values.get(7,0)>0:

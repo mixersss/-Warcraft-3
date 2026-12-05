@@ -1,0 +1,40 @@
+{
+  "archive_files": 586,
+  "artifact_sha256": "4486790eeb29b0067ba7584c14e97fba421a931060dbc31da0c0e27a38dbf155",
+  "runtime_sources_byte_checked": 116,
+  "unchanged_server_payload_files_byte_checked": 113,
+  "unchanged_asset_files_byte_checked": 65,
+  "private_data_included": false,
+  "server_gameplay_sources_changed": false,
+  "live_windows_verified": false,
+  "population": {
+    "limit": 600,
+    "extra_growth": false,
+    "saved_data_must_be_preserved": true
+  },
+  "baseline_fleet_audit": {
+    "reports": 520,
+    "version": "AutoAccountsAlpha102",
+    "current_report_errors": 0,
+    "reports_with_no_reconnects": 516,
+    "reports_with_historical_reconnects": 4,
+    "population_snapshot_stale": true,
+    "population_connected_not_inferred_from_stale_snapshot": true,
+    "reports_with_gross_xp_gain": 233,
+    "reports_with_net_xp_gain": 226,
+    "reports_gained_one_level": 47,
+    "reports_gained_two_levels": 1,
+    "observed_fairies_without_food": 119,
+    "session_duration_not_equal_for_all_bots": true
+  },
+  "new_regressions": 11,
+  "paid_camp_real_position_required": true,
+  "legacy_zero_xp_requires_two_fresh_wins": true,
+  "positive_xp_and_lifetime_history_preserved": true,
+  "bot_suite": {
+    "tests": 1224,
+    "seconds": 98.487,
+    "passed": true,
+    "includes_real_socket_integrations": true
+  }
+}

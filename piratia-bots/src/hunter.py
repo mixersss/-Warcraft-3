@@ -136,6 +136,7 @@ class Hunter:
         self.next_camp_route_check=0;self.camp_route_switches=0
         self.camp_choices=[];self.next_zone_renew=0
         self.camp_arrival_until=0
+        self.paid_camp_probe=None
         self.goal_blacklist={}
         self.tactic='quests'
         self.quest_phase='quests'
@@ -752,7 +753,22 @@ class Hunter:
         if arrival:
             name,arrived=arrival
             progress=self.learning.last_progress_at
-            if name!=self.world.map or now-max(arrived,progress or arrived)>=90:
+            if name!=self.world.map:return None
+            site=getattr(travel,'site_camp',None)
+            if site and site[0]==name and site[2]:
+                key=(name,site[1],tuple(map(tuple,site[2])),arrived)
+                remaining=min(distance(self.world.own.position,p) for p in site[2])
+                probe=self.paid_camp_probe
+                if not probe or probe['key']!=key:
+                    probe=self.paid_camp_probe={'key':key,'best':remaining,'advanced':arrived,'reached':None}
+                if remaining<=probe['best']-200:
+                    probe['best']=remaining;probe['advanced']=now
+                if remaining<=2500 and probe['reached'] is None:probe['reached']=now
+                if probe['reached'] is not None:
+                    if now-max(probe['reached'],progress or arrived)<90:return travel.preferred_model
+                elif now-arrived<300 and now-probe['advanced']<45:
+                    return travel.preferred_model
+            if now-max(arrived,progress or arrived)>=90:
                 return None
         return travel.preferred_model
 

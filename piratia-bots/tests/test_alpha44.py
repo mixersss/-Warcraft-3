@@ -39,6 +39,7 @@ class FarmEfficiencyTests(unittest.TestCase):
 
     def test_zero_xp_species_yields_to_confirmed_earning_species(self):
         w,l,r=self.make();l.rows['227']['level_xp']=0
+        l.session_wins[w.own.values[0],227]=2 # Confirm zero rewards with the current decoder.
         self.assertNotIn(227,l.choose(r,w.own,100))
         self.assertEqual(l.rows['227']['wins'],2) # No fabricated loss or reward.
 

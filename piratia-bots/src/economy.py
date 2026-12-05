@@ -1,6 +1,7 @@
 """Staggered bounded earning/business phases; professions and actual fights keep priority."""
 import hashlib,json,math,random
 from pathlib import Path
+from registry_cache import read_json
 
 def role_for(index):return 'gem_seller' if index%10 in (0,1,4,7) else 'developer'
 
@@ -11,14 +12,14 @@ class Economy:
   self.camp_hunting=False
   self.trade_due=False
   self.offset=seed%1800;self.cohort=('farmer' if seed%100<15 else 'leveler' if seed%100<60 else 'fairy' if seed%100<75 else 'dungeon')
-  self.data=json.loads((Path(assets)/'patchouli-farms.json').read_text());self.last_models=[];self.reason=''
+  self.data=read_json(Path(assets)/'patchouli-farms.json');self.last_models=[];self.reason=''
   self.patchouli_to_npc=False
   self.trade_data=None;self.last_goods=[];self.npc_income_enabled=False
   self.focused=False
   self.emergency_until=0;self.all_mobs_patchouli=False
   self.economic_role=None
   income_path=Path(assets)/'npc-income.json'
-  self.npc_income=json.loads(income_path.read_text()) if income_path.exists() else None
+  self.npc_income=read_json(income_path) if income_path.exists() else None
  def funding_models(self,world,region,learning,now):
   if not region:return set()
   rows=[];own=world.own;position=world.position(now)
