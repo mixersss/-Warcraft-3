@@ -2184,6 +2184,27 @@ class Hunter:
 
 
 def hunt(client, seconds, stop, report, navigation, tell=print, bot_name='', chat_budget=None, adventure_mode=False, role_store=None, fleet=None, bot_index=0, tactic='quests'):
+    from network_pump import start_pump
+    pump=start_pump(client)
+    started=time.monotonic();phase_started=started
+    boot={'early_network_service':pump is not None,'phase':'world','phase_seconds':{},'total_seconds':0}
+    report.result['bootstrap']=boot
+    def mark(label):
+        nonlocal phase_started
+        now=time.monotonic()
+        boot['phase_seconds'][boot['phase']]=round(now-phase_started,6)
+        boot['phase']=label;boot['total_seconds']=round(now-started,6);phase_started=now
+        if pump and pump.error and label!='initialization_interrupted':raise pump.error
+    try:
+        return _hunt(client,seconds,stop,report,navigation,tell,bot_name,chat_budget,
+                     adventure_mode,role_store,fleet,bot_index,tactic,pump,mark)
+    finally:
+        if boot['phase']!='ready':mark('initialization_interrupted')
+        if pump:pump.close()
+
+
+def _hunt(client, seconds, stop, report, navigation, tell, bot_name, chat_budget,
+          adventure_mode, role_store, fleet, bot_index, tactic, network_pump, bootstrap_phase):
     report.stage('reading_world')
     from equipment import ItemCatalog,Equipment
     from pathlib import Path
@@ -2195,7 +2216,9 @@ def hunt(client, seconds, stop, report, navigation, tell=print, bot_name='', cha
         report.result['world_decode'] = world.decode_info
         raise
     report.result['world_decode'] = world.decode_info
+    bootstrap_phase('navigation')
     nav=navigation.nav(world.map) if hasattr(navigation,'nav') else navigation
+    bootstrap_phase('policy_features')
     policy = Hunter(world, nav, client.wire.send, report, tell, bot_name)
     policy.learning.record_progress(world.own, time.monotonic())
     if bot_index:policy.learning.load(Path(__file__).resolve().parents[1]/'data'/f'hunt-learning-{bot_index:03d}.json')
@@ -2227,6 +2250,7 @@ def hunt(client, seconds, stop, report, navigation, tell=print, bot_name='', cha
     social.scripted_dialogues=False
     role = None
     build_store=None
+    bootstrap_phase('role_and_build_registry')
     if role_store:
         role = role_store.resolve(bot_name,world.own.model,world.own.values.get(4))
         progression.first_job = role['first_job']
@@ -2248,6 +2272,7 @@ def hunt(client, seconds, stop, report, navigation, tell=print, bot_name='', cha
         policy.adventure = Adventure(world,client.wire.send,tell,role,policy.region,tactic=tactic)
         policy.loot = QuestLoot(world,collect_all=True)
 
+    bootstrap_phase('services')
     life=getattr(navigation,'life',None)
     if life and role:
         from life import Chests
@@ -2298,6 +2323,7 @@ def hunt(client, seconds, stop, report, navigation, tell=print, bot_name='', cha
                 from bank import Bank
                 policy.bank=Bank(world,client.wire.send,life.npcs)
 
+    bootstrap_phase('behavior')
     balance_checked=False
     def refresh_class_intent():
         nonlocal balance_checked
@@ -2682,12 +2708,11 @@ def hunt(client, seconds, stop, report, navigation, tell=print, bot_name='', cha
             world.observe(command, payload)
 
     client.world_handler = observe
-    network_pump=None
+    bootstrap_phase('initial_packets')
     try:
         while client.pending_world:
             observe(*client.pending_world.popleft())
-        from network_pump import start_pump
-        network_pump=start_pump(client)
+        bootstrap_phase('ready')
         report.stage('hunting')
         tell(f'Данные мира: {world.map}, координаты {world.own.x//100},{world.own.y//100}, '
              f'здоровье {world.own.values[HP]}/{world.own.values[MAX_HP]}.')

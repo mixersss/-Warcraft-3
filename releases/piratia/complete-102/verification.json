@@ -1,0 +1,67 @@
+{
+  "archive_files": 584,
+  "artifact_sha256": "0fcc8138bfa1a7ee62b2f185575055c19de620135a3640ed7f2c46fafb9541b2",
+  "runtime_sources_byte_checked": 116,
+  "unchanged_server_payload_files_byte_checked": 113,
+  "preserved_alpha101_progression_sources": [
+    "farm_plan.py",
+    "hunt_travel.py",
+    "town.py",
+    "pet_care.py",
+    "repairs.py",
+    "market.py",
+    "equipment.py",
+    "progression.py",
+    "economy.py",
+    "population_growth.py",
+    "state_store.ps1"
+  ],
+  "private_data_included": false,
+  "server_gameplay_sources_changed": false,
+  "live_windows_verified": false,
+  "baseline_fleet_audit": {
+    "reports": 595,
+    "version_counts": {
+      "AutoAccountsAlpha101": 595
+    },
+    "requested": 600,
+    "connected": 136,
+    "peak_connected": 158,
+    "with_progress_this_session": 128,
+    "reconnecting_reports": 458,
+    "error_types": {
+      "ConnectionAbortedError": 447,
+      "none": 136,
+      "ConnectionResetError": 9,
+      "ProtocolError": 3
+    },
+    "before_first_decision_observe_reports": 255
+  },
+  "population": {
+    "limit": 600,
+    "extra_growth": false,
+    "saved_data_must_be_preserved": true
+  },
+  "bot_suite": {
+    "tests": 1213,
+    "seconds": 97.402,
+    "passed": true,
+    "includes_real_socket_integrations": true
+  },
+  "new_regressions": 9,
+  "startup_ping_test": {
+    "real_local_sockets": true,
+    "synthetic_server": true,
+    "native_world_packets_retained_in_order": true,
+    "reader_reuse_checked": true,
+    "initialization_failure_cleanup_checked": true
+  },
+  "registry_safety": {
+    "repeated_reads": 600,
+    "parse_once": true,
+    "independent_copies": true,
+    "external_replacement_detected": true,
+    "corrupt_file_not_hidden": true,
+    "existing_role_and_build_bytes_preserved": true
+  }
+}

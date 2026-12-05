@@ -61,4 +61,8 @@ class NetworkPump:
                 'error_type':type(self.error).__name__ if self.error else None,'world_modified_only_by_ai_thread':True}
 
 def start_pump(client):
-    return NetworkPump(client).start() if isinstance(getattr(client.wire,'sock',None),socket.socket) else None
+    previous=getattr(client,'_network_pump',None)
+    if isinstance(previous,NetworkPump) and not previous.stopping.is_set():return previous
+    if not isinstance(getattr(getattr(client,'wire',None),'sock',None),socket.socket):return None
+    pump=NetworkPump(client).start();client._network_pump=pump
+    return pump

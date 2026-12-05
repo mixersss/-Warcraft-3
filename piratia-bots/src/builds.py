@@ -2,6 +2,7 @@
 import hashlib,json,os,threading
 from pathlib import Path
 from classic_wire import ProtocolError
+from registry_cache import read_json
 
 PROFILES={
  'crusader_speed':{'job':9,'label':'воитель: ловкость/сила, цель210скорости','weights':{27:3,25:1},'speed_target':210},
@@ -32,7 +33,7 @@ class BuildStore:
     def resolve(self,character,job,allow_novice_change=False):
         key=hashlib.sha256(character.encode('utf-8')).hexdigest()
         with LOCK:
-            data=json.loads(self.path.read_text()) if self.path.exists() else {'version':1,'profiles':{}}
+            data=read_json(self.path) if self.path.exists() else {'version':1,'profiles':{}}
             records=data.get('profiles')
             if data.get('version')!=1 or not isinstance(records,dict) or len(records)>600:
                 raise ProtocolError('Неверный реестр билдов; распределение очков остановлено.')

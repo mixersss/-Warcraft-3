@@ -21,7 +21,7 @@ from classic_wire import ProtocolError
 from headless import Client, Report, ServerError
 
 ROOT = Path(__file__).resolve().parents[1]
-BOT_VERSION = 'AutoAccountsAlpha101'
+BOT_VERSION = 'AutoAccountsAlpha102'
 
 
 def prepare_accounts(count,existing_count=0):
@@ -135,6 +135,11 @@ def _run_bot_once(index, bot, port, seconds, stop, report_dir, mode='idle', navi
             report.stage('cancelled')
             return False,report.result
         client.enter(selected_name)
+        if mode in ('hunt','adventure','mixed'):
+            # Service pings immediately after BeginPlay, before console output,
+            # saved-role reads or construction of the character's AI modules.
+            from network_pump import start_pump
+            start_pump(client)
         if bot.get('_growth_confirmation'):
             growth,ordinal=bot['_growth_confirmation'];growth.confirm(ordinal)
             bot['preserve_existing']=True
@@ -178,6 +183,8 @@ def _run_bot_once(index, bot, port, seconds, stop, report_dir, mode='idle', navi
         report.result['error_locations']=[{'file':Path(f.filename).name,'line':f.lineno,'function':f.name} for f in frames]
         print(f'Бот {index}: ошибка программы {type(exc).__name__}; подробности в отчёте.')
     finally:
+        pump=getattr(client,'_network_pump',None) if client else None
+        if pump is not None:pump.close()
         if client and report.result.get('exit_reason')!='network_error':
             try:
                 client.logout()

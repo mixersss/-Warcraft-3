@@ -432,6 +432,16 @@ class World:
                     reader.short()  # effect time
                     values=attrs(reader,reason=False)
                     states=skill_states(reader) # changed states, not a full snapshot
+                    extra=len(reader.data)-reader.position
+                    if extra:
+                        # Some live source actions have a small appended block.
+                        # Keep the completely decoded classic attributes/states;
+                        # record its size, without guessing any extra fields.
+                        self.decode_info['combat_source_extension_bytes']=extra
+                        self.decode_info['combat_source_known_bytes']=reader.position
+                        self.decode_info['combat_source_packet_bytes']=len(reader.data)
+                        if extra>64:raise ProtocolError('Unsupported extended classic source action')
+                        reader.take(extra)
                     reader.end()
                 self.apply_attributes(identity,values)
                 self.apply_states(identity,states,partial=True)

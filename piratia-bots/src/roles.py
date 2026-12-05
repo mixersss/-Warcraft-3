@@ -6,6 +6,7 @@ import threading
 from pathlib import Path
 from population import ALLOWED
 from classic_wire import ProtocolError
+from registry_cache import read_json
 
 LOCK = threading.Lock()
 FIRST_JOB = {8:1,9:1,12:2,13:5,14:5,16:4}
@@ -20,7 +21,7 @@ class RoleStore:
         self.rng = rng if rng is not None else random.SystemRandom()
 
     def read_records(self):
-        records=json.loads(self.path.read_text(encoding='utf-8')) if self.path.exists() else {}
+        records=read_json(self.path) if self.path.exists() else {}
         if not isinstance(records,dict) or len(records)>600:
             raise ProtocolError('Некорректный реестр классов ботов.')
         if any(not isinstance(v,dict) or set(v)!={'body','target_job'}
