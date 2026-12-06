@@ -1292,6 +1292,13 @@ class Hunter:
         if self.fast_progression and not busy:
             if self.target is not None or self.pending_action:
                 return .15+(bot_index%5)*.015
+            # A native accepted walk is already running. New nearby monsters,
+            # attacks and stop acknowledgements still wake through revisions.
+            own=self.world.own
+            if (self.move_goal and own and own.values.get(HP,0)>own.values.get(MAX_HP,1)*.85
+                    and self.world.move_state==0 and self.world.move_packet_number==self.move_packet
+                    and self.acknowledged_move_deadline()-self.clock>1.5):
+                return 1.0+(bot_index%5)*.025
             # Sleeping until a frame arrives does not delay native combat wakes.
             # Avoid 1000+ expensive idle planning pulses/sec across the fleet.
             return .70+(bot_index%5)*.035

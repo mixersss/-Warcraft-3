@@ -6,6 +6,8 @@ from adventure import talk_request
 from owner_shops import npc_near
 from coral_supplies import spent_basic
 from world_drops import NPC_TROPHY_PRICES
+from loot_catalog import mob_drop_ids
+from registry_cache import read_json
 
 def sell_request(npc,slot,count):
  if not 0<=slot<256 or not 1<=count<=99:raise ValueError('Invalid NPC sale')
@@ -14,7 +16,7 @@ def sell_request(npc,slot,count):
 class Vendor(Town):
  def __init__(self,world,life,gear,role,rng,home,assets):
   super().__init__(world,life,gear,role,rng,home)
-  self.junk={int(k):v for k,v in json.loads((Path(assets)/'junk-items.json').read_text())['items'].items()}
+  self.junk={int(k):v for k,v in read_json(Path(assets)/'junk-items.json')['items'].items()}
   expansion=(getattr(life,'owner_shops',None) or {}).get('world_expansion')
   self.trophy_buyback=NPC_TROPHY_PRICES if expansion else {}
   self.junk.update({identity:{} for identity in self.trophy_buyback})
@@ -23,8 +25,7 @@ class Vendor(Town):
   self.patchouli_buyback=2000 if getattr(life,'owner_shops',None) and life.owner_shops.get('catalog_revision',0)>=56 else 1500
   self.last_confirmed_sale=None;self.price_warning=''
   self.sell_surplus_loot=False
-  source=json.loads((Path(assets)/'world-mobs.json').read_text(encoding='utf-8'))['monsters']
-  self.mob_loot={i for row in source.values() for i in row['drops']}
+  self.mob_loot=mob_drop_ids(assets)
   self.next_sale=0;self.sales=self.confirmed_sales=self.sale_timeouts=0;self.batch=0;self.sale_target=None;self.sale_slot=None;self.sale_goals=[];self.failed_shops=set()
  def choices(self,policy):
   w=self.world

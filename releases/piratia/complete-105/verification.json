@@ -1,0 +1,78 @@
+{
+  "archive_files": 597,
+  "artifact_sha256": "9da00e1ef3e4433a3ee0d4454f14f9cc5227dc92bf4c9d96bb6c5b0391774650",
+  "runtime_sources_byte_checked": 119,
+  "unchanged_server_payload_files_byte_checked": 113,
+  "unchanged_asset_files_byte_checked": 65,
+  "preserved_alpha104_runtime_sources": [
+    "network_pump.py",
+    "world.py",
+    "state_store.ps1",
+    "roles.py",
+    "builds.py",
+    "population_growth.py",
+    "pet_care.py",
+    "repairs.py",
+    "market.py",
+    "town.py",
+    "hunt_travel.py",
+    "navigation.py",
+    "combat_skills.py",
+    "farm_plan.py",
+    "async_console.py"
+  ],
+  "private_data_included": false,
+  "server_gameplay_sources_changed": false,
+  "live_windows_verified": false,
+  "population": {
+    "limit": 600,
+    "extra_growth": false,
+    "saved_data_must_be_preserved": true
+  },
+  "bot_suite": {
+    "tests": 1254,
+    "seconds": 90.497,
+    "passed": true,
+    "includes_real_socket_integrations": true
+  },
+  "new_regressions": 16,
+  "launch": {
+    "absolute_slots": true,
+    "nominal_interval_seconds": 1.0,
+    "minimum_catchup_gap_seconds": 0.5,
+    "six_hundred_logical_submissions_tested": true,
+    "actual_windows_login_duration_not_verified": true
+  },
+  "loot_catalog": {
+    "file_metadata_invalidates_cache": true,
+    "immutable_ids": true,
+    "actual_source_item_set_preserved": true,
+    "six_hundred_reads_one_parse_tested": true,
+    "no_stale_fallback": true
+  },
+  "deliberate_recovery": {
+    "position_resync_separate_from_network_error": true,
+    "native_endplay_and_logout_real_local_socket_tested": true,
+    "same_area_repetition_needs_native_position_change": true,
+    "genuine_network_recovery_preserved": true
+  },
+  "transit": {
+    "healthy_accepted_move_only": true,
+    "ordinary_interval_seconds": [
+      1,
+      1.1
+    ],
+    "combat_and_pending_action_intervals_preserved": true,
+    "native_spawn_attack_stop_wakes_preserved": true
+  },
+  "known_limitation": {
+    "stranded_reports": 4,
+    "map": "magicsea",
+    "position_cm": [
+      80225,
+      347025
+    ],
+    "rescue_not_claimed": true,
+    "missing_owned_ticket_and_no_checked_egress": true
+  }
+}

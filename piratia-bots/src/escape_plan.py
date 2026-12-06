@@ -8,7 +8,7 @@ class RescueDirectory:
     def claim(self,name,map_name,point,now):
         with self.lock:
             old=self.rows.get(name)
-            if old and old[0]==map_name and math.dist(old[1],point)<1000 and now-old[2]<600:return False
+            if old and old[0]==map_name and math.dist(old[1],point)<1000:return False
             self.rows[name]=(map_name,tuple(point),now)
             if len(self.rows)>1024:
                 oldest=min(self.rows,key=lambda n:self.rows[n][2]);self.rows.pop(oldest,None)
@@ -32,4 +32,4 @@ class EscapePlan:
             self.reason='билет отсутствует; повторный вход здесь уже проверен, ищет физический выход; нужен доступный проход'
         else:self.reason=policy.stuck_return.reason or 'ожидает подтверждение запасного возврата'
         return False
-    def summary(self):return {'trigger_after_seconds':60,'native_position_resyncs':self.resyncs,'same_area_resync_cooldown_seconds':600,'state':self.reason,'uses_only_owned_tickets':True,'local_position_not_changed':True}
+    def summary(self):return {'trigger_after_seconds':60,'native_position_resyncs':self.resyncs,'same_area_resync_requires_native_location_change':True,'state':self.reason,'uses_only_owned_tickets':True,'local_position_not_changed':True}

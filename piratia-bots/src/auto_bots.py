@@ -19,9 +19,10 @@ from pathlib import Path
 
 from classic_wire import ProtocolError
 from headless import Client, Report, ServerError
+from escape_plan import RecoveryResync
 
 ROOT = Path(__file__).resolve().parents[1]
-BOT_VERSION = 'AutoAccountsAlpha104'
+BOT_VERSION = 'AutoAccountsAlpha105'
 LOGIN_STAGGER_SECONDS = 1.0
 
 
@@ -172,7 +173,8 @@ def _run_bot_once(index, bot, port, seconds, stop, report_dir, mode='idle', navi
         print(f'Бот {index}: отказ сервера на этапе {exc.stage}, код {exc.code}.')
     except (OSError, ProtocolError, ValueError) as exc:
         report.result['error_type'] = type(exc).__name__
-        report.result['exit_reason']='network_error' if isinstance(exc,OSError) else 'protocol_or_state_error'
+        report.result['exit_reason']=('position_resync' if isinstance(exc,RecoveryResync) else
+                                     'network_error' if isinstance(exc,OSError) else 'protocol_or_state_error')
         if isinstance(exc,OSError):report.result['network_errno']=getattr(exc,'errno',None)
         import traceback
         report.result['error_locations']=[{'file':Path(f.filename).name,'line':f.lineno,'function':f.name} for f in traceback.extract_tb(exc.__traceback__)[-3:]]
@@ -213,7 +215,7 @@ def run_bot(index, bot, port, seconds, stop, report_dir, mode='idle', navigation
         if result.get('entered_world') and result.get('session_elapsed_seconds',0)>=600:protocol_recoveries=0
         protocol_retry=had_entered and reason=='protocol_or_state_error' and result.get('error_type')=='ProtocolError' and protocol_recoveries<3
         if protocol_retry:protocol_recoveries+=1
-        retryable=reason=='network_error' or protocol_retry or ((had_entered or bool(re.fullmatch(r'PB[0-9a-f]{12}',bot.get('account','')))) and result.get('server_error_code')==1104)
+        retryable=reason in ('network_error','position_resync') or protocol_retry or ((had_entered or bool(re.fullmatch(r'PB[0-9a-f]{12}',bot.get('account','')))) and result.get('server_error_code')==1104)
         if stop.is_set() or not retryable:
             if fleet and not stop.is_set():fleet.update(index,connected=False,state='требуется проверка: '+str(result.get('error_type',reason)))
             return False
@@ -230,7 +232,8 @@ def run_bot(index, bot, port, seconds, stop, report_dir, mode='idle', navigation
         from diagnostic_io import write_snapshot
         write_snapshot(retry_report_path,result)
         if fleet:fleet.update(index,connected=False,state='reconnecting')
-        print(f'Бот {index}: сетевое восстановление {recoveries} через {delay} сек.')
+        label='обновление координат через повторный вход' if reason=='position_resync' else 'сетевое восстановление'
+        print(f'Бот {index}: {label} {recoveries} через {delay} сек.')
         if stop.wait(delay):
             result['stage']='interrupted';result['exit_reason']='stop_requested'
             write_snapshot(retry_report_path,result)
@@ -352,7 +355,8 @@ def main():
         fleet=Fleet(args.count,ROOT/'population-status.json')
         fleet.write()
         pool = concurrent.futures.ThreadPoolExecutor(max_workers=args.count)
-        launch_started=time.monotonic()
+        from launch_pacing import LaunchPacer
+        launch_pacer=LaunchPacer(LOGIN_STAGGER_SECONDS)
         setup_report.result['launch_pacing']={'interval_seconds':LOGIN_STAGGER_SECONDS,
             'nominal_stagger_seconds':max(0,len(bots)-1)*LOGIN_STAGGER_SECONDS}
         next_launch_status=time.monotonic()
@@ -360,15 +364,16 @@ def main():
             futures = []
             try:
                 for index, bot in enumerate(bots, 1):
-                    if index > 1 and stop.wait(LOGIN_STAGGER_SECONDS):
+                    if not launch_pacer.wait(stop):
                         break
                     futures.append(pool.submit(run_bot, index, bot, args.port, args.seconds, stop,
                                                ROOT, args.mode, navigation, chat_budget, fleet))
+                    launch_pacer.submitted()
                     if time.monotonic()>=next_launch_status:
                         status=fleet.write()
                         setup_report.stage('launching_bots')
                         setup_report.result.update(submitted_bots=len(futures),connected_bots=status['connected'],peak_connected=status['peak_connected'])
-                        setup_report.result['launch_pacing']['elapsed_seconds']=round(time.monotonic()-launch_started,1)
+                        setup_report.result['launch_pacing'].update(launch_pacer.summary())
                         setup_report.write(report_path)
                         next_launch_status=time.monotonic()+15
                 remaining=set(futures)

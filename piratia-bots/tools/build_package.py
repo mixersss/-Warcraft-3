@@ -5,8 +5,8 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT.parent / 'releases' / 'piratia' / 'auto-bots-104'
-NAME = 'Piratia-Auto-Bots-Alpha104'
+OUT = ROOT.parent / 'releases' / 'piratia' / 'auto-bots-105'
+NAME = 'Piratia-Auto-Bots-Alpha105'
 
 
 def main():
@@ -34,7 +34,7 @@ def main():
     sources += [ROOT/'knowledge/ALPHA96.md',ROOT/'knowledge/fleet-alpha95-audit96.json']
     sources += [ROOT/'knowledge/ALPHA98-FIX01.md',ROOT/'knowledge/ALPHA98.md',ROOT/'knowledge/ALPHA97.md',ROOT/'knowledge/LEVELING-ROUTES97.md',ROOT/'knowledge/leveling-routes97.json',ROOT/'tools/build_leveling_routes.py']
     sources += [ROOT/'knowledge/leveling-audit97.json']
-    sources += [ROOT/'knowledge/ALPHA100.md',ROOT/'knowledge/ALPHA101.md',ROOT/'knowledge/ALPHA102.md',ROOT/'knowledge/ALPHA103.md',ROOT/'knowledge/ALPHA104.md',ROOT/'knowledge/LOGIN-AUDIT01.md']
+    sources += [ROOT/'knowledge/ALPHA100.md',ROOT/'knowledge/ALPHA101.md',ROOT/'knowledge/ALPHA102.md',ROOT/'knowledge/ALPHA103.md',ROOT/'knowledge/ALPHA104.md',ROOT/'knowledge/ALPHA105.md',ROOT/'knowledge/fleet-alpha104-audit105.json',ROOT/'knowledge/LOGIN-AUDIT01.md']
     sources += [ROOT/'knowledge/ALPHA99.md',ROOT/'knowledge/ALPHA99-FIX01.md',ROOT/'knowledge/fleet-replay99.json']
     sources += sorted((ROOT / 'src').glob('*.py'))
     sources += sorted((ROOT / 'src').glob('*.ps1'))
@@ -481,8 +481,9 @@ def main():
     manifest.update(alpha102={'bot_tests':1213,'network_reader_before_ai_initialization':True,'one_reader_per_connection':True,'bootstrap_phase_timing':True,'registry_json_snapshot_cache':True,'registry_validation_and_identity_guards_retained':True,'source_extension_max_bytes':64,'runtime_limit':600,'server_patch_changed':False,'live_windows_verified':False},status='Alpha102: protect the entered connection during initialization and preserve earned-XP progression.')
     manifest.update(alpha103={'bot_tests':1224,'launch_status_interval_seconds':15,'advanced_affordable_fairy_food_target':20,'paid_camp_approach_limit_seconds':300,'paid_camp_trial_seconds':90,'old_zero_xp_requires_fresh_trials':2,'preserve_lifetime_combat_history':True,'per_bot_asset_copies_preserved':True,'runtime_limit':600,'server_patch_changed':False,'live_windows_verified':False},status='Alpha103: stocked fairy care, bounded paid-camp trials, fresh zero-XP evidence and live launch status.')
     manifest.update(alpha104={'bot_tests':1238,'login_stagger_seconds':1.0,'nominal_600_start_stagger_seconds':599,'native_coordinates_required_to_finish_shore_recovery':True,'productive_camp_max_seconds':120,'productive_camp_reward_freshness_seconds':60,'no_indefinite_renewal_in_same_camp':True,'due_stalls_and_essential_services_preserved':True,'server_patch_changed':False,'live_windows_verified':False},status='Alpha104: moderate login pacing, native shoreline recovery and bounded productive camps.')
+    manifest.update(alpha105={'bot_tests':1254,'absolute_launch_slots':True,'nominal_login_interval_seconds':1.0,'minimum_catchup_gap_seconds':0.5,'immutable_mob_loot_cache':True,'healthy_confirmed_transit_interval_seconds':[1.0,1.1],'native_combat_wakes_preserved':True,'position_resync_uses_native_logout':True,'repeated_resync_requires_native_location_change':True,'server_patch_changed':False,'live_windows_verified':False},status='Alpha105: bounded absolute launch pacing, immutable loot facts and deliberate recovery logout.')
     (OUT / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
-    (OUT / 'README.md').write_bytes((ROOT / 'knowledge/ALPHA104.md').read_bytes())
+    (OUT / 'README.md').write_bytes((ROOT / 'knowledge/ALPHA105.md').read_bytes())
     print(artifact)
     print(manifest['sha256'])
 
