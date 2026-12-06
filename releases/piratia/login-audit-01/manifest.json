@@ -1,0 +1,10 @@
+{
+  "sha256": "2b8d93f15284b96c3f833b9ac103f5ba213bf7f8d480fdbda3fd9a12fbbd8266",
+  "read_only": true,
+  "runtime_changes": false,
+  "server_changes": false,
+  "private_data_included": false,
+  "isolated_tests": 4,
+  "powershell_syntax_checked": true,
+  "live_windows_cim_verified": false
+}
