@@ -56,8 +56,12 @@ class NetworkPump:
             count=len(self.queue.queue)
         return count>=256 or now-oldest>=2
     def summary(self):
+        now=time.monotonic()
+        with self.queue.mutex:
+            oldest=self.queue.queue[0][2] if self.queue.queue else now
         return {'enabled':True,'catchup_decisions_skipped':self.catchup_skips,'received_frames':self.frames,'ping_answers':self.pings,'queued_events':self.queue.qsize(),
                 'queued_bytes':self.bytes,'peak_queued_bytes':self.peak_bytes,'maximum_event_age_seconds':round(self.max_age,3),
+                'oldest_queued_event_age_seconds':round(max(0,now-oldest),3),
                 'error_type':type(self.error).__name__ if self.error else None,'world_modified_only_by_ai_thread':True}
 
 def start_pump(client):

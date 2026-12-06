@@ -14,6 +14,7 @@ class ProgressMonitor:
         self.move_request_stamp=None;self.move_series_since=None
         self.movement_window_started=None;self.movement_window_seconds=180
         self.movement_window_expired=False;self.protecting_native_walk=False
+        self.completed_native_leg=False
 
     def native_walk_progress(self,now,policy,earned_progress=False):
         """Protect real accepted transit, without treating it as earned XP."""
@@ -32,14 +33,20 @@ class ProgressMonitor:
                 self.movement_window_started=None
             self.move_request_stamp=stamp
         self.protecting_native_walk=False
+        self.completed_native_leg=False
         self.movement_window_expired=bool(self.movement_window_started is not None
             and now-self.movement_window_started>=self.movement_window_seconds)
         goal=getattr(policy,'move_goal',None)
-        if (not goal or policy.last_sent_kind!=1 or not policy.action_open
-                or getattr(policy,'move_map',None)!=w.map or w.move_state!=0
+        if (not goal or policy.last_sent_kind!=1
+                or getattr(policy,'move_map',None)!=w.map
                 or w.move_packet_number!=policy.move_packet
-                or policy.cancelled_move_packet==policy.move_packet
-                or now>=policy.acknowledged_move_deadline()+1):return False
+                or policy.cancelled_move_packet==policy.move_packet):return False
+        endpoint=getattr(policy,'move_endpoint',None)
+        arrived=bool(w.move_state and endpoint and math.dist(point,endpoint)<=150
+            and self.native_move_at is not None and now-self.native_move_at<15)
+        active=bool(w.move_state==0 and policy.action_open
+            and now<policy.acknowledged_move_deadline()+1)
+        if not (active or arrived):return False
         if self.movement_window_started is None:
             length=math.dist(point,goal)
             estimate=getattr(getattr(policy.nav,'local',None),'route_estimate',None)
@@ -53,6 +60,7 @@ class ProgressMonitor:
         fresh=(now-self.native_move_at<15 or
                self.move_series_since is not None and now-self.move_series_since<10)
         self.protecting_native_walk=bool(fresh and not self.movement_window_expired)
+        self.completed_native_leg=bool(arrived and self.protecting_native_walk)
         return self.protecting_native_walk
 
     def fast_tick(self,now,policy):
@@ -112,7 +120,8 @@ class ProgressMonitor:
         if target and target.alive and now-self.work_since<30:
             self.reason='бой продолжается с подтверждённым изменением цели';return
         if native_walk:
-            self.reason='сервер подтверждает движение; даёт закончить подход, не сбрасывая счётчик XP';return
+            self.reason=('сервер подтвердил прибытие; продолжает следующий отрезок пути' if self.completed_native_leg else
+                         'сервер подтверждает движение; даёт закончить подход, не сбрасывая счётчик XP');return
         if goal and now<deadline:
             from route_atlas import RouteAtlas
             maximum_wait=60 if isinstance(getattr(policy.nav,'route_atlas',None),RouteAtlas) else 300

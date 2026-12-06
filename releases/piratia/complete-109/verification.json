@@ -1,0 +1,23 @@
+{
+  "artifact": "Piratia-Alpha109-Complete.zip",
+  "sha256": "7d663286380beccb5472070af23ed4445476ce903b15718a9f54521157026e8f",
+  "zip_crc_passed": true,
+  "runtime_files_matching_source": 119,
+  "prior_runtime_files_unchanged": 114,
+  "server_payload_files_unchanged": 113,
+  "asset_files_unchanged": 65,
+  "private_data_included": false,
+  "all_600_saved_bots_preserved": true,
+  "quests_disabled": true,
+  "server_or_client_install_required": false,
+  "old_completed_arrival_bug_reproduced": true,
+  "cipher_streams_verified": 600,
+  "new_regressions": 12,
+  "live_windows_validation": false,
+  "tests": {
+    "total": 1305,
+    "seconds": 99.363,
+    "passed": true,
+    "includes_native_protocol_and_local_sockets": true
+  }
+}

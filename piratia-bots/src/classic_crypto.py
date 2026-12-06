@@ -97,8 +97,7 @@ class Noise:
         return bytes(data)
 
 
-@lru_cache(maxsize=1024)
-def packet_b_tables(key, decrypt):
+def build_packet_b_tables(key, decrypt):
     """Session-specific byte substitutions; never persist or report keys."""
     tables=[]
     for k in key:
@@ -111,14 +110,21 @@ def packet_b_tables(key, decrypt):
     return tuple(tables)
 
 
+packet_b_tables=lru_cache(maxsize=1024)(build_packet_b_tables)
+
+
 def packet_b(packet, key, decrypt=False):
     if not key:
         raise ValueError('Missing B cipher key')
-    key=bytes(key);packet=bytes(packet)
-    result=bytearray(len(packet));stride=len(key)
+    key=bytes(key)
+    return translate_packet(packet,packet_b_tables(key,bool(decrypt)))
+
+
+def translate_packet(packet,tables):
+    packet=bytes(packet);result=bytearray(len(packet));stride=len(tables)
     # Six C-level translations replace a Python loop over every byte of every
     # world update in all 400 sessions. Framing/order/stateful Noise are unchanged.
-    for offset,table in enumerate(packet_b_tables(key,bool(decrypt))):
+    for offset,table in enumerate(tables):
         if offset>=len(packet):break
         result[offset::stride]=packet[offset::stride].translate(table)
     return bytes(result)
@@ -128,9 +134,18 @@ class PacketCipher:
     def __init__(self, seed, key):
         self.noise = Noise(seed)
         self.key = bytes(key)
+        if not self.key:raise ValueError('Missing B cipher key')
+        self._encrypt_tables=None;self._decrypt_tables=None
 
     def encrypt(self, body):
-        return packet_b(self.noise.transform(body), self.key)
+        # A fleet has two directions per session: 600 sessions exceed the
+        # helper's 1024-entry LRU. Keep hot tables with their live connection,
+        # so unrelated sessions/reconnects cannot evict them on every packet.
+        if self._encrypt_tables is None:
+            self._encrypt_tables=build_packet_b_tables(self.key,False)
+        return translate_packet(self.noise.transform(body),self._encrypt_tables)
 
     def decrypt(self, body):
-        return self.noise.transform(packet_b(body, self.key, True), True)
+        if self._decrypt_tables is None:
+            self._decrypt_tables=build_packet_b_tables(self.key,True)
+        return self.noise.transform(translate_packet(body,self._decrypt_tables),True)

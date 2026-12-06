@@ -2749,6 +2749,7 @@ def _hunt(client, seconds, stop, report, navigation, tell, bot_name, chat_budget
              f'здоровье {world.own.values[HP]}/{world.own.values[MAX_HP]}.')
         next_snapshot=0
         next_think=0
+        last_think_started=None
         from auxiliary_work import AuxiliaryWork
         auxiliary_work=AuxiliaryWork(bot_index)
         combat_seen=(world.combat_revision,world.stop_revision)
@@ -2767,14 +2768,19 @@ def _hunt(client, seconds, stop, report, navigation, tell, bot_name, chat_budget
                 if release is not None and release>time.monotonic():
                     poll_deadline=min(poll_deadline,release)
                 command,payload=source.receive(poll_deadline)
-                client.service(command, payload)
                 # Drain a bounded burst before expensive decisions; preserve ordering.
                 drain_started=time.thread_time()
+                drain_wall_started=time.monotonic();drained=1
+                client.service(command, payload)
                 catchup=bool(network_pump and network_pump.backlogged())
                 for _ in range(1023 if catchup else 63):
                     if time.thread_time()-drain_started>=(.012 if catchup else .004):break
                     if network_pump is None or network_pump.queue.empty():break
                     command,payload=network_pump.receive(time.monotonic()+.001);client.service(command,payload)
+                    drained+=1
+                think_stats['network_events_applied']=think_stats.get('network_events_applied',0)+drained
+                think_stats['network_drain_wall_seconds']=think_stats.get('network_drain_wall_seconds',0)+time.monotonic()-drain_wall_started
+                think_stats['network_drain_cpu_seconds']=think_stats.get('network_drain_cpu_seconds',0)+time.thread_time()-drain_started
             except TimeoutError:
                 pass
             now=time.monotonic()
@@ -2792,6 +2798,11 @@ def _hunt(client, seconds, stop, report, navigation, tell, bot_name, chat_budget
                 combat_wake=policy.wake_for_combat(now)
             if combat_wake or now>=next_think:
                 think_started=now
+                if last_think_started is not None:
+                    gap=now-last_think_started
+                    think_stats['maximum_decision_gap_seconds']=max(think_stats.get('maximum_decision_gap_seconds',0),gap)
+                    think_stats['decision_gaps_over_5_seconds']=think_stats.get('decision_gaps_over_5_seconds',0)+int(gap>5)
+                last_think_started=now
                 think_cpu_started=time.thread_time()
                 phase_started=time.monotonic()
                 if hasattr(navigation,'directory'):
@@ -2849,7 +2860,10 @@ def _hunt(client, seconds, stop, report, navigation, tell, bot_name, chat_budget
                 # overdue timer. New combat/ack frames still wake immediately.
                 next_think=time.monotonic()+policy.decision_interval(bot_index,network_pump)
             if now>=next_snapshot:
+                snapshot_wall=time.monotonic();snapshot_cpu=time.thread_time()
                 snapshot(now)
+                think_stats['snapshot_wall_seconds']=think_stats.get('snapshot_wall_seconds',0)+time.monotonic()-snapshot_wall
+                think_stats['snapshot_cpu_seconds']=think_stats.get('snapshot_cpu_seconds',0)+time.thread_time()-snapshot_cpu
                 next_snapshot=now+15
             if time.monotonic()-client.wire.last_send > 2:
                 client.wire.heartbeat()
