@@ -229,6 +229,7 @@ class Hunter:
         last=self.learning.last_progress_at
         mine_approach=getattr(self.hunt_travel,'mine_approach',lambda:False)
         return bool(self.supply_funding_goal) or self.camp_route_active(now) or mine_approach() or bool(
+            self.fast_progression and self.learning.productive_camp(self.world,now) and self.local_combat_ready(now)) or bool(
             getattr(self,'fast_progression',False) and self.region and last is not None and now-last>=180)
 
     def bank_income_audit_due(self,now):
@@ -1515,8 +1516,11 @@ class Hunter:
         if own and self.world.map==self.nav.map and not self.nav.free(self.nav.cell(self.position(now))) and not (self.offmesh_route and self.world.move_state==0 and self.world.move_packet_number==self.last_sent_sequence):
             # A server correction can invalidate interpolation; prefer its raw position.
             self.world.motion.pop(self.world.own_id,None)
-        needs_recovery=(own and (self.nav.needs_recovery(self.position(now)) if hasattr(self.nav,'needs_recovery')
-                                else not self.nav.free(self.nav.cell(self.position(now)))))
+        # A movement ACK permits interpolation, but does not confirm arrival
+        # on dry ground. Keep the rescue clock until native coordinates leave
+        # the shore; otherwise repeated accepted/blocked moves reset it forever.
+        needs_recovery=(own and (self.nav.needs_recovery(own.position) if hasattr(self.nav,'needs_recovery')
+                                else not self.nav.free(self.nav.cell(own.position))))
         if own and own.alive and needs_recovery and not self.pending_action and not self.transaction_busy() and not any(getattr(f,'context',None) for f in (self.town,self.vendor,self.career,self.story,self.travel,self.adventure) if f):
             if self.petcare and self.petcare.urgent_hunger() and self.petcare.tick(now,self,safe=True):
                 self.change(self.petcare.reason);return
@@ -1831,7 +1835,8 @@ class Hunter:
             self.drop_target();self.clear_zone();self.change(self.treasure.reason);return
         if self.economy and self.economy.business(self.world,now) and self.task('market',self.market,lambda:self.market.tick(now,self,safe and not mandatory,market_dialogue),now):
             self.drop_target();self.clear_zone();self.change(self.market.reason or 'городская торговля');return
-        if bank_available and not relief and (not self.activity.hunting(now) or business or self.bank_income_audit_due(now)) and self.bank.tick(now,self,safe,market_dialogue):
+        if bank_available and not relief and (self.bank_income_audit_due(now) or
+                (not self.activity.hunting(now) or business) and not self.hunt_before_errands(now)) and self.bank.tick(now,self,safe,market_dialogue):
             self.drop_target();self.pause_camp(now);self.change(self.bank.reason);return
         if self.task('market',self.market,lambda:self.market.tick(now,self,safe and not mandatory,market_dialogue),now):
             self.drop_target();self.clear_zone();self.change(self.market.reason or 'торговые дела');return

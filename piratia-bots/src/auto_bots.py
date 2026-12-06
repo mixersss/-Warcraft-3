@@ -21,7 +21,8 @@ from classic_wire import ProtocolError
 from headless import Client, Report, ServerError
 
 ROOT = Path(__file__).resolve().parents[1]
-BOT_VERSION = 'AutoAccountsAlpha103'
+BOT_VERSION = 'AutoAccountsAlpha104'
+LOGIN_STAGGER_SECONDS = 1.0
 
 
 def prepare_accounts(count,existing_count=0):
@@ -351,12 +352,15 @@ def main():
         fleet=Fleet(args.count,ROOT/'population-status.json')
         fleet.write()
         pool = concurrent.futures.ThreadPoolExecutor(max_workers=args.count)
+        launch_started=time.monotonic()
+        setup_report.result['launch_pacing']={'interval_seconds':LOGIN_STAGGER_SECONDS,
+            'nominal_stagger_seconds':max(0,len(bots)-1)*LOGIN_STAGGER_SECONDS}
         next_launch_status=time.monotonic()
         try:
             futures = []
             try:
                 for index, bot in enumerate(bots, 1):
-                    if index > 1 and stop.wait(1.5):
+                    if index > 1 and stop.wait(LOGIN_STAGGER_SECONDS):
                         break
                     futures.append(pool.submit(run_bot, index, bot, args.port, args.seconds, stop,
                                                ROOT, args.mode, navigation, chat_budget, fleet))
@@ -364,6 +368,7 @@ def main():
                         status=fleet.write()
                         setup_report.stage('launching_bots')
                         setup_report.result.update(submitted_bots=len(futures),connected_bots=status['connected'],peak_connected=status['peak_connected'])
+                        setup_report.result['launch_pacing']['elapsed_seconds']=round(time.monotonic()-launch_started,1)
                         setup_report.write(report_path)
                         next_launch_status=time.monotonic()+15
                 remaining=set(futures)

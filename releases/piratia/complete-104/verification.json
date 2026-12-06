@@ -1,0 +1,62 @@
+{
+  "archive_files": 592,
+  "artifact_sha256": "325ae9477ce3d410a74d5958971de597eccea31b7c8b97b03bcadf59ea4c937e",
+  "runtime_sources_byte_checked": 117,
+  "unchanged_server_payload_files_byte_checked": 113,
+  "unchanged_asset_files_byte_checked": 65,
+  "preserved_alpha103_runtime_sources": [
+    "network_pump.py",
+    "world.py",
+    "state_store.ps1",
+    "roles.py",
+    "builds.py",
+    "population_growth.py",
+    "pet_care.py",
+    "repairs.py",
+    "market.py",
+    "town.py",
+    "hunt_travel.py",
+    "navigation.py",
+    "combat_skills.py"
+  ],
+  "private_data_included": false,
+  "server_gameplay_sources_changed": false,
+  "live_windows_verified": false,
+  "population": {
+    "limit": 600,
+    "extra_growth": false,
+    "saved_data_must_be_preserved": true
+  },
+  "login": {
+    "previous_stagger_seconds": 1.5,
+    "stagger_seconds": 1.0,
+    "nominal_total_600_stagger_seconds": 599,
+    "actual_full_login_duration_not_verified": true,
+    "refusal_retry_backoff_preserved": true
+  },
+  "shore_recovery": {
+    "alpha103_interpolation_reset_bug_reproduced": true,
+    "raw_native_position_required_to_clear_recovery": true,
+    "occupied_position_never_changed_locally": true,
+    "native_arrival_regression_passed": true,
+    "blocked_water_masks_preserved": true
+  },
+  "productive_camp": {
+    "requires_positive_native_xp_win": true,
+    "same_map_and_raw_origin_radius_cm": 5000,
+    "max_window_seconds": 120,
+    "reward_freshness_seconds": 60,
+    "more_kills_do_not_indefinitely_extend_same_camp": true,
+    "nearby_attackable_target_required": true,
+    "full_bag_and_due_stall_keep_priority": true,
+    "essential_bank_funding_audit_preserved": true
+  },
+  "new_regressions": 10,
+  "login_audit_tests": 4,
+  "bot_suite": {
+    "tests": 1238,
+    "seconds": 94.887,
+    "passed": true,
+    "includes_real_socket_integrations": true
+  }
+}

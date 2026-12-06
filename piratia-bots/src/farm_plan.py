@@ -49,6 +49,7 @@ class HuntLearning:
   self.async_rewards=False;self.pending_rewards=[];self.reward_xp_floor=None
   self.server_xp_rate=None;self.session_combat_rates={}
   self.session_wins={}
+  self.earned_camp=None
   self.catalog=None
   self.inefficient_models=set();self.candidate_details={}
   self.probe_attempts={};self.probing=False;self.last_probe_trial=-1
@@ -95,7 +96,8 @@ class HuntLearning:
   own=world.own
   self.active={'id':target.identity,'handle':target.handle,'model':target.model,'start':now,
                'hp':own.values.get(1,0),'low':own.values.get(1,0),'max_hp':max(1,own.values.get(31,1)),
-               'level':own.values.get(0,1),'xp':own.values.get(15,0),'gold':own.values.get(8,0)}
+               'level':own.values.get(0,1),'xp':own.values.get(15,0),'gold':own.values.get(8,0),
+               'map':getattr(world,'map',None),'origin':own.position}
   if self.location_observer:
    self.active.update(map=world.map,point=target.position)
  def finish(self,world,now,outcome):
@@ -121,6 +123,12 @@ class HuntLearning:
    baseline=a['xp']
    if self.async_rewards and self.reward_xp_floor is not None:baseline=max(baseline,self.reward_xp_floor)
    earned=max(0,own.values.get(15,a['xp'])-baseline)
+   if earned and a.get('map') and a.get('origin'):
+    camp=self.earned_camp
+    if (not camp or camp['map']!=a['map'] or math.dist(camp['origin'],a['origin'])>5000
+        or now-camp['last']>=120):
+     camp=self.earned_camp={'map':a['map'],'origin':a['origin'],'started':now,'last':now}
+    camp['last']=now
    if self.async_rewards:self.reward_xp_floor=own.values.get(15,a['xp'])
    if earned and self.server_xp_rate:
     key=(a['level'],a['model'])
@@ -142,6 +150,11 @@ class HuntLearning:
    self.avoid[a['model']]=now+(240 if outcome=='danger' else 90)
    if outcome=='danger':self.danger_until[a['model']]=now+240
   self.until=0;self.dirty=True;self.events.append(outcome);self.events=self.events[-8:]
+ def productive_camp(self,world,now):
+  camp=self.earned_camp
+  return bool(camp and world.own and camp['map']==world.map
+              and 0<=now-camp['started']<120 and 0<=now-camp['last']<60
+              and math.dist(world.own.position,camp['origin'])<=5000)
  def observe(self,world,now):
   if self.async_rewards and world.own:
    xp=world.own.values.get(15)
