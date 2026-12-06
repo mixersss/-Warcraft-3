@@ -10,10 +10,56 @@ class ProgressMonitor:
         self.earned_signature=None;self.earned_since=None;self.earned_idle_seconds=0
         self.route_goal=None;self.route_distance=None;self.route_progress_at=None
         self.arrival_grace_until=0
+        self.native_move_map=None;self.native_move_anchor=None;self.native_move_at=None
+        self.move_request_stamp=None;self.move_series_since=None
+        self.movement_window_started=None;self.movement_window_seconds=180
+        self.movement_window_expired=False;self.protecting_native_walk=False
+
+    def native_walk_progress(self,now,policy,earned_progress=False):
+        """Protect real accepted transit, without treating it as earned XP."""
+        w=policy.world;own=w.own;point=own.position
+        if self.native_move_map!=w.map:
+            self.native_move_map=w.map;self.native_move_anchor=point;self.native_move_at=now
+            self.move_request_stamp=self.move_series_since=None
+            self.movement_window_started=None
+        if math.dist(point,self.native_move_anchor)>=100:
+            self.native_move_anchor=point;self.native_move_at=now
+        if earned_progress:self.movement_window_started=None
+        stamp=getattr(policy,'move_sent',None)
+        if type(stamp) in (int,float) and stamp!=self.move_request_stamp:
+            if self.move_request_stamp is None or stamp-self.move_request_stamp>30:
+                self.move_series_since=now
+                self.movement_window_started=None
+            self.move_request_stamp=stamp
+        self.protecting_native_walk=False
+        self.movement_window_expired=bool(self.movement_window_started is not None
+            and now-self.movement_window_started>=self.movement_window_seconds)
+        goal=getattr(policy,'move_goal',None)
+        if (not goal or policy.last_sent_kind!=1 or not policy.action_open
+                or getattr(policy,'move_map',None)!=w.map or w.move_state!=0
+                or w.move_packet_number!=policy.move_packet
+                or policy.cancelled_move_packet==policy.move_packet
+                or now>=policy.acknowledged_move_deadline()+1):return False
+        if self.movement_window_started is None:
+            length=math.dist(point,goal)
+            estimate=getattr(getattr(policy.nav,'local',None),'route_estimate',None)
+            if (isinstance(estimate,(tuple,list)) and len(estimate)==2
+                    and estimate[0]==policy.nav.cell(goal) and type(estimate[1]) in (int,float)):
+                length=max(length,estimate[1])
+            speed=max(100,min(own.values.get(44,480),3000))
+            self.movement_window_started=now
+            self.movement_window_seconds=max(180,min(900,length/speed*1.5+30))
+            self.movement_window_expired=False
+        fresh=(now-self.native_move_at<15 or
+               self.move_series_since is not None and now-self.move_series_since<10)
+        self.protecting_native_walk=bool(fresh and not self.movement_window_expired)
+        return self.protecting_native_walk
+
     def fast_tick(self,now,policy):
         w=policy.world;own=w.own;target=w.entities.get(policy.target)
         earned=(own.values.get(0,1),own.values.get(15,0))
-        if self.earned_signature is None or earned>self.earned_signature:
+        earned_progress=self.earned_signature is None or earned>self.earned_signature
+        if earned_progress:
             self.earned_since=now
         self.earned_signature=earned
         self.earned_idle_seconds=max(0,now-self.earned_since)
@@ -36,6 +82,7 @@ class ProgressMonitor:
         if self.anchor is None or math.dist(point,self.anchor)>=100:
             self.anchor=point;self.since=now
         self.idle_seconds=max(0,now-(self.since if self.since is not None else now))
+        native_walk=self.native_walk_progress(now,policy,earned_progress)
         if policy.transaction_busy():self.reason='ждёт штатное подтверждение операции';return
         if now<self.arrival_grace_until:
             self.reason='прибытие подтверждено; выходит к мобам на новой карте';return
@@ -64,12 +111,14 @@ class ProgressMonitor:
         if (self.idle_seconds<60 and now-self.work_since<180 and not missing_xp) or now<self.next_recovery:return
         if target and target.alive and now-self.work_since<30:
             self.reason='бой продолжается с подтверждённым изменением цели';return
+        if native_walk:
+            self.reason='сервер подтверждает движение; даёт закончить подход, не сбрасывая счётчик XP';return
         if goal and now<deadline:
             from route_atlas import RouteAtlas
             maximum_wait=60 if isinstance(getattr(policy.nav,'route_atlas',None),RouteAtlas) else 300
             if pending and now-started<maximum_wait and now-self.farm_search_advanced_at<15:
                 self.reason='поиск пути к лагерю продолжает продвигаться';return
-            if (policy.move_goal==goal and self.idle_seconds<15
+            if (policy.move_goal==goal and self.idle_seconds<15 and not self.movement_window_expired
                     and (not missing_xp or now-self.route_progress_at<60)):
                 self.reason='движется к лагерю по подтверждённому пути';return
         if any(getattr(f,'context',None) or getattr(f,'pending',None) for f in
@@ -78,6 +127,7 @@ class ProgressMonitor:
         if policy.resting and now-self.work_since<120:
             self.reason='восстанавливает HP/SP перед аварийной охотой';return
         self.recoveries+=1;self.next_recovery=now+60
+        self.movement_window_started=None
         if hasattr(policy.nav,'needs_recovery') and policy.nav.needs_recovery(point):
             policy.offmesh_next=min(policy.offmesh_next,now)
             self.reason='аварийный план: выход на сушу, затем охота';return
@@ -130,4 +180,4 @@ class ProgressMonitor:
         policy.move_goal=None;policy.stuck=5;policy.next_recovery=now;policy.next_action=now
         policy.learning.until=0;policy.learning.next_idle_probe=now
         self.reason='45секунд без результата: меняет маршрут и переоценивает охоту'
-    def summary(self):return {'seconds_without_native_progress':round(self.idle_seconds,1),'seconds_without_earned_xp':round(self.earned_idle_seconds,1),'recovery_decisions':self.recoveries,'reason':self.reason,'chat_never_pauses_play':True}
+    def summary(self):return {'seconds_without_native_progress':round(self.idle_seconds,1),'seconds_without_earned_xp':round(self.earned_idle_seconds,1),'recovery_decisions':self.recoveries,'reason':self.reason,'chat_never_pauses_play':True,'accepted_native_walk_protected':self.protecting_native_walk,'native_walk_window_seconds':round(self.movement_window_seconds,1),'native_walk_window_expired':self.movement_window_expired}

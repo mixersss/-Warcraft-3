@@ -5,8 +5,8 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT.parent / 'releases' / 'piratia' / 'auto-bots-107'
-NAME = 'Piratia-Auto-Bots-Alpha107'
+OUT = ROOT.parent / 'releases' / 'piratia' / 'auto-bots-108'
+NAME = 'Piratia-Auto-Bots-Alpha108'
 
 
 def main():
@@ -34,7 +34,7 @@ def main():
     sources += [ROOT/'knowledge/ALPHA96.md',ROOT/'knowledge/fleet-alpha95-audit96.json']
     sources += [ROOT/'knowledge/ALPHA98-FIX01.md',ROOT/'knowledge/ALPHA98.md',ROOT/'knowledge/ALPHA97.md',ROOT/'knowledge/LEVELING-ROUTES97.md',ROOT/'knowledge/leveling-routes97.json',ROOT/'tools/build_leveling_routes.py']
     sources += [ROOT/'knowledge/leveling-audit97.json']
-    sources += [ROOT/'knowledge/ALPHA100.md',ROOT/'knowledge/ALPHA101.md',ROOT/'knowledge/ALPHA102.md',ROOT/'knowledge/ALPHA103.md',ROOT/'knowledge/ALPHA104.md',ROOT/'knowledge/ALPHA105.md',ROOT/'knowledge/fleet-alpha104-audit105.json',ROOT/'knowledge/ALPHA106.md',ROOT/'knowledge/fleet-alpha105-audit106.json',ROOT/'knowledge/ALPHA107.md',ROOT/'knowledge/LOGIN-AUDIT01.md']
+    sources += [ROOT/'knowledge/ALPHA100.md',ROOT/'knowledge/ALPHA101.md',ROOT/'knowledge/ALPHA102.md',ROOT/'knowledge/ALPHA103.md',ROOT/'knowledge/ALPHA104.md',ROOT/'knowledge/ALPHA105.md',ROOT/'knowledge/fleet-alpha104-audit105.json',ROOT/'knowledge/ALPHA106.md',ROOT/'knowledge/fleet-alpha105-audit106.json',ROOT/'knowledge/ALPHA107.md',ROOT/'knowledge/ALPHA108.md',ROOT/'knowledge/fleet-alpha107-audit108.json',ROOT/'knowledge/LOGIN-AUDIT01.md']
     sources += [ROOT/'knowledge/ALPHA99.md',ROOT/'knowledge/ALPHA99-FIX01.md',ROOT/'knowledge/fleet-replay99.json']
     sources += sorted((ROOT / 'src').glob('*.py'))
     sources += sorted((ROOT / 'src').glob('*.ps1'))
@@ -484,8 +484,9 @@ def main():
     manifest.update(alpha105={'bot_tests':1254,'absolute_launch_slots':True,'nominal_login_interval_seconds':1.0,'minimum_catchup_gap_seconds':0.5,'immutable_mob_loot_cache':True,'healthy_confirmed_transit_interval_seconds':[1.0,1.1],'native_combat_wakes_preserved':True,'position_resync_uses_native_logout':True,'repeated_resync_requires_native_location_change':True,'server_patch_changed':False,'live_windows_verified':False},status='Alpha105: bounded absolute launch pacing, immutable loot facts and deliberate recovery logout.')
     manifest.update(alpha106={'bot_tests':1270,'fresh_walk_clock_after_nonmovement_action':True,'primary_spell_npc_failure_limit':2,'primary_spell_prerequisite_books_essential':True,'dry_camp_species_hold_limit_seconds':300,'changed_species_destination_revalidated':True,'real_fights_and_valid_camps_preserved':True,'server_patch_changed':False,'live_windows_verified':False},status='Alpha106: release stale walking clocks, primary-skill learning deadlocks and unproductive species commitments.')
     manifest.update(alpha107={'bot_tests':1280,'quest_automation_enabled':False,'quest_controllers_constructed':False,'map_arrival_recreates_quest_controller':False,'all_runtime_tactics_farm':True,'class_source':'owner_npc','history_time_reallocated_to_progression':True,'loot_and_economic_services_preserved':True,'saved_journals_and_progress_preserved':True,'server_patch_changed':False,'live_windows_verified':False},status='Alpha107: no bot quests; NPC professions, loot, leveling and economic services retained.')
+    manifest.update(alpha108={'bot_tests':1293,'xp_watchdog_preserves_accepted_native_transit':True,'raw_native_move_freshness_seconds':15,'fresh_movement_series_grace_seconds':10,'bounded_non_xp_move_window_seconds':[180,900],'stationary_ack_resends_do_not_count_as_movement':True,'movement_never_resets_earned_xp_clock':True,'quests_remain_disabled':True,'all_other_runtime_107_sources_preserved':True,'server_patch_changed':False,'live_windows_verified':False},status='Alpha108: XP watchdog preserves native progressing transit and still bounds real stalls.')
     (OUT / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
-    (OUT / 'README.md').write_bytes((ROOT / 'knowledge/ALPHA107.md').read_bytes())
+    (OUT / 'README.md').write_bytes((ROOT / 'knowledge/ALPHA108.md').read_bytes())
     print(artifact)
     print(manifest['sha256'])
 

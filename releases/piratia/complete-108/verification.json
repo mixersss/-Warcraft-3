@@ -1,0 +1,27 @@
+{
+  "artifact": "Piratia-Alpha108-Complete.zip",
+  "sha256": "0f93ac0cd1d17dbd57cdda75d61cab7d2c066b45ff73a4d49291bd575e75ecf6",
+  "zip_crc_passed": true,
+  "runtime_files_matching_source": 119,
+  "prior_runtime_files_unchanged": 117,
+  "server_payload_files_unchanged": 113,
+  "asset_files_unchanged": 65,
+  "private_data_included": false,
+  "all_600_saved_bots_preserved": true,
+  "quests_disabled": true,
+  "server_or_client_install_required": false,
+  "tests": {
+    "total": 1293,
+    "new_regressions": 13,
+    "passed": true,
+    "seconds": 97.419,
+    "native_movement_packets": true
+  },
+  "old_watchdog_bug_reproduced": true,
+  "baseline": {
+    "reports": 600,
+    "detour_stage": 271,
+    "without_xp_over_600_seconds": 571
+  },
+  "live_windows_validation": false
+}
