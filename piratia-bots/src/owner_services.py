@@ -15,6 +15,7 @@ class OwnerServices:
         self.context=None;self.pending=None;self.retry=0;self.reason=''
         self.requests=self.confirmed=self.timeouts=0
         self.last_request=None;self.last_failure=None
+        self.combat_failures=0
     @property
     def busy(self):return bool(self.context or self.pending)
     def profession(self):
@@ -26,7 +27,7 @@ class OwnerServices:
         job=self.profession()
         if job:return 'profession',job
         spell={4:214,16:214,5:99,13:99,14:99}.get(self.world.own.values.get(4))
-        if spell and self.world.own.values.get(0,0)>=9 and not self.world.skills.get(spell,{}).get('level'):return 'combat',spell
+        if spell and self.combat_failures<2 and self.world.own.values.get(0,0)>=9 and not self.world.skills.get(spell,{}).get('level'):return 'combat',spell
         if self.world.bag_ready and self.world.bag_capacity<48:return 'bags',48
         if self.world.own.values.get(0,0)>=9 and self.world.skills.get(241,{}).get('level',0)<3:return 'stall',3
         return None
@@ -50,6 +51,7 @@ class OwnerServices:
             self.send(301,function_request(npc,page,labels.index('Second profession')))
             self.context=npc,kind,value,now+8
         else:
+            if kind=='combat':self.combat_failures+=1
             self.reason='НПС не предлагает нужную услугу; проверь серверный патч Alpha56'
             self.finish(now)
         return True
@@ -64,12 +66,15 @@ class OwnerServices:
                        w.bag_capacity>before[0] or any(3088<=i.identity<=3093 and (s,i.identity,i.count) not in before[1] for s,i in w.bag.items()))
             if confirmed:self.finish(now,True)
             elif now>=deadline:
+                if kind=='combat':self.combat_failures+=1
                 self.timeouts+=1;self.last_failure={'kind':kind,'value':value,'requests':self.requests,'timeouts':self.timeouts}
                 self.reason=('Не получен боевой навык; нужен серверный патч Alpha59, а не повторное ожидание' if kind=='combat' else 'Услуга НПС не подтверждена сервером')
                 self.finish(now)
             return bool(self.pending)
         if self.context:
-            if now>=self.context[3]:self.timeouts+=1;self.finish(now)
+            if now>=self.context[3]:
+                if self.context[1]=='combat':self.combat_failures+=1
+                self.timeouts+=1;self.finish(now)
             return bool(self.context)
         if not safe or dialogue_busy or now<self.retry or not w.bag_ready or w.bag_disabled:return False
         # Use one expander at a time, require BOTH consumption and a larger bag.
@@ -103,4 +108,4 @@ class OwnerServices:
             if policy.move_to(goal,now):return True
         self.retry=now+10;self.reason='Нет проверенного подхода к НПС; продолжает охоту';return False
     def summary(self):
-        return {'state':self.reason,'wanted':self.need(),'requests':self.requests,'confirmed':self.confirmed,'timeouts':self.timeouts,'bag_capacity':self.world.bag_capacity,'profession_quests_required':False,'last_request':self.last_request,'last_failure':self.last_failure}
+        return {'state':self.reason,'wanted':self.need(),'requests':self.requests,'confirmed':self.confirmed,'timeouts':self.timeouts,'bag_capacity':self.world.bag_capacity,'profession_quests_required':False,'last_request':self.last_request,'last_failure':self.last_failure,'combat_restore_failures':self.combat_failures,'ordinary_book_fallback':self.combat_failures>=2}

@@ -1,0 +1,41 @@
+{
+  "archive_files": 600,
+  "artifact_sha256": "5f158b71541afc01f2e2cb4bc89374d02444144951cc62ed35ee4872448f3d30",
+  "runtime_sources_byte_checked": 119,
+  "unchanged_runtime_sources_byte_checked": 115,
+  "unchanged_server_payload_files_byte_checked": 113,
+  "unchanged_asset_files_byte_checked": 65,
+  "private_data_included": false,
+  "server_gameplay_sources_changed": false,
+  "live_windows_verified": false,
+  "population": {
+    "limit": 600,
+    "extra_growth": false,
+    "saved_data_must_be_preserved": true
+  },
+  "new_regressions": 16,
+  "alpha105_bugs_reproduced_on_old_source": [
+    "fresh_walk_after_item_immediately_sets_stuck",
+    "primary_prerequisite_book_blocked_by_xp_debt",
+    "npc_combat_restore_repeats_after_failed_attempts"
+  ],
+  "fix_contracts": {
+    "fresh_walk_resets_only_after_known_nonmovement_action": true,
+    "native_rejected_walk_and_retreat_protection_preserved": true,
+    "npc_combat_failure_limit": 2,
+    "ordinary_paid_book_and_earned_point_pipeline": true,
+    "primary_prerequisite_books_essential": true,
+    "dry_route_species_hold_limit_seconds": 300,
+    "actual_selected_fight_commitment_preserved": true,
+    "changed_species_destination_revalidated": true,
+    "valid_recovery_camp_preserved": true
+  },
+  "all_old_release_archives_preserved": true,
+  "known_isolated_magicsea_not_claimed_rescued": true,
+  "bot_suite": {
+    "tests": 1270,
+    "seconds": 95.698,
+    "passed": true,
+    "includes_real_socket_integrations": true
+  }
+}

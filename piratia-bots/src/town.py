@@ -160,8 +160,15 @@ class Town:
                 if bows:result.append(min(bows,key=lambda i:(self.life.prices.get(i,10**9),i)))
         from skill_plan import SkillPlan
         books=[]
+        primary_books=set()
         if self.role:
-            books=SkillPlan(w,self.role,self.life).missing_books()
+            plan=SkillPlan(w,self.role,self.life)
+            books=plan.missing_books()
+            primary={4:214,16:214,5:99,13:99,14:99}.get(job)
+            if primary and not w.skills.get(primary,{}).get('level'):
+                primary_books={step['book'] for step in plan.last_steps
+                               if step.get('goal_skill')==primary and step['blocker']=='нужна книга'}
+                books=list(dict.fromkeys([*sorted(primary_books),*books]))
         if job in (4,16):
             for link in sorted(required_links(w),key=lambda n:(n!=7,n)):
                 current=w.own.equipment.get(link,0);details=w.own.equipment_details.get(link,{})
@@ -172,6 +179,7 @@ class Town:
                          if self.gear.gear.get(i,{}).get('kind')==29 and link in self.gear.gear[i]['links'] and self.gear.compatible(w.own,i)]
                 if options:result.append(min(options,key=lambda i:(self.life.prices.get(i,10**9),i)))
         self.combat_items=set(result)
+        self.combat_items.update(primary_books)
         for identity in books:
             skill=self.life.books.get(identity,{}).get('skill')
             if (skill==99 and job in (5,13,14) or skill==214 and job in (4,16)) and not w.skills.get(skill,{}).get('level'):

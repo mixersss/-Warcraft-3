@@ -1,12 +1,12 @@
-"""Package cumulative Alpha105 with complete combat attributes and fleet recovery."""
+"""Package cumulative Alpha106 with complete combat attributes and fleet recovery."""
 import hashlib,json,zipfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent;REPO=ROOT.parent
-OUT=REPO/'releases/piratia/complete-105';NAME='Piratia-Alpha105-Complete'
+OUT=REPO/'releases/piratia/complete-106';NAME='Piratia-Alpha106-Complete'
 
 def main():
  OUT.mkdir(parents=True,exist_ok=True);target=OUT/(NAME+'.zip');files={}
- with zipfile.ZipFile(REPO/'releases/piratia/auto-bots-105/Piratia-Auto-Bots-Alpha105.zip') as bots:
+ with zipfile.ZipFile(REPO/'releases/piratia/auto-bots-106/Piratia-Auto-Bots-Alpha106.zip') as bots:
   for name in bots.namelist():files[NAME+'/'+name.split('/',1)[1]]=bots.read(name)
  for relative in ('README.md','AGENTS.md','src/restore_shop_knowledge.py','RESTORE-BOT-SHOPS.cmd','knowledge/OWNER-EXECUTION.md','knowledge/SERVER-SHOPS-REQUEST.md','knowledge/ALPHA90.md','knowledge/ALPHA94-FIX01.md','knowledge/upgrade94-fix01-check.json'):
   raw=(REPO/'piratia-bots'/relative).read_bytes()
@@ -21,7 +21,7 @@ def main():
   files[NAME+'/'+command+'.cmd']=('@echo off\r\ncall "%~dp0server-shops\\'+inner+'.cmd"\r\n').encode()
  files[NAME+'/FIX-GEM-DESCRIPTIONS.cmd']=b'@echo off\r\ncall "%~dp0server-shops\\FIX-GEM-DESCRIPTIONS.cmd"\r\n'
  files[NAME+'/OPEN-ITEM-DATABASE.cmd']=b'@echo off\r\nstart "" "%~dp0server-shops\\native\\item-database.html"\r\n'
- files[NAME+'/START-HERE.md']=(REPO/'piratia-bots/knowledge/ALPHA105.md').read_bytes()
+ files[NAME+'/START-HERE.md']=(REPO/'piratia-bots/knowledge/ALPHA106.md').read_bytes()
  with zipfile.ZipFile(target,'w',zipfile.ZIP_DEFLATED,compresslevel=9) as archive:
   for name,raw in sorted(files.items()):
    info=zipfile.ZipInfo(name,date_time=(2026,11,15,0,0,0));info.compress_type=zipfile.ZIP_DEFLATED;archive.writestr(info,raw)
@@ -85,6 +85,7 @@ def main():
  manifest.update(cumulative_bots='Alpha103 includes all prior updates',bot_checks=1224,alpha103={'launch_status_interval_seconds':15,'advanced_affordable_fairy_food_target':20,'paid_camp_approach_limit_seconds':300,'paid_camp_trial_seconds':90,'old_zero_xp_requires_fresh_trials':2,'preserve_lifetime_combat_history':True,'per_bot_asset_copies_preserved':True,'server_patch_changed':False,'live_windows_verified':False})
  manifest.update(cumulative_bots='Alpha104 includes all prior updates',bot_checks=1238,alpha104={'login_stagger_seconds':1.0,'native_coordinates_required_to_finish_shore_recovery':True,'productive_camp_max_seconds':120,'productive_camp_reward_freshness_seconds':60,'due_stalls_and_essential_services_preserved':True,'server_patch_changed':False,'live_windows_verified':False})
  manifest.update(cumulative_bots='Alpha105 includes all prior updates',bot_checks=1254,alpha105={'absolute_launch_slots':True,'nominal_login_interval_seconds':1.0,'minimum_catchup_gap_seconds':0.5,'immutable_mob_loot_cache':True,'native_combat_wakes_preserved':True,'position_resync_uses_native_logout':True,'repeated_resync_requires_native_location_change':True,'server_patch_changed':False,'live_windows_verified':False})
- (OUT/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n');(OUT/'README.md').write_bytes((REPO/'piratia-bots/knowledge/ALPHA105.md').read_bytes())
+ manifest.update(cumulative_bots='Alpha106 includes all prior updates',bot_checks=1270,alpha106={'fresh_walk_clock_after_nonmovement_action':True,'primary_spell_npc_failure_limit':2,'primary_spell_prerequisite_books_essential':True,'dry_camp_species_hold_limit_seconds':300,'changed_species_destination_revalidated':True,'real_fights_and_valid_camps_preserved':True,'server_patch_changed':False,'live_windows_verified':False})
+ (OUT/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n');(OUT/'README.md').write_bytes((REPO/'piratia-bots/knowledge/ALPHA106.md').read_bytes())
  print(target);print(manifest['sha256'])
 if __name__=='__main__':main()

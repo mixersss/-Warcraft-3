@@ -649,6 +649,11 @@ class Hunter:
                 and not (self.travel and self.travel.target)
                 and self.shortcut.consider(goal,now,self)):
             return True
+        # Time spent using items, sitting or shopping is not failed walking.
+        # A fresh movement attempt needs its own clock; native rejected steps
+        # and their obstacle masks remain intact.
+        if self.last_sent_kind is not None and self.last_sent_kind!=1:
+            self.motion_anchor=None;self.motion_progress_at=None;self.stuck=0
         self.observe_movement(now)
         if self.stuck>=5:return False
         if self.pending_action:return True
@@ -710,15 +715,20 @@ class Hunter:
     def transaction_busy(self):
         return any(feature and feature.busy for feature in (self.market,self.bank,self.direct_trade,self.repair,self.owner_services,self.crafting,self.xp_boosters,self.hunt_travel))
 
+    def hold_farm_models(self):
+        if self.target:return True # Finish a real selected fight.
+        last=self.learning.last_progress_at
+        return self.camp_route_active(self.clock) and (last is None or self.clock-last<300)
+
     def opportunity_models(self):
         if self.starter_models():return self.starter_models()
         if not self.region:return self.farm_models()
-        return self.learning.choose(self.local_hunting_region(funding=self.fast_progression),self.world.own,self.clock,fallback=True,hold=bool(self.target) or self.camp_route_active(self.clock),position=self.position(self.clock))
+        return self.learning.choose(self.local_hunting_region(funding=self.fast_progression),self.world.own,self.clock,fallback=True,hold=self.hold_farm_models(),position=self.position(self.clock))
 
     def farm_models(self):
         if self.starter_models():return self.starter_models()
         if not self.region:return (71,75)
-        return self.learning.choose(self.local_hunting_region(funding=self.fast_progression),self.world.own,self.clock,hold=bool(self.target) or self.camp_route_active(self.clock),position=self.position(self.clock))
+        return self.learning.choose(self.local_hunting_region(funding=self.fast_progression),self.world.own,self.clock,hold=self.hold_farm_models(),position=self.position(self.clock))
 
     def local_hunting_region(self,funding=False):
         if not self.region or not (funding or self.activity.hunting(self.clock)) or not hasattr(self.nav,'land_component'):return self.region
@@ -962,7 +972,14 @@ class Hunter:
                 self.farm_plan_changes+=1
                 # Species scores refresh while the actor is still walking. Keep
                 # the current recovery destination if the new goal set validates it.
-                if self.farm_plan_key[:2]!=key[:2] or not (self.camp_route_active(self.clock) or self.farm_recovery(self.clock)):
+                region=self.local_hunting_region()
+                relevant_models=set(key[2])
+                if self.search_recovery and region:
+                    relevant_models.update(self.learning.admissible(region,self.world.own,self.clock,recovery=True))
+                relevant=bool(self.search_goal and region and any(
+                    distance(self.search_goal,p)<=400 for model in relevant_models
+                    for p in region['farms'].get(str(model),{}).get('points',())))
+                if self.farm_plan_key[:2]!=key[:2] or not relevant:
                     self.clear_zone();self.waypoint=0
                     if not self.target:self.move_goal=None
             self.farm_plan_key=key
