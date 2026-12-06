@@ -65,18 +65,20 @@ class Economy:
   if cycle!=self.cycle:
    self.cycle=cycle;rng=random.Random(str(self.seed)+':'+str(cycle))
    values=([('trade',480),('craft',180)] if self.economic_role=='gem_seller' else [('trade',180),('craft',360)] if self.economic_role=='crafter' else [('trade',90),('craft',240)] if self.economic_role=='developer' else [('income',180),('trade',120)] if self.focused else [('business',60),('history',90),('income',180 if self.cohort=='farmer' else 90),('professions',45),('trade',45)])
+   if not getattr(self,'quests_enabled',True):values=[(name,seconds) for name,seconds in values if name!='history']
    self.stages=[(name,round(seconds*rng.uniform(.85,1.15))) for name,seconds in values]
    self.stages.append(('progression',1800-sum(t for _,t in self.stages)));rng.shuffle(self.stages)
   for name,seconds in self.stages:
    if position<seconds:
     desired=name if name!='income' or world.own.values.get(0,0)>=15 else 'progression'
+    if not getattr(self,'quests_enabled',True) and desired=='history':desired='progression'
     # From the second profession onward, gems and NPC trophies are earned
     # during XP hunting. Keep existing seller shifts, not separate craft/farm
     # detours which repeatedly pull a working character back into town.
     if world.own.values.get(0,0)>=40 and desired!='trade':desired='progression'
     if desired=='craft' and world.own.values.get(0,0)<35:desired='progression'
     if not self.busy or self.current is None:self.current=desired
-    return self.current
+    return 'progression' if not getattr(self,'quests_enabled',True) and self.current=='history' else self.current
    position-=seconds
   return 'progression'
  def business(self,world,now):return self.phase(world,now) in ('business','history','professions','trade')
@@ -136,6 +138,6 @@ class Economy:
  def summary(self,world,now):
   return {'economic_role':self.economic_role,'curated_income':bool(self.trade_data),'wanted_income_goods':self.last_goods,'cohort':self.cohort,'phase':self.phase(world,now),'state':self.reason,'patchouli_models':[] if self.trade_data else self.last_models,'income_models':self.last_models,
           'randomized_cycle':self.cycle,'activity_order':[name for name,_ in self.stages],'activity_seconds':dict(self.stages),'waiting_for_current_action':self.busy,
-          'patchouli_player_price':None if self.patchouli_to_npc else 500,'patchouli_npc_buyback':(2000 if self.all_mobs_patchouli else 1500) if self.patchouli_to_npc else None,'npc_price_changed':self.patchouli_to_npc,'nominal_business_seconds_per_30min':60,'nominal_history_seconds_per_30min':90,
+          'patchouli_player_price':None if self.patchouli_to_npc else 500,'patchouli_npc_buyback':(2000 if self.all_mobs_patchouli else 1500) if self.patchouli_to_npc else None,'npc_price_changed':self.patchouli_to_npc,'nominal_business_seconds_per_30min':60,'nominal_history_seconds_per_30min':90 if getattr(self,'quests_enabled',True) else 0,
           'nominal_profession_development_seconds_per_30min':45,'nominal_trade_preparation_seconds_per_30min':45,
           'nominal_income_seconds_per_30min':180 if self.cohort=='farmer' else 90}

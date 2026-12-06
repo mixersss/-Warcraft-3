@@ -142,6 +142,7 @@ class Hunter:
         self.quest_phase='quests'
         self.tactic_schedule=None
         self.optional_quests=True
+        self.quests_enabled=True # Standalone legacy controllers; runtime disables below.
         self.owner_services=None
         self.crafting=None
         self.xp_boosters=None
@@ -175,7 +176,19 @@ class Hunter:
         from sitting import Sitting
         self.sitting=Sitting(world)
 
+    def disable_quests(self):
+        self.quests_enabled=False
+        self.adventure=self.career=self.story=None
+        self.optional_quests=False;self.quest_phase='farm';self.tactic='farm'
+        if self.tactic_schedule:
+            self.tactic_schedule.phase=self.tactic_schedule.effective_phase='farm'
+        if self.economy:self.economy.quests_enabled=False
+
     def update_tactic(self,now):
+        if not self.quests_enabled:
+            self.optional_quests=False;self.quest_phase='farm'
+            if self.tactic_schedule:self.tactic_schedule.phase=self.tactic_schedule.effective_phase='farm'
+            return
         if not self.tactic_schedule or not self.world.own:return
         current=self.world.entities.get(self.target)
         busy=bool(current and current.alive) or self.resting or self.camp_route_active(now)
@@ -272,6 +285,7 @@ class Hunter:
 
     def quest_models(self):
         """Only actual active kill/drop objectives may share local target leases."""
+        if not self.quests_enabled:return set()
         models=set()
         if self.adventure and self.adventure.farm():
             models.update(self.adventure.desired_models())
@@ -710,6 +724,7 @@ class Hunter:
 
     def mandatory_work(self):
         if self.owner_services:return bool(self.owner_services.profession())
+        if not self.quests_enabled:return False
         return (self.world.own.values.get(4)==0 and self.world.own.values.get(LV,0)>=9) or bool(self.career and self.career.eligible())
 
     def transaction_busy(self):
@@ -988,6 +1003,7 @@ class Hunter:
         return not self.coordination or self.coordination.visit(self.owner,self.world.map,point,now,mandatory)
 
     def task(self,key,feature,callback,now):
+        if not self.quests_enabled and key in ('adventure','career','story'):return False
         if (self.fast_progression and self.world.own.values.get(LV,1)>=40
                 and key in ('career','story','adventure') and not self.mandatory_work()
                 and not (feature and (getattr(feature,'context',None) or getattr(feature,'pending',None)))):
@@ -1097,6 +1113,7 @@ class Hunter:
         return allowed
 
     def wants_story(self):
+        if not self.quests_enabled:return False
         if not self.story:return False
         needed=bool(self.market and self.market.needs_life_study()) or bool(self.professions and self.professions.needs_points())
         historical=bool(self.economy and self.economy.phase(self.world,self.clock)=='history')
@@ -1433,6 +1450,7 @@ class Hunter:
     def _tick(self, now=None):
         now = time.monotonic() if now is None else now
         self.clock=now
+        if not self.quests_enabled and (self.adventure or self.career or self.story):self.disable_quests()
         self.background_task=None
         # Recompute per decision: a previous quest fight must not suppress the
         # NPC visit after objective review switches from farming to verification.
@@ -2265,6 +2283,10 @@ def _hunt(client, seconds, stop, report, navigation, tell, bot_name, chat_budget
     nav=navigation.nav(world.map) if hasattr(navigation,'nav') else navigation
     bootstrap_phase('policy_features')
     policy = Hunter(world, nav, client.wire.send, report, tell, bot_name)
+    policy.disable_quests()
+    tactic='farm'
+    report.result['quest_policy']={'enabled':False,'class_source':'owner_npc',
+        'existing_journals_and_saved_progress_preserved':True}
     policy.learning.record_progress(world.own, time.monotonic())
     if bot_index:policy.learning.load(Path(__file__).resolve().parents[1]/'data'/f'hunt-learning-{bot_index:03d}.json')
     policy.tactic=tactic
@@ -2310,11 +2332,7 @@ def _hunt(client, seconds, stop, report, navigation, tell, bot_name, chat_budget
         tell('Закреплённый класс: '+role['label'])
         report.result['class_path'] = role
     if adventure_mode:
-        from adventure import Adventure
         from loot import QuestLoot
-        if role is None:
-            raise ProtocolError('Для квестов требуется сохранённый путь класса.')
-        policy.adventure = Adventure(world,client.wire.send,tell,role,policy.region,tactic=tactic)
         policy.loot = QuestLoot(world,collect_all=True)
 
     bootstrap_phase('services')
@@ -2322,8 +2340,6 @@ def _hunt(client, seconds, stop, report, navigation, tell, bot_name, chat_budget
     if life and role:
         from life import Chests
         from town import Town
-        from career import Career
-        from story import Story
         from party import Party
         policy.chests=Chests(world,life)
         policy.town=Town(world,life,catalog,role,policy.rng,policy.home,getattr(navigation,"rest_directory",None),bot_name)
@@ -2348,10 +2364,6 @@ def _hunt(client, seconds, stop, report, navigation, tell, bot_name, chat_budget
         from vendor import Vendor
         policy.vendor=Vendor(world,life,catalog,role,policy.rng,policy.home,getattr(navigation,"assets",Path(__file__).resolve().parents[1]/"assets"))
         policy.vendor.sell_patchouli=True;policy.vendor.junk[1000]={'name':'Чертёж Пачкули','npc_buyback':policy.vendor.patchouli_buyback}
-        policy.career=Career(world,client.wire.send,role,life,navigation)
-        policy.story=Story(world,client.wire.send,role,life,navigation)
-        policy.story.owner=bot_name
-        if bot_index:policy.story.load(Path(__file__).resolve().parents[1]/'data'/f'story-progress-{bot_index:03d}.json')
         policy.party=Party(world,client.wire.send,bot_name,bot_index,navigation.directory)
         from city_travel import CityTravel
         policy.travel=CityTravel(world,client.wire.send,bot_index,role,getattr(navigation,'portal_catalog',None))
@@ -2369,32 +2381,7 @@ def _hunt(client, seconds, stop, report, navigation, tell, bot_name, chat_budget
                 policy.bank=Bank(world,client.wire.send,life.npcs)
 
     bootstrap_phase('behavior')
-    balance_checked=False
-    def refresh_class_intent():
-        nonlocal balance_checked
-        old=policy.adventure
-        if (balance_checked or not role_store or not role or not old
-                or not old.journal_snapshot_received or old.context or old.pending):return
-        balance_checked=True
-        updated=role_store.rebalance_novice(bot_name,world.own.model,world.own.values.get(4),old.journal)
-        report.result['class_balance']={'checked':True,'changed_unpromoted_intent':updated['target_job']!=role['target_job']}
-        if updated['target_job']==role['target_job']:return
-        role.update(updated)
-        progression.first_job=role['first_job'];progression.target_job=role['target_job']
-        if build_store:
-            progression.build_id=build_store.resolve(bot_name,role['target_job'],allow_novice_change=world.own.values.get(4)==0)
-            world.own.build_id=progression.build_id
-        social.role_label=role['label']
-        if policy.career:policy.career.quest=life.services['quests'][str(role['target_job'])]
-        replacement=Adventure(world,client.wire.send,tell,role,policy.region,tactic=old.configured_tactic)
-        replacement.tactic=old.tactic
-        replacement.journal=dict(old.journal)
-        replacement.journal_ready=replacement.journal_snapshot_received=True
-        replacement.accepted=old.accepted;replacement.delivered=old.delivered
-        replacement.requests=old.requests;replacement.timeouts=old.timeouts
-        policy.adventure=replacement
-        tell('Будущий класс новичка для выравнивания состава: '+role['label']+'. Персонаж и его прогресс сохранены.')
-    policy.refresh_class_intent=refresh_class_intent
+    policy.refresh_class_intent=None # Keep saved class targets; no quest-journal rebalance.
 
     def sale_offer():
         if not life or not world.bag_ready or world.bag_disabled:return None
@@ -2459,7 +2446,7 @@ def _hunt(client, seconds, stop, report, navigation, tell, bot_name, chat_budget
             if event=='stalled':return 'На этой цели толку нет. Поищу другую.'
             if event=='revived':return 'Вернулся после гибели. Проверю припасы и подберу охоту полегче.'
             return 'Этот бой вышел нормально. Проверю добычу и продолжу.'
-        if policy.mandatory_work():return 'Хочу получить свою профессию. Проверяю задание наставника.'
+        if policy.mandatory_work():return 'Иду к НПС за своей профессией.'
         if policy.learning.probing:return 'Проверю другой вид мобов и сравню, сколько получаю опыта.'
         return None
     policy.solo_progression=True
@@ -2516,6 +2503,7 @@ def _hunt(client, seconds, stop, report, navigation, tell, bot_name, chat_budget
                 policy.vendor.sell_surplus_loot=True
                 policy.market.crafting=policy.crafting
         if life.owner_shops.get('catalog_revision',0)>=60:policy.camp_scouting=True
+    policy.disable_quests()
     if policy.bank:policy.bank.patchouli_audit=True
     if policy.market:policy.market.progression_first=True
     social.context_provider=context_line
@@ -2533,7 +2521,7 @@ def _hunt(client, seconds, stop, report, navigation, tell, bot_name, chat_budget
             name=(life.names.get(item.identity,str(item.identity)) if life else str(item.identity)).encode('cp1251',errors='replace')[:32].decode('cp1251')
             return f'В моём ларьке: {name}, {count} шт., цена {price} за штуку.'
         if (policy.market and policy.market.busy) or (policy.town and (policy.town.rest_until or policy.town.target_shop)) or (policy.vendor and policy.vendor.sale_target) or (policy.travel and policy.travel.target):return None
-        if policy.mandatory_work():return f'На {world.own.values.get(0,1)} уровне разбираюсь с заданием профессии.'
+        if policy.mandatory_work():return f'На {world.own.values.get(0,1)} уровне иду к НПС за профессией.'
         if policy.learning.probing:return 'Пробую другую охоту: сравню опыт и потери здоровья.'
         target=world.entities.get(policy.target)
         if target and target.alive:return f'Охочусь. У меня сейчас {world.own.values.get(0,1)} уровень.'
@@ -2740,8 +2728,6 @@ def _hunt(client, seconds, stop, report, navigation, tell, bot_name, chat_budget
             policy.equipment.pending=None
             policy.recovery.pending=None
             if policy.skills:policy.skills.pending=None
-            if adventure_mode and not policy.owner_services:
-                policy.adventure=Adventure(world,client.wire.send,tell,role,policy.region,tactic=tactic)
         elif command in (801,802,803,822,827,828,830,831,832):
             if policy.adventure:
                 policy.adventure.observe(command,payload)

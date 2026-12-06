@@ -1,0 +1,39 @@
+{
+  "archive_files": 602,
+  "artifact_sha256": "b262ae64dd8c047276e8ac7450e14a6d79dd7878309d790d0761ba722568bb62",
+  "runtime_sources_byte_checked": 119,
+  "unchanged_runtime_sources_byte_checked": 115,
+  "unchanged_server_payload_files_byte_checked": 113,
+  "unchanged_asset_files_byte_checked": 65,
+  "private_data_included": false,
+  "server_gameplay_sources_changed": false,
+  "live_windows_verified": false,
+  "population": {
+    "limit": 600,
+    "extra_growth": false,
+    "saved_data_must_be_preserved": true
+  },
+  "new_regressions": 10,
+  "quest_policy": {
+    "enabled": false,
+    "no_runtime_adventure_career_story_construction": true,
+    "no_map_arrival_quest_recreation": true,
+    "no_quest_task_callbacks_or_mob_goals": true,
+    "no_old_foreign_profession_quest_destination": true,
+    "no_quest_journal_based_class_reassignment": true,
+    "history_time_reallocated_to_progression": true,
+    "trade_preserved": true,
+    "general_loot_preserved": true,
+    "native_npc_first_and_second_profession_function_selection_tested": true,
+    "saved_journals_and_progress_preserved": true
+  },
+  "updated_legacy_integration_test": "assert unsolicited profession mission pages are ignored after both native city arrivals",
+  "all_old_release_archives_preserved": true,
+  "known_isolated_magicsea_not_claimed_rescued": true,
+  "bot_suite": {
+    "tests": 1280,
+    "seconds": 97.659,
+    "passed": true,
+    "includes_real_socket_integrations": true
+  }
+}

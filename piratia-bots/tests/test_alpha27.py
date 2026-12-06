@@ -59,7 +59,7 @@ class RemoteProfessionTests(unittest.TestCase):
             self.assertEqual(policy.travel.target,'darkblue' if first==2 else 'magicsea')
             self.assertEqual(quest.requests,0)
 
-    def test_hunt_router_transfers_to_both_cities_and_accepts_local_promotion(self):
+    def test_hunt_router_ignores_old_profession_missions_after_map_arrival(self):
         for first,destination,label,mission in ((2,'darkblue','Icicle City',59),(5,'magicsea','Shaitan City',60)):
             with self.subTest(first=first), tempfile.TemporaryDirectory() as data_dir:
                 clock=[100.0]
@@ -85,25 +85,15 @@ class RemoteProfessionTests(unittest.TestCase):
                     clock[0]+=1
                     step[0]+=1
                     policy=captured[0]
-                    if step[0]==1:
-                        clock[0]+=3
-                        w=policy.world
-                        w.entities[77]=Entity(11,77,177,2,0,*TELEPORTERS['garner'],40)
-                        return 828,b'\x00'
-                    if step[0]==2:return 802,menu(77,['Other destination','Go to '+label+'!'],18)
-                    if step[0]==3:return 802,menu(77,['Cancel','Teleport'],7)
-                    if step[0]==4:
-                        target=Adventure(policy.world,Mock(),role=chosen)
-                        # Coordinates are audited regional guide positions.
+                    if step[0]==1:return 828,b'\x00'
+                    if step[0]==2:
                         point=(131577,50700) if first==2 else (87614,357250)
                         return 516,enter_city(destination,point)
-                    if step[0]==5:
-                        q=policy.adventure
-                        policy.world.entities[88]=Entity(11,88,188,2,0,*q.npcs['senna'],40)
-                        return 828,b'\x00'
-                    if step[0]==6:return 802,offers(88,[(chosen['promotion'],1)])
-                    if step[0]==7:return 827,page(88,chosen['promotion'])
-                    if step[0]==8:return 832,struct.pack('>HB',mission,0)
+                    if step[0]==3:
+                        policy.world.entities[88]=Entity(11,88,188,2,0,*policy.world.own.position,40)
+                        return 802,offers(88,[(chosen['promotion'],1)])
+                    if step[0]==4:return 827,page(88,chosen['promotion'])
+                    if step[0]==5:return 832,struct.pack('>HB',mission,0)
                     stop.set()
                     raise TimeoutError()
                 client.wire.receive.side_effect=receive
@@ -113,13 +103,18 @@ class RemoteProfessionTests(unittest.TestCase):
                          bot_name='Bot00000001',adventure_mode=True,role_store=store,tactic='farm')
                 policy=captured[0]
                 self.assertEqual(policy.world.map,destination)
-                self.assertEqual(policy.travel.arrivals,1)
-                self.assertTrue(policy.adventure.profession_local)
-                self.assertEqual(policy.adventure.active(),mission)
-                self.assertEqual(policy.adventure.accepted,1)
+                self.assertEqual(policy.travel.arrivals,0)
+                self.assertIsNone(policy.adventure)
+                self.assertIsNone(policy.career)
+                self.assertIsNone(policy.story)
+                self.assertFalse(report.result['quest_policy']['enabled'])
                 self.assertEqual(policy.world.own.values[4],0)
-                client.wire.send.assert_any_call(301,function_request(77,18,1))
-                client.wire.send.assert_any_call(301,function_request(77,7,1))
+                store.rebalance_novice.assert_not_called()
+                from adventure import select_request,commit_request
+                sent=[call.args for call in client.wire.send.call_args_list]
+                self.assertNotIn((301,select_request(88,0)),sent)
+                self.assertNotIn((301,commit_request(88,6)),sent)
+                self.assertNotIn((301,commit_request(88,7)),sent)
 
     def test_missing_menu_reports_actual_labels_and_bounded_retry(self):
         world,policy,quest=base.ProfessionSchedulingTests().policy(2)

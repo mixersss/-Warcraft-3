@@ -27,16 +27,17 @@ class CityTravel:
         craft=getattr(policy,'crafting',None)
         if craft and craft.due(craft.clock) and (craft.goals or craft.op):return 'garner'
         if 1<=level<=3:return 'garner'
-        if job==0 and level>=9:return TRAINER_MAP[self.role['first_job']]
+        quests=getattr(policy,'quests_enabled',True)
+        if job==0 and level>=9:return TRAINER_MAP[self.role['first_job']] if quests else 'garner'
         career=getattr(policy,'career',None)
-        if career and career.eligible() and (not career.active() or career.quest.get('talk')):
+        if quests and career and career.eligible() and (not career.active() or career.quest.get('talk')):
             return career.quest['map']
         town=getattr(policy,'town',None)
         plan=getattr(town,'supply_plan',None)
         if plan:return plan['map']
         story=getattr(policy,'story',None)
         wanted=getattr(policy,'wants_story',None)
-        if story and wanted and wanted():return story.quest['map']
+        if quests and story and wanted and wanted():return story.quest['map']
         return w.map if getattr(policy,"solo_progression",False) else self.home_city
     def starter_trip(self):return 1<=self.world.own.values.get(0,0)<=3 and self.world.map!='garner'
     def needs_funds(self):

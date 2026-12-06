@@ -22,7 +22,7 @@ from headless import Client, Report, ServerError
 from escape_plan import RecoveryResync
 
 ROOT = Path(__file__).resolve().parents[1]
-BOT_VERSION = 'AutoAccountsAlpha106'
+BOT_VERSION = 'AutoAccountsAlpha107'
 LOGIN_STAGGER_SECONDS = 1.0
 
 
@@ -155,7 +155,7 @@ def _run_bot_once(index, bot, port, seconds, stop, report_dir, mode='idle', navi
             nav = navigation or Regions(ROOT/'assets')
             from roles import RoleStore
             from coordination import tactic_for
-            selected_tactic=tactic_for(index,mode)
+            selected_tactic='farm' # All classes now come from owner NPC services.
             print(f'Бот {index}: тактика '+{'quests':'задания и профессия','farm':'фарм и профессия','hybrid':'чередование заданий и фарма'}[selected_tactic])
             hunt(client, seconds, stop, report, nav, lambda text: print(f'Бот {index}: {text}'),
                  bot_name=bot['character'], chat_budget=chat_budget, adventure_mode=True,
