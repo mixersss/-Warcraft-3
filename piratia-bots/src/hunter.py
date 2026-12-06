@@ -2535,12 +2535,16 @@ def _hunt(client, seconds, stop, report, navigation, tell, bot_name, chat_budget
         if policy.direct_trade:
             policy.direct_trade.notify=lambda name,text,now:chat_adapter.enqueue(chat_adapter.quote_scopes.get(name.casefold(),'private'),name,text,now)
 
+    periodic_report_path=Path(__file__).resolve().parents[1]/f'bot-report-{bot_index:02d}.json'
     def snapshot(now):
+        part_started=time.monotonic()
         if observations:
             policy.region=region_for(world.map)
             if bot_index:observations.save(now)
         policy.learning.save(now)
         if policy.market and policy.market.catalog.prices:policy.market.catalog.prices.save()
+        think_stats['snapshot_maintenance_seconds']=think_stats.get('snapshot_maintenance_seconds',0)+time.monotonic()-part_started
+        part_started=time.monotonic()
         report.result['decision_loop']=dict(think_stats)
         report.result['fleet_coordination']={
             'combat_reservation_deferrals':getattr(policy.coordination,'lock_deferrals',0),
@@ -2579,7 +2583,10 @@ def _hunt(client, seconds, stop, report, navigation, tell, bot_name, chat_budget
             if feature:report.result[key]=feature.summary()
         if policy.skills:report.result['skills']=policy.skills.summary()
         if policy.adventure:report.result['adventure']=policy.adventure.summary()
-        report.write(Path(__file__).resolve().parents[1]/f'bot-report-{bot_index:02d}.json')
+        think_stats['snapshot_summary_seconds']=think_stats.get('snapshot_summary_seconds',0)+time.monotonic()-part_started
+        part_started=time.monotonic()
+        report.write(periodic_report_path,asynchronous=True)
+        think_stats['snapshot_enqueue_seconds']=think_stats.get('snapshot_enqueue_seconds',0)+time.monotonic()-part_started
         if fleet:
             values=world.own.values
             xp=policy.learning.summary()
@@ -2864,7 +2871,7 @@ def _hunt(client, seconds, stop, report, navigation, tell, bot_name, chat_budget
                 snapshot(now)
                 think_stats['snapshot_wall_seconds']=think_stats.get('snapshot_wall_seconds',0)+time.monotonic()-snapshot_wall
                 think_stats['snapshot_cpu_seconds']=think_stats.get('snapshot_cpu_seconds',0)+time.thread_time()-snapshot_cpu
-                next_snapshot=now+15
+                next_snapshot=time.monotonic()+15
             if time.monotonic()-client.wire.last_send > 2:
                 client.wire.heartbeat()
     finally:

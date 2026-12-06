@@ -22,7 +22,7 @@ from headless import Client, Report, ServerError
 from escape_plan import RecoveryResync
 
 ROOT = Path(__file__).resolve().parents[1]
-BOT_VERSION = 'AutoAccountsAlpha109'
+BOT_VERSION = 'AutoAccountsAlpha110'
 LOGIN_STAGGER_SECONDS = 1.0
 
 
@@ -370,19 +370,19 @@ def main():
                                                ROOT, args.mode, navigation, chat_budget, fleet))
                     launch_pacer.submitted()
                     if time.monotonic()>=next_launch_status:
-                        status=fleet.write()
+                        status=fleet.write(asynchronous=True)
                         setup_report.stage('launching_bots')
                         setup_report.result.update(submitted_bots=len(futures),connected_bots=status['connected'],peak_connected=status['peak_connected'])
                         setup_report.result['launch_pacing'].update(launch_pacer.summary())
-                        setup_report.write(report_path)
+                        setup_report.write(report_path,asynchronous=True)
                         next_launch_status=time.monotonic()+15
                 remaining=set(futures)
                 while remaining:
                     _,remaining=concurrent.futures.wait(remaining,timeout=30)
-                    status=fleet.write()
+                    status=fleet.write(asynchronous=True)
                     setup_report.stage('running')
                     setup_report.result.update(connected_bots=status['connected'],peak_connected=status['peak_connected'])
-                    setup_report.write(report_path)
+                    setup_report.write(report_path,asynchronous=True)
                     print(f"В мире: {status['connected']}/{args.count}; города: {status['cities']}")
                 results = [future.result() for future in futures]
             except KeyboardInterrupt:

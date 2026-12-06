@@ -1,0 +1,27 @@
+{
+  "artifact": "Piratia-Alpha110-Complete.zip",
+  "sha256": "383976ebfe8d8e839147f05caa7d45e9c27eb1a395dc0b0d356e88071bb86b50",
+  "zip_crc_passed": true,
+  "runtime_files_matching_source": 119,
+  "prior_runtime_files_unchanged": 114,
+  "server_payload_files_unchanged": 113,
+  "asset_files_unchanged": 65,
+  "private_data_included": false,
+  "all_600_saved_bots_preserved": true,
+  "quests_disabled": true,
+  "server_or_client_install_required": false,
+  "tests": {
+    "total": 1317,
+    "new_regressions": 12,
+    "seconds": 99.384,
+    "passed": true,
+    "hunter_continues_while_diagnostic_disk_blocked": true,
+    "bounded_queue_with_600_reports": true,
+    "final_generation_order_verified": true
+  },
+  "baseline_reports": 405,
+  "baseline_partial_launch": true,
+  "baseline_median_snapshot_session_share": 0.8314576721682247,
+  "exact_windows_snapshot_suboperation_not_measured": true,
+  "live_windows_validation": false
+}

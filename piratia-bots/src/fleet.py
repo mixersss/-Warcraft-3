@@ -39,9 +39,11 @@ class Fleet:
                     or (r.get('level')==r.get('start_level') and (r.get('experience') or 0)>(r.get('start_experience') or 0)) for r in active),
                 'target_jobs':dict(Counter(r.get('target_job',0) for r in active)), 'bots':rows}
 
-    def write(self):
+    def write(self,asynchronous=False):
         data=self.snapshot()
-        from diagnostic_io import write_snapshot
+        from diagnostic_io import write_final_snapshot,diagnostic_writer
         data['diagnostic_write_failures']=self.write_errors
-        if not write_snapshot(self.path,data):self.write_errors+=1
+        if asynchronous:written=diagnostic_writer().submit(self.path,data)
+        else:written=write_final_snapshot(self.path,data)
+        if not written:self.write_errors+=1
         return data

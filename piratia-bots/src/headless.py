@@ -52,13 +52,18 @@ class Report:
         if len(events) < 1000:
             events.append({'direction': direction, 'command': command, 'bytes': length})
 
-    def write(self, path):
-        from diagnostic_io import write_snapshot
+    def write(self, path, asynchronous=False):
+        from diagnostic_io import write_final_snapshot,diagnostic_writer
         with self.lock:
             self.result['recent_events']=list(self.recent)
             self.result['time_utc'] = datetime.now(timezone.utc).isoformat()
             data=dict(self.result,events=list(self.result['events']),recent_events=list(self.recent))
-        if not write_snapshot(path,data):
+        if asynchronous:
+            writer=diagnostic_writer()
+            data['diagnostic_io']=writer.summary()
+            written=writer.submit(path,data)
+        else:written=write_final_snapshot(path,data)
+        if not written:
             self.result['diagnostic_write_failures']=self.result.get('diagnostic_write_failures',0)+1
             return False
         return True
