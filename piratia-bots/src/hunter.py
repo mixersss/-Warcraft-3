@@ -2597,6 +2597,7 @@ def _hunt(client, seconds, stop, report, navigation, tell, bot_name, chat_budget
         part_started=time.monotonic()
         report.write(periodic_report_path,asynchronous=True)
         think_stats['snapshot_enqueue_seconds']=think_stats.get('snapshot_enqueue_seconds',0)+time.monotonic()-part_started
+        part_started=time.monotonic()
         if fleet:
             values=world.own.values
             xp=policy.learning.summary()
@@ -2608,6 +2609,7 @@ def _hunt(client, seconds, stop, report, navigation, tell, bot_name, chat_budget
                          start_level=progression.start_level,hunt_style=policy.learning.profile[0],farm_models=sorted(policy.planned_models()),
                          quests=policy.adventure.delivered if policy.adventure else 0,
                          target_job=role['target_job'] if role else 0)
+        think_stats['snapshot_population_update_seconds']=think_stats.get('snapshot_population_update_seconds',0)+time.monotonic()-part_started
 
     from xp_diagnostics import XPDiagnostics
     xp_diagnostics=XPDiagnostics()

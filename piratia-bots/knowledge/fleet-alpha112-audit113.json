@@ -1,0 +1,44 @@
+{
+  "source_version": "AutoAccountsAlpha112",
+  "reports": 54,
+  "partial_population_snapshot": true,
+  "reported_connected": 426,
+  "requested": 600,
+  "reported_with_progress_this_session": 93,
+  "median_session_seconds": 143.7396804500313,
+  "median_decision_count": 29.5,
+  "median_snapshot_wall_seconds": 106.11030579998624,
+  "median_snapshot_enqueue_seconds": 0.001270049950107932,
+  "median_maximum_decision_gap_seconds": 56.04070574999787,
+  "exact_windows_lock_schedule_not_recoverable": true,
+  "state_counts": {
+    "маршрут отправлен": 3,
+    "идёт на городское место торговли": 3,
+    "Получает профессию": 3,
+    "покупки у городского торговца": 11,
+    "выбирает известный лагерь": 18,
+    "Переход к точке прокачки: Andes Forest Haven": 1,
+    "продолжает бой: ожидает следующий серверный удар": 1,
+    "Получает первое боевое заклинание своего класса": 2,
+    "Переход к точке прокачки: Island Teleporter - Silvius": 1,
+    "смотрит городские ларьки": 3,
+    "забирает товар из банка": 1,
+    "планирует безопасный маршрут; продолжает принимать сеть": 2,
+    "боевой навык перезаряжается": 1,
+    "восстанавливает HP сидя": 1,
+    "нет свободного проверенного маршрута; повторный поиск": 1,
+    "Переход к точке прокачки: Argent Teleporter - Jovial": 1,
+    "развивает у феи только STA": 1
+  },
+  "chaldea": {
+    "map": "garner",
+    "birthplace_cm": [
+      63300,
+      210000
+    ],
+    "nearby_verified_level49_model": 503,
+    "existing_thundoria_ticket": 3048,
+    "all_four_landings_have_same_land_level49_camp_within_60000_cm": true
+  },
+  "live_windows_113_verified": false
+}

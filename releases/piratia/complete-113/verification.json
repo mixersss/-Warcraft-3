@@ -1,0 +1,27 @@
+{
+  "artifact": "Piratia-Alpha113-Complete.zip",
+  "sha256": "e3bded6120e51ea2ef92020c4a6a4d17d384c19a0c7b60fb4ef69759731cb860",
+  "zip_crc_passed": true,
+  "runtime_files_matching_source": 119,
+  "prior_runtime_files_unchanged": 114,
+  "server_payload_files_unchanged": 113,
+  "asset_files_unchanged": 65,
+  "private_data_included": false,
+  "all_600_saved_bots_preserved": true,
+  "quests_disabled": true,
+  "server_or_client_install_required": false,
+  "tests": {
+    "total": 1360,
+    "new_regressions": 10,
+    "seconds": 104.081,
+    "passed": true,
+    "held_population_lock_does_not_block_hunter_or_launch_status": true,
+    "600_pending_rows_coalesce_and_drain": true,
+    "all_four_thundoria_landings_have_verified_chaldea_area_camp": true,
+    "land_component_and_combat_checks_preserved": true
+  },
+  "baseline_report_count": 54,
+  "baseline_reported_connected": 426,
+  "exact_windows_lock_schedule_not_measured": true,
+  "live_windows_validation": false
+}

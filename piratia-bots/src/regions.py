@@ -180,18 +180,18 @@ class Regions:
         return {model:options[0][0] for model,options in self.hunting_arrival_camps(map_name,arrival).items()}
 
     @staticmethod
-    def distinct_arrival_points(arrival,points):
+    def distinct_arrival_points(arrival,points,radius=25000):
         options=[]
         for distance,point in sorted((math.dist(arrival,p),tuple(p)) for p in points):
-            if distance>25000 or (options and distance>options[0][0]+4500):break
+            if distance>radius or (options and distance>options[0][0]+4500):break
             if all(math.dist(point,previous)>=2500 for _,previous in options):
                 options.append((distance,point))
                 if len(options)==3:break
         return tuple(options)
 
-    def hunting_arrival_camps(self,map_name,arrival):
+    def hunting_arrival_camps(self,map_name,arrival,radius=25000):
         if self.abandoned_mine_one(map_name,arrival):return {}
-        sites=self._source_arrival_camps(map_name,arrival)
+        sites=self._source_arrival_camps(map_name,arrival,radius)
         observations=self.hunt_observations.points(map_name)
         if not observations:
             return sites
@@ -205,12 +205,15 @@ class Regions:
             if not mob or mob['territory']!=0:
                 continue
             verified=[p for p in points if nav.land_component(p)==component and nav.combat_allowed(p)]
-            options=self.distinct_arrival_points(arrival,[*(p for _,p in merged.get(model,())),*verified])
+            options=self.distinct_arrival_points(arrival,[*(p for _,p in merged.get(model,())),*verified],radius)
             if options:merged[model]=options
         return merged
 
+    def hunting_extended_arrival_camps(self,map_name,arrival):
+        return self.hunting_arrival_camps(map_name,arrival,radius=60000)
+
     @lru_cache(maxsize=512)
-    def _source_arrival_camps(self,map_name,arrival):
+    def _source_arrival_camps(self,map_name,arrival,radius=25000):
         """Known camps on the same land component as a native arrival."""
         region=self.get(map_name)
         if not region:return {}
@@ -227,7 +230,7 @@ class Regions:
         for identity,farm in region['farms'].items():
             if farm.get('conditional_only'):continue
             options=self.distinct_arrival_points(arrival,(p for p in farm['points']
-                         if nav.land_component(p)==component and nav.combat_allowed(p)))
+                         if nav.land_component(p)==component and nav.combat_allowed(p)),radius)
             if options:sites[int(identity)]=options
         return sites
 

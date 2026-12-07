@@ -195,6 +195,8 @@ class HuntTravel:
   w=self.world;rows=[];landings={}
   if not returning:self.hunt_options=[]
   level=w.own.values.get(0,1)
+  arrival_camps=(getattr(self.regions,'hunting_extended_arrival_camps',self.regions.hunting_arrival_camps)
+                 if level>=40 else self.regions.hunting_arrival_camps)
   origin=policy.position(now);rates={}
   def rate(model):
    if model not in rates:rates[model]=self.rate(model,policy,now)
@@ -226,7 +228,7 @@ class HuntTravel:
    approach=(math.dist(origin,route.get('position',origin))
              +route.get('shopping_distance',0))/250
    key=route['to_map'],tuple(route['arrival_cm'])
-   if key not in landings:landings[key]=self.regions.hunting_arrival_camps(*key)
+   if key not in landings:landings[key]=arrival_camps(*key)
    for model,points in landings[key].items():
     score=rate(model)
     if not score:continue
@@ -252,7 +254,7 @@ class HuntTravel:
    sites=[]
    for point in arrivals:
     key=route['to_map'],tuple(point)
-    if key not in landings:landings[key]=self.regions.hunting_arrival_camps(*key)
+    if key not in landings:landings[key]=arrival_camps(*key)
     sites.append(landings[key])
    if not all(model in site for site in sites):continue
    if alternative_to:
