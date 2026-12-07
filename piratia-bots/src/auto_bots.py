@@ -22,7 +22,7 @@ from headless import Client, Report, ServerError
 from escape_plan import RecoveryResync
 
 ROOT = Path(__file__).resolve().parents[1]
-BOT_VERSION = 'AutoAccountsAlpha114'
+BOT_VERSION = 'AutoAccountsAlpha115'
 LOGIN_STAGGER_SECONDS = 1.0
 
 
@@ -349,6 +349,8 @@ def main():
         from spawn_sources import refresh_local_spawns
         setup_report.result['spawn_sources']=refresh_local_spawns(ROOT/'assets',data)
         navigation = Regions(ROOT/'assets',population_count=args.count)
+        print('Заранее загружаю проверенные карты, чтобы входящие боты не ждали общего загрузчика…')
+        setup_report.result['navigation_warmup']=navigation.warm_navigation()
         setup_report.result['owner_shop_knowledge_ready']=bool(navigation.life.owner_shops and navigation.life.owner_shops.get('fresh_fairies') and navigation.life.owner_shops.get('catalog_revision',0)>=48)
         if not setup_report.result['owner_shop_knowledge_ready']:
             print('Новые магазины не подключены к ботам: останови ботов и запусти RESTORE-BOT-SHOPS.cmd. Если патч не установлен — INSTALL-SERVER-SHOPS.cmd.')
@@ -367,6 +369,10 @@ def main():
         try:
             futures = []
             try:
+                from launch_pacing import prewarm_workers
+                print(f'Подготавливаю рабочие потоки для {len(bots)} ботов до начала входа…')
+                setup_report.result['worker_pool_warmup']=prewarm_workers(pool,len(bots),stop)
+                launch_pacer=LaunchPacer(LOGIN_STAGGER_SECONDS)
                 for index, bot in enumerate(bots, 1):
                     if not launch_pacer.wait(stop):
                         break

@@ -130,7 +130,8 @@ class HuntTravel:
   return tuple(merged.items())
  def rate(self,model,policy,now):
   w=self.world;own=w.own;mob=self.knowledge.get(model);level=own.values.get(0,1)
-  if (not mob or mob.get('territory',0)!=0 or not max(1,level-PREFERRED_LEVEL_GAP)<=mob['level']<=level+MAX_HUNT_LEVEL_ABOVE
+  floor=min(max(1,level-PREFERRED_LEVEL_GAP),getattr(policy,'minimum_xp_mob_level',lambda n:max(1,level-PREFERRED_LEVEL_GAP))(now))
+  if (not mob or mob.get('territory',0)!=0 or not floor<=mob['level']<=level+MAX_HUNT_LEVEL_ABOVE
       or mob['hp']>own.values.get(31,1)*4
       or policy.learning.blocked(model,now) or policy.learning.dangerous(model,now)):return 0
   project=getattr(policy.learning,'projection',None)

@@ -280,8 +280,8 @@ class Regions:
 
     def nav(self,name):
         if name not in self.navigation and name in self.map_catalog:
-            # Additional verified maps load only after an actual map entry.
-            # Their geometry does not imply a verified dungeon quest or teleport.
+            # Geometry may be preloaded for strategic planning. It does not
+            # imply an actual map entry, verified dungeon quest or teleport.
             with self.navigation_lock:
                 if name not in self.navigation:
                     filename=self.map_catalog[name]['navigation']
@@ -290,6 +290,14 @@ class Regions:
                     self.navigation[name]=nav
         if name not in self.navigation:raise ValueError('Нет проверенной навигации для карты '+name)
         return self.navigation[name]
+
+    def warm_navigation(self):
+        """Read verified geometry before AI threads enter shared map loading."""
+        for name in self.map_catalog:
+            self.nav(name)
+            if self.full_regions:self.get(name)
+        return {'verified_maps_loaded':len(self.navigation),'verified_regions_loaded':len(self.data),
+                'world_position_changed':False}
 
 
 def birthplace_for(first_job):

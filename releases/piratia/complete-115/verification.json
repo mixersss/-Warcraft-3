@@ -1,0 +1,49 @@
+{
+  "artifact": "Piratia-Alpha115-Complete.zip",
+  "sha256": "109c30cea98a957a82feb22b8b2ad3e1792a174507eff5674d7a525b8d9a8fb8",
+  "zip_crc_passed": true,
+  "runtime_files_matching_source": 119,
+  "prior_runtime_files_unchanged": 114,
+  "server_payload_files_unchanged": 113,
+  "asset_files_unchanged": 65,
+  "private_data_included": false,
+  "all_600_saved_bots_preserved": true,
+  "quests_disabled": true,
+  "server_or_client_install_required": false,
+  "strategic_search_scope": "whole_reachable_land_component",
+  "native_visibility_unchanged": true,
+  "graph_budget_preserved": {
+    "states": 64,
+    "transitions": 5
+  },
+  "live_windows_validation": false,
+  "tower_level86_replay": {
+    "local_floor": 77,
+    "old_travel_floor": 81,
+    "ticket": 3071,
+    "map": "lonetower",
+    "safe_models": [
+      553,
+      554,
+      559
+    ],
+    "no_native_arrival_fabricated": true
+  },
+  "startup_warmup_before_logins": [
+    "worker_pool",
+    "verified_geometry",
+    "verified_farm_tables"
+  ],
+  "tests": {
+    "total": 1382,
+    "new_regressions": 12,
+    "seconds": 103.166,
+    "passed": true,
+    "worker_warmup_and_failure_release": true,
+    "all_600_slots_preserved": true,
+    "tower_floor5_native_ticket_plan": true,
+    "shared_local_and_travel_floor": true,
+    "conditional_spawns_and_danger_still_rejected": true,
+    "verified_maps_preload_without_world_actions": true
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "source": "owner supplied Alpha114 archive; local diagnostic extraction only",
+  "reports": 263,
+  "report_indices_range": [
+    178,
+    444
+  ],
+  "actor_clarification": {
+    "requested_actor_level": 86,
+    "actor_index": 212,
+    "actor_index86_is_different": true
+  },
+  "population_snapshot": {
+    "requested": 600,
+    "connected": 528,
+    "with_progress_this_session": 212
+  },
+  "partial_snapshot_not_controlled_benchmark": true,
+  "median_session_seconds": 571.885,
+  "max_session_seconds": 849.6,
+  "median_seconds_without_xp": 431.009,
+  "max_seconds_without_xp": 844.49,
+  "median_net_xp": 0,
+  "max_net_xp": 682468,
+  "median_max_decision_gap_seconds": 14.305,
+  "max_decision_gap_seconds": 36.827,
+  "median_snapshot_population_update_seconds": 0.002566,
+  "max_snapshot_population_update_seconds": 0.495,
+  "confirmed_planning_defect": {
+    "actor_level": 86,
+    "existing_local_fallback_floor": 77,
+    "old_travel_floor": 81,
+    "fixed_by_sharing_existing_local_floor": true,
+    "tower_ticket_replay": 3071,
+    "arrival_cm": [
+      48300,
+      12100
+    ],
+    "safe_candidates": [
+      553,
+      554,
+      559
+    ],
+    "native_arrival_or_xp_not_simulated": true
+  },
+  "abaddon_verified_ordinary_farms": 0,
+  "startup_work_moved_before_native_logins": [
+    "bounded_worker_pool_creation",
+    "verified_navigation_loading",
+    "verified_farm_table_loading"
+  ],
+  "live_windows_throughput_measured": false,
+  "raw_reports_or_account_data_included": false
+}

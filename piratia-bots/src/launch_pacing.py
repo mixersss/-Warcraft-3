@@ -25,3 +25,21 @@ class LaunchPacer:
                 'scheduling':'absolute_slots_bounded_catchup','submitted':self.count,
                 'elapsed_seconds':round(now-self.started,1),
                 'launch_lag_seconds':round(max(0,now-self.started-max(0,self.count-1)*self.interval),1)}
+
+
+def prewarm_workers(pool,count,stop):
+    """Create the full bounded worker pool before hundreds of AI loops contend.
+
+    ThreadPoolExecutor.submit starts lazy threads synchronously. Doing so while
+    400+ actors and reader threads are running can stall the launch thread.
+    No account, socket, game state or packet is touched by these placeholders.
+    """
+    import threading
+    release=threading.Event();started=time.monotonic();submitted=0
+    try:
+        for _ in range(count):
+            if stop.is_set():break
+            pool.submit(release.wait);submitted+=1
+    finally:release.set()
+    return {'prestarted_workers':submitted,'elapsed_seconds':round(time.monotonic()-started,3),
+            'native_logins_started_by_warmup':0}

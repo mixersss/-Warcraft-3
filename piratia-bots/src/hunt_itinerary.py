@@ -28,12 +28,12 @@ class HuntItinerary:
                      self.component(name,tuple(e['position']))==component)
 
     @lru_cache(maxsize=256)
-    def camps(self,name,component,level):
+    def camps(self,name,component,level,floor=None):
         region=self.regions.get(name)
         if not region:return ()
         result=[]
         for key,farm in region['farms'].items():
-            if farm.get('conditional_only') or not level-5<=farm['level']<=level+3:continue
+            if farm.get('conditional_only') or not (level-5 if floor is None else floor)<=farm['level']<=level+3:continue
             points=tuple(tuple(p) for p in farm['points'] if self.component(name,tuple(p))==component
                          and getattr(self.regions.nav(name),'combat_allowed',lambda p:True)(p))
             if points:result.append((int(key),points))
@@ -43,6 +43,7 @@ class HuntItinerary:
         own=travel.world.own;level=own.values.get(0,1)
         if level<40:return None
         speed=max(100,own.values.get(44,480));cash=own.values.get(8,0)
+        floor=min(max(1,level-5),getattr(policy,'minimum_xp_mob_level',lambda n:max(1,level-5))(now))
         origin=policy.position(now);origin_component=self.component(travel.world.map,tuple(origin))
         target=getattr(travel,'journey',None)
         if target and now>=target['expires']:travel.journey=None;target=None
@@ -69,7 +70,7 @@ class HuntItinerary:
             if best.get(state,math.inf)<=cost:continue
             best[state]=cost;visits+=1
             if self.regions.get(name):
-                for key,source_points in self.camps(name,component,level):
+                for key,source_points in self.camps(name,component,level,floor):
                     if target and (name,key)!=(target['map'],target['model']):continue
                     if key not in rates:rates[key]=travel.rate(key,policy,now)
                     rate=rates[key]
