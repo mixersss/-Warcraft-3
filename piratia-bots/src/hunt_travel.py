@@ -208,7 +208,13 @@ class HuntTravel:
     mine_door=(route['kind']=='event' and 'Mine' in route['name']
                and 'eastgoaf' in (route['map'],route['to_map'])
                and math.dist(w.own.position,route['position'])<=8000)
-    if not self.count(4602) or not (ready_ticket or nearby_portal or mine_door):continue
+    if not (ready_ticket or nearby_portal or mine_door):continue
+    # routes() has already verified a reachable current-map ticket seller.
+    # A missing return ticket is a paid purchase goal, not a reason to walk
+    # across the continent before even considering the nearby portal.
+    if not self.count(4602):
+     price=self.life.prices.get(4602,0)
+     if price<=0 or w.own.values.get(8,0)<price+route['fare']+2000:continue
    if returning:
     argents=self.data['birthplaces'].get('Argent City',{}).get('points',[])
     if route['to_map']!='garner' or not any(math.dist(route['arrival_cm'],p)<3000 for p in argents):continue
@@ -251,7 +257,8 @@ class HuntTravel:
    if alternative_to:
     speed=max(100,w.own.values.get(44,480))
     approach=math.dist(w.own.position,route.get('position',w.own.position))
-    via=(approach+max(site[model][0][0] for site in sites))*1.5/speed+20
+    shopping=route.get('shopping_distance',0)
+    via=(approach+max(site[model][0][0] for site in sites)+shopping*2)*1.5/speed+20
     if via+30>=math.dist(w.own.position,alternative_to)/speed:continue
    landing_camps=[(arrival,[point for _,point in site[model]]) for arrival,site in zip(arrivals,sites)]
    choices.append((score,dict(route,landing_camps=landing_camps),model))

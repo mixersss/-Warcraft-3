@@ -54,14 +54,19 @@ class Report:
 
     def write(self, path, asynchronous=False):
         from diagnostic_io import write_final_snapshot,diagnostic_writer
-        with self.lock:
+        if not self.lock.acquire(blocking=not asynchronous):
+            self.result['diagnostic_capture_deferrals']=self.result.get('diagnostic_capture_deferrals',0)+1
+            return False
+        try:
             self.result['recent_events']=list(self.recent)
             self.result['time_utc'] = datetime.now(timezone.utc).isoformat()
             data=dict(self.result,events=list(self.result['events']),recent_events=list(self.recent))
+        finally:self.lock.release()
         if asynchronous:
-            writer=diagnostic_writer()
-            data['diagnostic_io']=writer.summary()
-            written=writer.submit(path,data)
+            writer=diagnostic_writer(nonblocking=True)
+            if writer is None:return False
+            data['diagnostic_io']=writer.summary(nonblocking=True)
+            written=writer.submit(path,data,nonblocking=True)
         else:written=write_final_snapshot(path,data)
         if not written:
             self.result['diagnostic_write_failures']=self.result.get('diagnostic_write_failures',0)+1

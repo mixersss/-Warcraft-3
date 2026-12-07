@@ -43,7 +43,9 @@ class Fleet:
         data=self.snapshot()
         from diagnostic_io import write_final_snapshot,diagnostic_writer
         data['diagnostic_write_failures']=self.write_errors
-        if asynchronous:written=diagnostic_writer().submit(self.path,data)
+        if asynchronous:
+            writer=diagnostic_writer(nonblocking=True)
+            written=bool(writer and writer.submit(self.path,data,nonblocking=True))
         else:written=write_final_snapshot(self.path,data)
         if not written:self.write_errors+=1
         return data

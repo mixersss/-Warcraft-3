@@ -22,7 +22,7 @@ from headless import Client, Report, ServerError
 from escape_plan import RecoveryResync
 
 ROOT = Path(__file__).resolve().parents[1]
-BOT_VERSION = 'AutoAccountsAlpha110'
+BOT_VERSION = 'AutoAccountsAlpha111'
 LOGIN_STAGGER_SECONDS = 1.0
 
 
@@ -197,7 +197,9 @@ def _run_bot_once(index, bot, port, seconds, stop, report_dir, mode='idle', navi
             sock.close()
         if fleet:fleet.update(index,connected=False,state=report.result.get('stage','finished'))
         report.result['session_elapsed_seconds']=round(time.monotonic()-started,2)
-        report.write(report_dir / f'bot-report-{index:02d}.json')
+        # A diagnostic file must not delay the next legitimate reconnect.
+        # Explicit completion/shutdown still writes its final report normally.
+        report.write(report_dir / f'bot-report-{index:02d}.json',asynchronous=not succeeded and not stop.is_set())
     return succeeded,report.result
 
 
@@ -354,6 +356,8 @@ def main():
         from fleet import Fleet
         fleet=Fleet(args.count,ROOT/'population-status.json')
         fleet.write()
+        from diagnostic_io import diagnostic_writer
+        diagnostic_writer() # Start the bounded writers before any AI workers.
         pool = concurrent.futures.ThreadPoolExecutor(max_workers=args.count)
         from launch_pacing import LaunchPacer
         launch_pacer=LaunchPacer(LOGIN_STAGGER_SECONDS)

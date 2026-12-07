@@ -31,15 +31,18 @@ class DiagnosticWriter:
         self.write=write;self.cv=threading.Condition();self.pending=collections.OrderedDict()
         self.locks={};self.revisions={};self.bytes=0;self.active=0
         self.written=0;self.failures=0;self.coalesced=0;self.rejected=0;self.stopping=False
+        self.contention_deferrals=0;self.last_summary={'status_deferred':True,'worker_limit':workers,'game_state_saved_here':False}
         self.threads=[threading.Thread(target=self.run,name='piratia-diagnostics',daemon=True) for _ in range(workers)]
         for thread in self.threads:thread.start()
 
-    def submit(self,path,data):
+    def submit(self,path,data,nonblocking=False):
         # Freeze on the AI thread; workers never traverse mutable World/Report
         # structures or inspect inventories while network events change them.
         frozen=json.dumps(data,ensure_ascii=False,separators=(',',':'))
         size=len(frozen.encode('utf8'));path=Path(path)
-        with self.cv:
+        if not self.cv.acquire(blocking=not nonblocking):
+            self.contention_deferrals+=1;return False
+        try:
             if self.stopping or (path not in self.locks and len(self.locks)>=self.max_paths):
                 self.rejected+=1;return False
             previous=self.pending.get(path)
@@ -49,6 +52,7 @@ class DiagnosticWriter:
             revision=self.revisions.get(path,0)+1;self.revisions[path]=revision
             if previous:self.bytes-=previous[2];self.coalesced+=1
             self.pending[path]=(revision,frozen,size);self.bytes+=size;self.cv.notify()
+        finally:self.cv.release()
         return True
 
     def run(self):
@@ -99,21 +103,30 @@ class DiagnosticWriter:
         for thread in self.threads:thread.join(max(0,deadline-time.monotonic()))
         return not any(thread.is_alive() for thread in self.threads)
 
-    def summary(self):
-        with self.cv:return {'queued_paths':len(self.pending),'queued_bytes':self.bytes,'active_writes':self.active,
+    def summary(self,nonblocking=False):
+        if not self.cv.acquire(blocking=not nonblocking):return dict(self.last_summary,status_deferred=True)
+        try:
+            status={'queued_paths':len(self.pending),'queued_bytes':self.bytes,'active_writes':self.active,
             'written':self.written,'failures':self.failures,'coalesced':self.coalesced,'rejected':self.rejected,
+            'contention_deferrals':self.contention_deferrals,
             'worker_limit':len(self.threads),'game_state_saved_here':False}
+            self.last_summary=status
+            return dict(status)
+        finally:self.cv.release()
 
 
 _writer=None
 _writer_lock=threading.Lock()
 
 
-def diagnostic_writer():
+def diagnostic_writer(nonblocking=False):
     global _writer
-    with _writer_lock:
+    if _writer is not None:return _writer
+    if not _writer_lock.acquire(blocking=not nonblocking):return None
+    try:
         if _writer is None:_writer=DiagnosticWriter()
         return _writer
+    finally:_writer_lock.release()
 
 
 def write_final_snapshot(path,data):
