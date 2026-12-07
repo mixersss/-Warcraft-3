@@ -182,7 +182,8 @@ class HuntTravel:
   if not entry or not self.same_land(policy,entry['position']):return None
   plan=dict(entry,kind='event',event_model=entry['model'],fare=0,returning=False,deep_mine=True)
   if self.blocked.get(self.route_key(plan),0)>now:return None
-  sites=self.regions.hunting_arrival_camps(w.map,tuple(plan['arrival_cm']))
+  camps=getattr(self.regions,'hunting_extended_arrival_camps',self.regions.hunting_arrival_camps)
+  sites=camps(w.map,tuple(plan['arrival_cm']))
   score,model=max(((self.rate(model,policy,now)/(1+points[0][0]/12000),model)
                    for model,points in sites.items()),default=(0,None))
   return dict(plan,model=model,landing_camps=[(plan['arrival_cm'],[point for _,point in sites[model]])]) if score>0 else None
@@ -195,8 +196,7 @@ class HuntTravel:
   w=self.world;rows=[];landings={}
   if not returning:self.hunt_options=[]
   level=w.own.values.get(0,1)
-  arrival_camps=(getattr(self.regions,'hunting_extended_arrival_camps',self.regions.hunting_arrival_camps)
-                 if level>=40 else self.regions.hunting_arrival_camps)
+  arrival_camps=getattr(self.regions,'hunting_extended_arrival_camps',self.regions.hunting_arrival_camps)
   origin=policy.position(now);rates={}
   def rate(model):
    if model not in rates:rates[model]=self.rate(model,policy,now)

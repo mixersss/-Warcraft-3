@@ -1,0 +1,31 @@
+{
+  "artifact": "Piratia-Alpha114-Complete.zip",
+  "sha256": "8c269a035e6677f8e132bede50ca25a3a047da575ed65bc9ace4333ffece67cc",
+  "zip_crc_passed": true,
+  "runtime_files_matching_source": 119,
+  "prior_runtime_files_unchanged": 115,
+  "server_payload_files_unchanged": 113,
+  "asset_files_unchanged": 65,
+  "private_data_included": false,
+  "all_600_saved_bots_preserved": true,
+  "quests_disabled": true,
+  "server_or_client_install_required": false,
+  "strategic_search_scope": "whole_reachable_land_component",
+  "native_visibility_unchanged": true,
+  "graph_budget_preserved": {
+    "states": 64,
+    "transitions": 5
+  },
+  "live_windows_validation": false,
+  "tests": {
+    "total": 1370,
+    "new_regressions": 10,
+    "seconds": 95.993,
+    "passed": true,
+    "far_known_species_retained": true,
+    "land_component_and_combat_checks_preserved": true,
+    "long_final_and_intermediate_walks_considered": true,
+    "distinct_arrivals_ranked_by_total_cost": true,
+    "slower_paid_detours_rejected": true
+  }
+}

@@ -43,6 +43,7 @@ class HuntItinerary:
         own=travel.world.own;level=own.values.get(0,1)
         if level<40:return None
         speed=max(100,own.values.get(44,480));cash=own.values.get(8,0)
+        origin=policy.position(now);origin_component=self.component(travel.world.map,tuple(origin))
         target=getattr(travel,'journey',None)
         if target and now>=target['expires']:travel.journey=None;target=None
         first=travel.routes(now,policy)
@@ -62,7 +63,9 @@ class HuntItinerary:
             name=leg['to_map'];arrival=tuple(leg['arrival_cm'])
             component=self.component(name,arrival)
             if not component:continue
-            state=name,component
+            # Two arrivals on the same continent can have very different final
+            # walking costs. Evaluate each real arrival, not just the first one.
+            state=name,component,arrival
             if best.get(state,math.inf)<=cost:continue
             best[state]=cost;visits+=1
             if self.regions.get(name):
@@ -72,8 +75,11 @@ class HuntItinerary:
                     rate=rates[key]
                     if not rate:continue
                     points=sorted(source_points,key=lambda p:math.dist(arrival,p))[:3]
-                    if not points or math.dist(arrival,points[0])>60000:continue
-                    score=rate*600/(600+cost+math.dist(arrival,points[0])/speed)
+                    if not points:continue
+                    duration=cost+math.dist(arrival,points[0])/speed
+                    if (name==travel.world.map and component==origin_component
+                            and duration+10>=math.dist(origin,points[0])/speed):continue
+                    score=rate*600/(600+duration+paid/400)
                     if winner is None or score>winner[0]:winner=score,legs,name,key,points
             if len(legs)>=5:continue
             for edge in self.departures(name,component):
@@ -82,7 +88,6 @@ class HuntItinerary:
                 total_paid=paid+edge.get('fare',0)
                 if total_paid>max(0,cash-2000):continue
                 walk=math.dist(arrival,edge['position'])
-                if walk>120000:continue
                 serial+=1
                 heapq.heappush(queue,(cost+walk/speed+30,serial,legs+[edge],total_paid))
         if winner is None:return None

@@ -210,7 +210,9 @@ class Regions:
         return merged
 
     def hunting_extended_arrival_camps(self,map_name,arrival):
-        return self.hunting_arrival_camps(map_name,arrival,radius=60000)
+        # Strategic candidates cover the entire reachable land component.
+        # Travel cost ranks them; a fixed distance must not hide a species.
+        return self.hunting_arrival_camps(map_name,arrival,radius=math.inf)
 
     @lru_cache(maxsize=512)
     def _source_arrival_camps(self,map_name,arrival,radius=25000):

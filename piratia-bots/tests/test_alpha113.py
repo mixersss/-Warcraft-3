@@ -67,10 +67,10 @@ class Chaldea113Tests(unittest.TestCase):
    camps=r.hunting_extended_arrival_camps('garner',tuple(point));self.assertIn(503,camps)
    distance,camp=camps[503][0];self.assertGreater(distance,25000);self.assertLessEqual(distance,60000)
    nav=r.nav('garner');self.assertEqual(nav.land_component(camp),nav.land_component(point));self.assertTrue(nav.combat_allowed(camp))
- def test_default_short_radius_and_maximum_extended_radius_remain_bounded(self):
+ def test_local_radius_stays_bounded_and_strategy_covers_farther_camps(self):
   r=self.regions;point=(73800,145400)
   self.assertNotIn(503,r.hunting_arrival_camps('garner',point))
   camps=r.hunting_extended_arrival_camps('garner',point)
-  self.assertTrue(all(d<=60000 for rows in camps.values() for d,_ in rows))
+  self.assertTrue(any(d>60000 for rows in camps.values() for d,_ in rows))
 
 if __name__=='__main__':unittest.main()
