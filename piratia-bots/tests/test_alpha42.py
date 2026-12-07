@@ -97,7 +97,7 @@ class MagicTests(unittest.TestCase):
     def test_cooldown_is_not_treated_as_repeating_auto_attack_or_spammed(self):
         w,p=self.make();p.tick(100);p.tick(103);self.assertEqual(p.combat_skills.requests,1)
         p.tick(105);self.assertEqual(p.combat_skills.requests,1)
-        w.entities[1000].values[1]=90;p.tick(106.5)
+        w.entities[1000].values[1]=90;w.own_hits[1000]=(106.5,False);p.tick(106.5)
         p.tick(108);self.assertEqual(p.combat_skills.requests,2)
     def test_queued_spell_keeps_selected_id_after_native_stop(self):
         w,p=self.make();p.action_open=True;p.last_sent_kind=1;p.clock=100;p.tick(100)

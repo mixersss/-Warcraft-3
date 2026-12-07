@@ -149,6 +149,8 @@ class DeliberateLogout105Tests(unittest.TestCase):
         bot={'character':'Bot00000000'}
         with tempfile.TemporaryDirectory() as d,patch.object(auto_bots,'connect_bot',return_value=(a,client,[{'name':bot['character']}])):
             ok,result=auto_bots._run_bot_once(1,bot,1973,0,threading.Event(),Path(d))
+            from diagnostic_io import diagnostic_writer
+            self.assertTrue(diagnostic_writer().flush()) # Drain retry diagnostics before removing the temporary directory.
         worker.join(2);self.assertFalse(worker.is_alive());self.assertEqual(errors,[])
         self.assertEqual(frames,[struct.pack('>HH',4,434),struct.pack('>HH',4,432)])
         self.assertFalse(ok);self.assertEqual(result['exit_reason'],'position_resync')
@@ -159,6 +161,8 @@ class DeliberateLogout105Tests(unittest.TestCase):
         bot={'character':'Bot00000000'}
         with tempfile.TemporaryDirectory() as d,patch.object(auto_bots,'connect_bot',return_value=(sock,client,[{'name':bot['character']}])):
             ok,result=auto_bots._run_bot_once(1,bot,1973,0,threading.Event(),Path(d))
+            from diagnostic_io import diagnostic_writer
+            self.assertTrue(diagnostic_writer().flush()) # Drain retry diagnostics before removing the temporary directory.
         self.assertFalse(ok);self.assertEqual(result['exit_reason'],'network_error');client.logout.assert_not_called()
 
 

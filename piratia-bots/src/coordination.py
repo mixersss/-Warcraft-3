@@ -69,7 +69,11 @@ class Coordination:
 
     def claim(self,owner,key,now,shared=False):
         with self._locked() as acquired:
-            if not acquired:return False
+            if not acquired:
+                # Reading an existing unexpired own lease grants no new claim.
+                holder=self.targets.get(key)
+                if holder and holder[0]==owner and holder[1]>now:return True
+                return None # Unknown under contention, not a confirmed refusal.
             self._expire(now)
             reservation=self.targets.get(key)
             if reservation and reservation[1]>now and reservation[0]!=owner:

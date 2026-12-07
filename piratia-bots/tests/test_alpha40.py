@@ -86,7 +86,7 @@ class SafeTargetTests(unittest.TestCase):
     def test_damage_in_legal_area_preserves_productive_fight(self):
         w,p=self.policy();w.entities[1000].x=223100;p.tick(100)
         for now in (102,104,106,108):
-            w.entities[1000].values[1]-=10;p.tick(now)
+            w.entities[1000].values[1]-=10;w.own_hits[1000]=(now,False);p.tick(now)
         self.assertEqual(p.target,1000);self.assertEqual(p.attacks,1)
         self.assertEqual(p.protected_fights_stopped,0)
 

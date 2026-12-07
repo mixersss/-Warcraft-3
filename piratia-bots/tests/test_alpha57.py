@@ -53,7 +53,7 @@ class RecoveryTests(unittest.TestCase):
   self.assertFalse(p.nav.local.searches)
  def test_real_damage_and_native_transactions_are_preserved(self):
   w,p,m=self.make();m.tick(0,p)
-  w.entities[1000].values[1]-=20;m.tick(59,p);m.tick(100,p)
+  w.entities[1000].values[1]-=20;w.own_hits[1000]=(59,False);m.tick(59,p);m.tick(100,p)
   self.assertEqual(m.recoveries,0)
   p.transaction_busy=lambda:True;m.tick(500,p)
   self.assertEqual(m.recoveries,0)

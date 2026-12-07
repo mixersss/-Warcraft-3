@@ -178,7 +178,7 @@ class World:
         self.stop_packet_kind = None
         self.skill_packet_number = None
         self.skill_revision = 0
-        self.own_hits = {}
+        self.own_hits = {};self.foreign_hits = {}
         self.observed_xp_gain_by_map={}
         self.combat_attribute_updates=0
         self.combat_revision=0
@@ -315,7 +315,7 @@ class World:
             raise ProtocolError('Initial health/level could not be decoded')
         self.seated=False;self.pose_packet_number=None;self.pose_revision+=1
         self.motion.clear()
-        self.own_hits.clear()
+        self.own_hits.clear();self.foreign_hits.clear()
         self.own_attackers.clear()
         self.own_recent_damage.clear()
         self.items.clear()
@@ -501,6 +501,10 @@ class World:
                             self.combat_revision+=1
                     if current.control==5 and before and (values.get(HP,1)<=0 or state & 0x100):
                         if identity in self.own_hits or source==self.own_id:self.combat_revision+=1
+                    if (source!=self.own_id and current.control==5 and before is not None
+                            and HP in values and values[HP]<before):
+                        self.foreign_hits[identity]=time.monotonic()
+                        if len(self.foreign_hits)>128:self.foreign_hits.pop(next(iter(self.foreign_hits)))
                     if (source==self.own_id and current.control==5 and before is not None
                             and HP in values and values[HP]<before):
                         self.own_hits[identity]=(time.monotonic(),values[HP]<=0 or bool(state & 0x100))

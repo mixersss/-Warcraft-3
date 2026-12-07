@@ -10,10 +10,10 @@ def pose_request(actor,sequence,seated,angle=0):
 
 class Sitting:
     def __init__(self,world):
-        self.world=world;self.requests=self.confirmed=self.timeouts=self.hp_observed=0
+        self.world=world;self.requests=self.confirmed=self.timeouts=self.hp_observed=self.sp_observed=0
         self.reset()
     def reset(self):
-        self.pending=None;self.last_hp=None;self.last_hurt=-1e9;self.next_sit=0
+        self.pending=None;self.last_hp=None;self.last_sp=None;self.last_hurt=-1e9;self.next_sit=0
         self.healed_at=0;self.seated_at=None;self.attempts=0
     def tick(self,now,policy,wounded):
         w=self.world;hp=w.own.values.get(1,0)
@@ -21,6 +21,10 @@ class Sitting:
             if hp<self.last_hp:self.last_hurt=now
             if hp>self.last_hp and w.seated:self.hp_observed+=hp-self.last_hp;self.healed_at=now
         self.last_hp=hp
+        sp=w.own.values.get(2,0)
+        if self.last_sp is not None and sp>self.last_sp and w.seated:
+            self.sp_observed+=sp-self.last_sp;self.healed_at=now
+        self.last_sp=sp
         safe=(now-self.last_hurt>=5 and not policy.target and not policy.pending_action
               and not any(e.control==5 and e.alive and math.dist(w.position(now,e.identity),policy.position(now))<900 for e in w.entities.values()))
         want=bool(wounded and safe)
@@ -50,4 +54,4 @@ class Sitting:
     def summary(self):
         return {'pose_requests':self.requests,'confirmed_pose_changes':self.confirmed,
                 'confirmation_timeouts':self.timeouts,'server_seated':self.world.seated,
-                'hp_increases_observed_while_seated':self.hp_observed,'awaiting_pose_echo':bool(self.pending)}
+                'hp_increases_observed_while_seated':self.hp_observed,'sp_increases_observed_while_seated':self.sp_observed,'awaiting_pose_echo':bool(self.pending)}

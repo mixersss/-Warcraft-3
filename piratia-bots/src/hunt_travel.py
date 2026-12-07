@@ -133,7 +133,8 @@ class HuntTravel:
   if (not mob or mob.get('territory',0)!=0 or not max(1,level-PREFERRED_LEVEL_GAP)<=mob['level']<=level+MAX_HUNT_LEVEL_ABOVE
       or mob['hp']>own.values.get(31,1)*4
       or policy.learning.blocked(model,now) or policy.learning.dangerous(model,now)):return 0
-  estimate=projected_combat(own,mob)
+  project=getattr(policy.learning,'projection',None)
+  estimate=project(own,mob,model) if project else projected_combat(own,mob)
   if estimate is None:return 0
   reward,seconds,incoming=estimate
   if incoming>own.values.get(31,1)*(.65 if level>=40 else .85):return 0

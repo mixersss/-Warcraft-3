@@ -15,6 +15,7 @@ class ProgressMonitor:
         self.movement_window_started=None;self.movement_window_seconds=180
         self.movement_window_expired=False;self.protecting_native_walk=False
         self.completed_native_leg=False
+        self.last_own_hit=None
 
     def native_walk_progress(self,now,policy,earned_progress=False):
         """Protect real accepted transit, without treating it as earned XP."""
@@ -79,8 +80,10 @@ class ProgressMonitor:
                    tuple((s,i.identity,i.count) for s,i in sorted(w.bag.items())))
         key=(target.identity,target.handle) if target else None
         hp=target.values.get(1) if target else None
-        damage=(key is not None and key==self.last_target and hp is not None
-                and self.last_target_hp is not None and hp<self.last_target_hp)
+        hit=w.own_hits.get(target.identity) if target else None
+        own_hit=(key,hit[0]) if hit and hit[0]>=policy.target_since else None
+        damage=own_hit is not None and own_hit!=self.last_own_hit
+        self.last_own_hit=own_hit
         self.last_target,self.last_target_hp=key,hp
         if self.work_signature is not None and signature[:2]!=self.work_signature[:2]:
             self.arrival_grace_until=now+45

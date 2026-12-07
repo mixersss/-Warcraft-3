@@ -1,0 +1,27 @@
+{
+  "artifact": "Piratia-Alpha112-Complete.zip",
+  "sha256": "2862562b7e2d1a60fcbaab9d2f5fd7a34ebee44eb0bbd3ca76b6e35b3e458756",
+  "zip_crc_passed": true,
+  "runtime_files_matching_source": 119,
+  "prior_runtime_files_unchanged": 111,
+  "server_payload_files_unchanged": 113,
+  "asset_files_unchanged": 65,
+  "private_data_included": false,
+  "all_600_saved_bots_preserved": true,
+  "quests_disabled": true,
+  "server_or_client_install_required": false,
+  "live_windows_validation": false,
+  "tests": {
+    "total": 1350,
+    "new_regressions": 19,
+    "seconds": 95.059,
+    "passed": true,
+    "retained_real_target_under_contention": true,
+    "no_new_claim_under_unknown_contention": true,
+    "native_transit_timer_consistency": true,
+    "sp_progress_at_full_hp": true,
+    "own_damage_attribution": true,
+    "calibration_requires_unassisted_native_hit_death_xp_wins": true,
+    "calibration_invalidated_by_gear_age_or_failure": true
+  }
+}

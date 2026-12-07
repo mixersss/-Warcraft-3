@@ -109,6 +109,7 @@ class CohortCombatTests(unittest.TestCase):
         w,p=self.policy();p.tick(100)
         for now,hp in ((104,95),(108,90),(112,85),(116,80),(120,75),(124,70),(128,65),(132,60),(136,55)):
             w.entities[p.target].values[1]=hp
+            w.own_hits[p.target]=(now,False) # Native own hit, not another player's damage.
             p.tick(now)
         self.assertEqual(p.target,1000)
         self.assertEqual(p.no_damage_retargets,0)

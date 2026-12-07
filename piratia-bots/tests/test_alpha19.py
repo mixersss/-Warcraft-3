@@ -32,7 +32,7 @@ class ActionPhaseTests(unittest.TestCase):
  def test_productive_normal_attack_is_not_cancelled_every_two_seconds(self):
   w,p=self.policy();p.tick(100);self.move_stop(w,p);self.skill(w,p,0)
   for now in range(103,130,3):
-   w.entities[p.target].values[1]-=2;p.tick(now)
+   w.entities[p.target].values[1]-=2;w.own_hits[p.target]=(now,False);p.tick(now)
   self.assertEqual(p.attacks,1);self.assertEqual(p.end_action_requests,0)
   self.assertGreater(p.active_fight_waits,5);self.assertEqual(p.no_damage_retargets,0)
  def test_intermediate_move_stop_cannot_flush_replacement_fight(self):
@@ -73,7 +73,7 @@ class ActionPhaseTests(unittest.TestCase):
    p.tick(100);self.move_stop(p.world,p);self.skill(p.world,p,0)
   for now in (103,106,109):
    for p in policies:
-    p.world.entities[p.target].values[1]-=5;p.tick(now)
+    p.world.entities[p.target].values[1]-=5;p.world.own_hits[p.target]=(now,False);p.tick(now)
   self.assertEqual(len({p.target for p in policies}),200)
   self.assertTrue(all(p.attacks==1 and p.end_action_requests==0 for p in policies))
 

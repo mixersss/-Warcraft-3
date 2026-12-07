@@ -733,7 +733,11 @@ class Hunter:
     def hold_farm_models(self):
         if self.target:return True # Finish a real selected fight.
         last=self.learning.last_progress_at
-        return self.camp_route_active(self.clock) and (last is None or self.clock-last<300)
+        return self.camp_route_active(self.clock) and (last is None or self.clock-last<300 or self.confirmed_camp_transit(self.clock))
+
+    def confirmed_camp_transit(self,now):
+        return bool(self.camp_route_active(now) and self.search_goal and self.move_goal==self.search_goal
+                    and self.progress_monitor.native_walk_progress(now,self))
 
     def opportunity_models(self):
         if self.starter_models():return self.starter_models()
@@ -844,6 +848,7 @@ class Hunter:
         return set(self.farm_models())
 
     def farm_recovery(self,now):
+        if self.confirmed_camp_transit(now):return False
         last=self.learning.last_progress_at
         return bool(self.camp_scouting and self.region and last is not None and now-last>=90
                     and not self.supply_funding_models and not self.mandatory_work() and not self.starter_models()
@@ -1128,7 +1133,7 @@ class Hunter:
         health=entity.values.get(HP,maximum)/maximum
         approach=distance(self.position(now),self.world.position(now,entity.identity))
         record=self.mob_knowledge.get(entity.model) if self.fast_progression and self.mob_knowledge else None
-        estimate=projected_combat(own,record,entity.values.get(HP,maximum),entity.values.get(LV)) if record else None
+        estimate=self.learning.projection(own,record,entity.model,entity.values.get(HP,maximum),entity.values.get(LV)) if record else None
         if estimate:
             reward,seconds,incoming=estimate
             travel=max(0,approach-self.attack_reach(entity))/max(100,own.values.get(44,480))
@@ -1933,14 +1938,19 @@ class Hunter:
                 target=None
         if target:
             key=(self.world.map,target.identity,target.handle)
-            if (not self.eligible(target,now) or key!=self.target_key
-                    or (self.coordination and not self.coordination.claim(self.owner,key,now,shared=self.shared_target or target.model in shared_models))):
+            claim=(self.coordination.claim(self.owner,key,now,shared=self.shared_target or target.model in shared_models)
+                   if self.coordination else True)
+            if (not self.eligible(target,now) or key!=self.target_key or claim is False):
                 self.drop_target(now,avoid=True)
                 target=None
+            elif claim is None:
+                self.change('проверяет закрепление текущей цели; не сбрасывает бой')
+                self.next_action=now+.15;return
             else:
                 hp=target.values.get(HP)
-                if self.last_target_hp is not None and hp is not None and hp<self.last_target_hp:
-                    self.last_damage_at=now
+                hit=self.world.own_hits.get(target.identity)
+                if hit and hit[0]>=self.target_since and hit[0]>self.last_damage_at:
+                    self.last_damage_at=hit[0]
                 self.last_target_hp=hp
                 # Detect an approach that never completes and attacks that cause no damage.
                 stalled=(self.combat_since is not None and now-self.last_damage_at>=14)

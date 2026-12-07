@@ -36,9 +36,20 @@ def projected_combat(own,mob,hp=None,level=None):
  return reward/xp_level_divisor(values.get(0,1),level or mob['level']),hits*interval,incoming
 
 class HuntLearning:
- def comfortable(self,own,record):
+ @staticmethod
+ def combat_key(own,model):
+  return (int(model),tuple(own.values.get(i,0) for i in (0,4,29,31,33,34,35,42,44)),tuple(sorted(getattr(own,'equipment',{}).items())))
+ def projection(self,own,record,model=None,hp=None,level=None):
+  estimate=projected_combat(own,record,hp,level)
+  evidence=self.combat_evidence.get(self.combat_key(own,model)) if model is not None else None
+  if (not estimate or not evidence or evidence['wins']<2 or self.last_clock-evidence['last']>600
+      or evidence['cost']/evidence['wins']>.35 or evidence['mob_level']!=(level or record['level'])):return estimate
+  fraction=min(1,max(.01,hp/evidence['hp'])) if hp is not None else 1
+  return (estimate[0],max(.45,evidence['seconds']/evidence['wins']*fraction),
+          evidence['cost']/evidence['wins']*own.values.get(31,1)*fraction)
+ def comfortable(self,own,record,model=None):
   if own.values.get(0,1)<40:return True
-  estimate=projected_combat(own,record)
+  estimate=self.projection(own,record,model)
   return estimate is None or estimate[2]<=max(1,own.values.get(31,1))*.65
  def __init__(self,seed):
   digest=hashlib.sha256(str(seed).encode()).digest();self.seed=int.from_bytes(digest[:8],'big')
@@ -49,6 +60,7 @@ class HuntLearning:
   self.async_rewards=False;self.pending_rewards=[];self.reward_xp_floor=None
   self.server_xp_rate=None;self.session_combat_rates={}
   self.session_wins={}
+  self.combat_evidence={}
   self.earned_camp=None
   self.catalog=None
   self.inefficient_models=set();self.candidate_details={}
@@ -98,6 +110,8 @@ class HuntLearning:
                'hp':own.values.get(1,0),'low':own.values.get(1,0),'max_hp':max(1,own.values.get(31,1)),
                'level':own.values.get(0,1),'xp':own.values.get(15,0),'gold':own.values.get(8,0),
                'map':getattr(world,'map',None),'origin':own.position}
+  self.active.update(combat_key=self.combat_key(own,target.model),mob_level=getattr(target,'values',{}).get(0),
+                     mob_hp=getattr(target,'values',{}).get(31,getattr(target,'values',{}).get(1,1)))
   if self.location_observer:
    self.active.update(map=world.map,point=target.position)
  def finish(self,world,now,outcome):
@@ -130,6 +144,15 @@ class HuntLearning:
      camp=self.earned_camp={'map':a['map'],'origin':a['origin'],'started':now,'last':now}
     camp['last']=now
    if self.async_rewards:self.reward_xp_floor=own.values.get(15,a['xp'])
+   hit=world.own_hits.get(a['id'])
+   evidence_key=a.get('combat_key')
+   solo=getattr(world,'foreign_hits',{}).get(a['id'],-1e9)<a['start']
+   if earned and solo and hit and hit[1] and hit[0]>=a['start'] and evidence_key==self.combat_key(own,a['model']):
+    old=self.combat_evidence.get(evidence_key)
+    if not old or now-old['last']>600:old={'wins':0,'seconds':0,'cost':0}
+    self.combat_evidence[evidence_key]=dict(old,wins=old['wins']+1,seconds=old['seconds']+duration,
+        cost=old['cost']+cost,last=now,mob_level=a.get('mob_level'),hp=max(1,a.get('mob_hp',1)))
+    if len(self.combat_evidence)>256:self.combat_evidence.pop(next(iter(self.combat_evidence)))
    if earned and self.server_xp_rate:
     key=(a['level'],a['model'])
     wins,xp,seconds=self.session_combat_rates.get(key,(0,0,0))
@@ -146,6 +169,8 @@ class HuntLearning:
    if row['dry_wins']>=4:self.avoid[a['model']]=now+120
    row['gold']+=max(0,own.values.get(8,0)-a['gold'])
   else:
+   for evidence_key in list(self.combat_evidence):
+    if evidence_key[0]==a['model']:self.combat_evidence.pop(evidence_key,None)
    row['losses' if outcome=='danger' else 'stalls']+=1
    self.avoid[a['model']]=now+(240 if outcome=='danger' else 90)
    if outcome=='danger':self.danger_until[a['model']]=now+240
@@ -192,7 +217,7 @@ class HuntLearning:
   for model,r in self.farms_in_band(region,max(1,level-PREFERRED_LEVEL_GAP),level+MAX_HUNT_LEVEL_ABOVE):
    if (r.get('territory',0)==0 and r['points'] and r.get('base_xp',1)>0
        and not self.blocked(int(model),now) and not self.dangerous(int(model),now)
-       and r['hp']<=hp*self.profile[3] and self.comfortable(own,r)):
+       and r['hp']<=hp*self.profile[3] and self.comfortable(own,r,model)):
     return max(1,level-PREFERRED_LEVEL_GAP)
   return max(1,level-MAX_RECOVERY_LEVEL_GAP)
  def admissible(self,region,own,now,recovery=False):
@@ -203,7 +228,7 @@ class HuntLearning:
    model=int(model);row=self.rows.get(str(model),{})
    if record.get('territory',0)!=0 or not record['points'] or record.get('base_xp',1)<=0 or self.blocked(model,now) or self.dangerous(model,now):continue
    if not row.get('wins') and record['hp']>maximum*self.profile[3]:continue
-   if not self.comfortable(own,record):continue
+   if not self.comfortable(own,record,model):continue
    result.add(model)
   return result-self.inefficient(region,result,level)
  def inefficient(self,region,models,level):
@@ -244,7 +269,7 @@ class HuntLearning:
   # caused ordinary/opportunity scans to invalidate each other's plan.
   signature=(own.values.get(0,1),own.values.get(4,0),tuple(sorted(own.equipment.items())),id(region))
   selection_valid=all(not self.blocked(m,now) and not self.dangerous(m,now)
-                      and self.comfortable(own,region['farms'][str(m)]) for m in self.selected)
+                      and self.comfortable(own,region['farms'][str(m)],m) for m in self.selected)
   if hold and self.selected and self.signature==signature and selection_valid:return set(self.selected)
   self.region_reference=region # Keep the identity alive while its cache is used.
   if signature==self.signature and now<self.until and not idle_trial and selection_valid:return set(self.selected)
@@ -267,7 +292,7 @@ class HuntLearning:
     base/=1+travel/12000
    # Audited native monster XP and defence; observed XP/time takes priority below.
    # Low-damage armoured targets must not look as comfortable as soft ones.
-   estimate=projected_combat(own,record)
+   estimate=self.projection(own,record,model)
    if estimate:
     reward,seconds,incoming=estimate
     if level>=40:
