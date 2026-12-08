@@ -1,0 +1,322 @@
+{
+  "source": "600 owner-supplied AutoAccountsAlpha115 bot snapshots and one population snapshot; reference public catalog plus earlier private server reference read locally",
+  "snapshot_times_not_identical": true,
+  "reports": 600,
+  "all_119_runtime_sources_match_published115": true,
+  "private_assets_and_data_absent_from_input_archive": true,
+  "population": {
+    "requested": 600,
+    "connected": 599,
+    "peak_connected": 600,
+    "with_progress_this_session": 408
+  },
+  "progress": {
+    "positive_gross": 522,
+    "positive_net": 409,
+    "negative_net": 139,
+    "level_gained": 205,
+    "level_lost": 0,
+    "no_xp_600": 469,
+    "no_xp_1800": 342,
+    "native_revive_requests": 531,
+    "empty_selected_models": 12,
+    "no_attack_requests": 45,
+    "pet_owned": 465,
+    "pet_full_growth_no_fruit": 422,
+    "pet_urgent_hunger": 62,
+    "stall_active": 37
+  },
+  "metrics": {
+    "hunt.hunting_learning.session_seconds": {
+      "count": 600,
+      "median": 16426.213,
+      "p90": 16700.135,
+      "max": 16821.717,
+      "sum": 9417945.798
+    },
+    "hunt.hunting_learning.seconds_without_xp": {
+      "count": 600,
+      "median": 2846.45,
+      "p90": 16056.67,
+      "max": 16750.633,
+      "sum": 3107257.352
+    },
+    "hunt.hunting_learning.session_xp_gained": {
+      "count": 600,
+      "median": 96546.0,
+      "p90": 629804,
+      "max": 6430291,
+      "sum": 146333513
+    },
+    "hunt.hunting_learning.session_xp_lost": {
+      "count": 600,
+      "median": 49720.5,
+      "p90": 206343,
+      "max": 9730975,
+      "sum": 55699630
+    },
+    "hunt.hunting_learning.session_xp_net": {
+      "count": 600,
+      "median": 47359.0,
+      "p90": 511285,
+      "max": 6430291,
+      "sum": 90633883
+    },
+    "decision_loop.maximum_decision_gap_seconds": {
+      "count": 599,
+      "median": 74.427,
+      "p90": 106.99,
+      "max": 195.428,
+      "sum": 47259.417
+    },
+    "decision_loop.policy_max_seconds": {
+      "count": 600,
+      "median": 14.834,
+      "p90": 19.916,
+      "max": 31.367,
+      "sum": 8125.655
+    },
+    "decision_loop.snapshot_wall_seconds": {
+      "count": 599,
+      "median": 703.819,
+      "p90": 764.823,
+      "max": 853.161,
+      "sum": 412344.658
+    },
+    "network_pump.maximum_event_age_seconds": {
+      "count": 600,
+      "median": 72.245,
+      "p90": 319.084,
+      "max": 545.378,
+      "sum": 74796.198
+    },
+    "network_pump.oldest_queued_event_age_seconds": {
+      "count": 600,
+      "median": 0.0,
+      "p90": 9.638,
+      "max": 82.412,
+      "sum": 1000.617
+    },
+    "hunt.world.gold": {
+      "count": 600,
+      "median": 2538864.5,
+      "p90": 5941437,
+      "max": 10999916,
+      "sum": 1713848141
+    },
+    "hunt.attack_requests": {
+      "count": 600,
+      "median": 19.0,
+      "p90": 63,
+      "max": 319,
+      "sum": 16538
+    },
+    "hunt.observed_deaths_with_own_hit": {
+      "count": 600,
+      "median": 5.0,
+      "p90": 23,
+      "max": 190,
+      "sum": 5881
+    },
+    "hunt.revive_requests": {
+      "count": 600,
+      "median": 7.0,
+      "p90": 13,
+      "max": 29,
+      "sum": 4169
+    },
+    "hunt.path_recoveries": {
+      "count": 600,
+      "median": 62.0,
+      "p90": 85,
+      "max": 232,
+      "sum": 38454
+    },
+    "hunting_travel.confirmed_arrivals": {
+      "count": 600,
+      "median": 8.0,
+      "p90": 14,
+      "max": 26,
+      "sum": 4415
+    },
+    "hunting_travel.timeouts": {
+      "count": 600,
+      "median": 1.0,
+      "p90": 4,
+      "max": 24,
+      "sum": 985
+    },
+    "vendor.confirmed_sales": {
+      "count": 600,
+      "median": 2.0,
+      "p90": 8,
+      "max": 31,
+      "sum": 1939
+    },
+    "town.confirmed_purchases": {
+      "count": 600,
+      "median": 10.0,
+      "p90": 19,
+      "max": 41,
+      "sum": 6060
+    },
+    "repair.confirmed_repairs": {
+      "count": 600,
+      "median": 1.0,
+      "p90": 3,
+      "max": 9,
+      "sum": 731
+    },
+    "petcare.confirmed_feeds": {
+      "count": 600,
+      "median": 3.0,
+      "p90": 17,
+      "max": 72,
+      "sum": 4176
+    },
+    "petcare.growth_successes": {
+      "count": 600,
+      "median": 0.0,
+      "p90": 0,
+      "max": 1,
+      "sum": 1
+    },
+    "petcare.timeouts": {
+      "count": 600,
+      "median": 0.0,
+      "p90": 4,
+      "max": 18,
+      "sum": 792
+    },
+    "xp_boosters.confirmed": {
+      "count": 600,
+      "median": 0.0,
+      "p90": 1,
+      "max": 2,
+      "sum": 91
+    },
+    "skills.confirmed_learns_or_upgrades": {
+      "count": 600,
+      "median": 0.0,
+      "p90": 1,
+      "max": 10,
+      "sum": 217
+    },
+    "reconnect_attempts": {
+      "count": 600,
+      "median": 0.0,
+      "p90": 2,
+      "max": 5,
+      "sum": 283
+    }
+  },
+  "decision_loop": {
+    "cooperation_wall_fraction": 0.9431403638480844,
+    "wall_times_overlap_across_actors": true,
+    "auxiliary_stages": {
+      "cooperation": {
+        "total_wall_seconds_summed_across_actors": 7607987.7179270955,
+        "total_cpu_seconds": 44.34375,
+        "median_max_wall_seconds": 44.61318074999144,
+        "max_wall_seconds": 87.6623588000075
+      },
+      "contacts": {
+        "total_wall_seconds_summed_across_actors": 0.7084522903896868,
+        "total_cpu_seconds": 1.5,
+        "median_max_wall_seconds": 2.435001078993082e-05,
+        "max_wall_seconds": 0.07756940001854673
+      },
+      "attributes": {
+        "total_wall_seconds_summed_across_actors": 478.99494201957714,
+        "total_cpu_seconds": 4.3125,
+        "median_max_wall_seconds": 0.0005764999950770289,
+        "max_wall_seconds": 14.748040299979039
+      },
+      "social": {
+        "total_wall_seconds_summed_across_actors": 572.9869053943548,
+        "total_cpu_seconds": 17.234375,
+        "median_max_wall_seconds": 0.0008306500094477087,
+        "max_wall_seconds": 10.814039000018965
+      },
+      "dialogue": {
+        "total_wall_seconds_summed_across_actors": 411.5578478098614,
+        "total_cpu_seconds": 90.59375,
+        "median_max_wall_seconds": 0.029447999957483262,
+        "max_wall_seconds": 11.978298200003337
+      },
+      "public_chat": {
+        "total_wall_seconds_summed_across_actors": 483.9332866080804,
+        "total_cpu_seconds": 163.921875,
+        "median_max_wall_seconds": 0.000607149995630607,
+        "max_wall_seconds": 11.766024500015192
+      }
+    },
+    "maximum_gap_median_seconds": 74.40292630001204,
+    "maximum_gap_max_seconds": 195.42750380001962,
+    "current_oldest_network_event_over5_seconds": 75
+  },
+  "purchases": {
+    "optional_debt": 553,
+    "optional_debt_and_no_xp600": 463,
+    "full_fairy_growth_no_fruit": 422,
+    "full_fairy_growth_no_fruit_and_debt": 395,
+    "owned_fairy_without_food": 96,
+    "skill_plan_needs_book": 419
+  },
+  "native_confirmed_returns": 4147,
+  "replays": {
+    "cooperation_tick_waits_on_held_directory_lock": true,
+    "no_network_or_character_actions_in_replay": true,
+    "optional_purchases_blocked_despite_new_positive_xp_after_loss": true,
+    "only_unlock_after_exceeding_old_cumulative_xp": true
+  },
+  "startup": {
+    "worker_pool_warmup": {
+      "prestarted_workers": 600,
+      "elapsed_seconds": 0.049,
+      "native_logins_started_by_warmup": 0
+    },
+    "navigation_warmup": {
+      "verified_maps_loaded": 29,
+      "verified_regions_loaded": 29,
+      "world_position_changed": false
+    },
+    "launch_pacing": {
+      "interval_seconds": 1.0,
+      "nominal_stagger_seconds": 599.0,
+      "minimum_gap_seconds": 0.5,
+      "scheduling": "absolute_slots_bounded_catchup",
+      "submitted": 592,
+      "elapsed_seconds": 689.3,
+      "launch_lag_seconds": 98.3
+    },
+    "spawn_sources": {
+      "mode": "server",
+      "maps": 9,
+      "placements": 4382
+    }
+  },
+  "changes_to_bot_runtime_in_this_audit": false,
+  "live_server_test_performed": false,
+  "catalog": {
+    "total_types": 608,
+    "ground_types": 465,
+    "marine_types": 143,
+    "ground_with_locations": 309,
+    "ground_without_locations": 156,
+    "csv_rows": 7434,
+    "locations_are_source_regions_not_live_entities": true
+  },
+  "latest_owner_requirement": {
+    "insufficient_money_must_trigger_loot_farming": true,
+    "persist_funding_goal_until_purchase_or_reason_changed": true,
+    "sell_to_npc": [
+      "Patchouli",
+      "New Sheepskin Scroll",
+      "Old Sheepskin Scroll",
+      "safe_ordinary_trophies"
+    ],
+    "gems_for_real_stalls": true,
+    "no_free_gold_items_or_teleports": true
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "artifact": "Piratia-Alpha115-Analysis.zip",
+  "sha256": "bc3ae8a1ac83f7b5b675ce99b3117479ba6e76edaa7ef29cd62a03e1ba905db4",
+  "bytes": 106126,
+  "purpose": "deep analysis and source catalog; no runtime update",
+  "reports_analyzed": 600,
+  "bot_runtime_files_matching_published115": 119,
+  "ground_species": 465,
+  "marine_species_excluded": 143,
+  "catalog_rows": 7434,
+  "local_replays_passed": 2,
+  "raw_reports_or_account_data_included": false,
+  "server_or_client_install_required": false,
+  "new_live_fleet_validation": false
+}
