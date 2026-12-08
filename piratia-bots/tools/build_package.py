@@ -5,8 +5,8 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT.parent / 'releases' / 'piratia' / 'auto-bots-115'
-NAME = 'Piratia-Auto-Bots-Alpha115'
+OUT = ROOT.parent / 'releases' / 'piratia' / 'auto-bots-116'
+NAME = 'Piratia-Auto-Bots-Alpha116'
 
 
 def main():
@@ -34,7 +34,7 @@ def main():
     sources += [ROOT/'knowledge/ALPHA96.md',ROOT/'knowledge/fleet-alpha95-audit96.json']
     sources += [ROOT/'knowledge/ALPHA98-FIX01.md',ROOT/'knowledge/ALPHA98.md',ROOT/'knowledge/ALPHA97.md',ROOT/'knowledge/LEVELING-ROUTES97.md',ROOT/'knowledge/leveling-routes97.json',ROOT/'tools/build_leveling_routes.py']
     sources += [ROOT/'knowledge/leveling-audit97.json']
-    sources += [ROOT/'knowledge/ALPHA100.md',ROOT/'knowledge/ALPHA101.md',ROOT/'knowledge/ALPHA102.md',ROOT/'knowledge/ALPHA103.md',ROOT/'knowledge/ALPHA104.md',ROOT/'knowledge/ALPHA105.md',ROOT/'knowledge/fleet-alpha104-audit105.json',ROOT/'knowledge/ALPHA106.md',ROOT/'knowledge/fleet-alpha105-audit106.json',ROOT/'knowledge/ALPHA107.md',ROOT/'knowledge/ALPHA108.md',ROOT/'knowledge/ALPHA109.md',ROOT/'knowledge/ALPHA110.md',ROOT/'knowledge/ALPHA111.md',ROOT/'knowledge/ALPHA112.md',ROOT/'knowledge/ALPHA113.md',ROOT/'knowledge/ALPHA114.md',ROOT/'knowledge/ALPHA115.md',ROOT/'knowledge/fleet-alpha114-audit115.json',ROOT/'knowledge/fleet-alpha112-audit113.json',ROOT/'knowledge/fleet-alpha110-audit111.json',ROOT/'knowledge/fleet-alpha109-audit110.json',ROOT/'knowledge/fleet-alpha108-audit109.json',ROOT/'knowledge/fleet-alpha107-audit108.json',ROOT/'knowledge/LOGIN-AUDIT01.md']
+    sources += [ROOT/'knowledge/ALPHA100.md',ROOT/'knowledge/ALPHA101.md',ROOT/'knowledge/ALPHA102.md',ROOT/'knowledge/ALPHA103.md',ROOT/'knowledge/ALPHA104.md',ROOT/'knowledge/ALPHA105.md',ROOT/'knowledge/fleet-alpha104-audit105.json',ROOT/'knowledge/ALPHA106.md',ROOT/'knowledge/fleet-alpha105-audit106.json',ROOT/'knowledge/ALPHA107.md',ROOT/'knowledge/ALPHA108.md',ROOT/'knowledge/ALPHA109.md',ROOT/'knowledge/ALPHA110.md',ROOT/'knowledge/ALPHA111.md',ROOT/'knowledge/ALPHA112.md',ROOT/'knowledge/ALPHA113.md',ROOT/'knowledge/ALPHA114.md',ROOT/'knowledge/ALPHA115.md',ROOT/'knowledge/ALPHA116.md',ROOT/'knowledge/LEVELING-AUDIT115.md',ROOT/'knowledge/LEVELING-AUDIT115.json',ROOT/'knowledge/fleet-alpha114-audit115.json',ROOT/'knowledge/fleet-alpha112-audit113.json',ROOT/'knowledge/fleet-alpha110-audit111.json',ROOT/'knowledge/fleet-alpha109-audit110.json',ROOT/'knowledge/fleet-alpha108-audit109.json',ROOT/'knowledge/fleet-alpha107-audit108.json',ROOT/'knowledge/LOGIN-AUDIT01.md']
     sources += [ROOT/'knowledge/ALPHA99.md',ROOT/'knowledge/ALPHA99-FIX01.md',ROOT/'knowledge/fleet-replay99.json']
     sources += sorted((ROOT / 'src').glob('*.py'))
     sources += sorted((ROOT / 'src').glob('*.ps1'))
@@ -500,7 +500,9 @@ def main():
     (OUT / 'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
     manifest.update(alpha115={'bot_tests':1382,'new_regressions':12,'travel_uses_local_fallback_level_floor':True,'level86_floor5_tower_plan_replayed':True,'worker_pool_prepared_before_logins':True,'verified_navigation_and_farms_loaded_before_logins':True,'native_login_interval_seconds':1.0,'quests_remain_disabled':True,'server_patch_changed':False,'live_windows_verified':False},status='Alpha115: consistent safe fallback tiers for tower travel and worker/map warmup before mass login.')
     (OUT / 'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
-    (OUT / 'README.md').write_bytes((ROOT / 'knowledge/ALPHA115.md').read_bytes())
+    manifest.update(alpha116={'bot_tests':1413,'new_regressions':31,'help_directory_never_waits':True,'purchase_debt_tracks_new_native_xp':True,'durable_paid_development_goal':True,'full_growth_fruit_required':True,'qualified_map_initializer_placements':4767,'marine_targets_rejected_before_native_send':True,'recovery_uses_raw_native_position':True,'repeated_danger_backoff_seconds':[240,900,1800],'runtime_limit':600,'quests_remain_disabled':True,'server_patch_changed':False,'live_windows_verified':False},status='Alpha116: nonblocking cooperation, positive-XP purchase budgets, real funding goals and qualified island camps.')
+    (OUT / 'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
+    (OUT / 'README.md').write_bytes((ROOT / 'knowledge/ALPHA116.md').read_bytes())
     print(artifact)
     print(manifest['sha256'])
 

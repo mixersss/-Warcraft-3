@@ -2,15 +2,36 @@
 import math,threading
 
 class HelpDirectory:
- def __init__(self):self.lock=threading.Lock();self.rows={}
+ def __init__(self):
+  self.lock=threading.Lock();self.rows={};self.pending={};self.snapshot={}
+  self.update_deferrals=0;self.read_deferrals=0
+ def _drain(self):
+  for name in list(self.pending):
+   marker=object();row=self.pending.pop(name,marker)
+   if row is marker:continue
+   if row is None:self.rows.pop(name,None)
+   else:self.rows[name]=row
+ def _publish(self,name,row):
+  # One mailbox per owner; no network or native game event is discarded.
+  self.pending[name]=row
+  if not self.lock.acquire(blocking=False):
+   self.update_deferrals+=1;return
+  try:self._drain()
+  finally:self.lock.release()
  def register(self,name,row):
-  with self.lock:self.rows[name]=dict(row)
+  self._publish(name,dict(row))
  def peers(self,now):
-  with self.lock:
-   self.rows={n:r for n,r in self.rows.items() if r['until']>now}
-   return {n:dict(r) for n,r in self.rows.items()}
+  if self.lock.acquire(blocking=False):
+   try:
+    self._drain()
+    self.rows={n:r for n,r in self.rows.items() if r['until']>now}
+    self.snapshot=dict(self.rows)
+   finally:self.lock.release()
+  else:self.read_deferrals+=1
+  # Pending replacement/removal must never expose an old identity as a helper.
+  return {n:dict(r) for n,r in self.snapshot.items() if r['until']>now and n not in self.pending}
  def remove(self,name):
-  with self.lock:self.rows.pop(name,None)
+  self._publish(name,None)
 
 class Cooperation:
  def __init__(self,world,policy,social,personality,directory):
@@ -62,6 +83,9 @@ class Cooperation:
     allowed=False;reply='Не вижу твоего моба. Подойди ближе.'
    elif not self.policy.combat_allowed(target.position):
     allowed=False;reply='Моб в безопасной зоне, удар не пройдёт. Выбери другого.'
+   elif (getattr(self.policy,'mob_knowledge',None) and
+         (not self.policy.mob_knowledge.get(target.model) or self.policy.mob_knowledge.get(target.model).get('territory')!=0)):
+    allowed=False;reply='Морских и непроверенных мобов не атакую.'
    elif (target.values.get(0,999)>own.values.get(0,1)+3
          or self.policy.learning.blocked(target.model,now)):
     allowed=False;reply='Этого моба я пока не потяну. Лучше отойди и восстановись.'
@@ -72,4 +96,4 @@ class Cooperation:
   else:self.refusals+=1
   self.social.queue_line(person.name+', '+reply,now)
   return True
- def summary(self):return {'help_requests_queued':self.requests,'accepted_help':self.accepts,'refused_help':self.refusals,'level_messages_queued':self.level_messages,'personality':self.personality.kind}
+ def summary(self):return {'help_requests_queued':self.requests,'accepted_help':self.accepts,'refused_help':self.refusals,'level_messages_queued':self.level_messages,'personality':self.personality.kind,'directory_update_deferrals':self.directory.update_deferrals,'directory_read_deferrals':self.directory.read_deferrals,'directory_waits':False}

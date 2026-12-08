@@ -46,9 +46,14 @@ class Town:
         from service_budget import ServiceBudget
         self.service_budget=ServiceBudget()
         self.optional_purchase=False
+        from progression_funding import ProgressionFunding
+        self.development=ProgressionFunding(world,self)
 
     def optional_allowed(self,now):
         return self.service_budget.allowed(now,self.world.own)
+
+    def development_ready(self):
+        return bool(self.development.item() and self.world.own.values.get(8,0)>=self.development.funding_target())
 
     def required_purchase(self,identity):
         return identity in self.required_purchases()
@@ -68,6 +73,9 @@ class Town:
         if self.petcare and (self.petcare.needs_food_visit() or
                 self.petcare.any_fairy() and self.petcare.count(2312)<getattr(self.petcare,'food_stock_target',lambda:6)()):result.add(2312)
         if self.emergency_ticket and not self.count(self.emergency_ticket):result.add(self.emergency_ticket)
+        if self.development.item():result.add(self.development.item())
+        fruit=getattr(self.petcare,'ripe_fruit',lambda:None)()
+        if fruit and not self.count(fruit):result.add(fruit)
         return result
     def urgent_coral(self):
         return self.world.own.values.get(4) in (4,16) and not damage_ready(self.world,self.gear)
@@ -207,12 +215,14 @@ class Town:
         if self.hunt_travel:result.extend(identity for identity,_,_ in self.hunt_travel.purchase_goals())
         goal=self.equipment_goal()
         if goal:result.append(goal)
+        if self.development.item():result.append(self.development.item())
         if self.petcare and self.petcare.needs_food_visit() and 2312 in result:
             result=[2312]+[i for i in result if i!=2312]
         return result
     def spend_limit(self,identity):
         cash=self.world.own.values.get(8,0)
         reserve=100+(self.supply_plan.get('reserved_travel_gold',0)//2 if self.supply_plan else 0)
+        if identity==self.development.item():reserve=max(5000,reserve)
         if identity in (817,867,635) and self.life.prices.get(identity)==1:
             reserve=self.supply_plan.get('reserved_travel_gold',0)//2 if self.supply_plan else 0
         from pet_care import PET_IDS
@@ -241,6 +251,15 @@ class Town:
             costs.append(max(100+prices[1847],4*prices[1847]))
         if self.petcare and self.petcare.urgent_hunger() and self.petcare.needs_food_visit() and prices.get(2312,0)>0:
             costs.append(100+prices[2312])
+        if w.own.values.get(0,1)>=20:
+            from recovery import HP_FOOD,SP_FOOD
+            offered={i for shop in self.life.services['shops'].get(w.map,[]) for i in shop['offers']}
+            for foods in (HP_FOOD,SP_FOOD) if w.own.values.get(4) in (4,5,13,14,16) else (HP_FOOD,):
+                available=[prices[i] for i in offered&set(foods) if prices.get(i,0)>0]
+                if available and not any(i.valid and i.identity in foods for i in w.bag.values()):costs.append(100+4*min(available))
+        costs.append(self.development.funding_target())
+        fruit=getattr(self.petcare,'ripe_fruit',lambda:None)()
+        if fruit and not self.count(fruit) and prices.get(fruit,0)>0:costs.append(prices[fruit]+100)
         return max(costs,default=0)
 
     def choose_want(self):
@@ -275,6 +294,8 @@ class Town:
             for identity,count,_ in self.hunt_travel.purchase_goals():
                 price=self.life.prices.get(identity,0)
                 if 0<price<=self.spend_limit(identity):return identity,min(count,self.spend_limit(identity)//price)
+        for identity in (getattr(self.petcare,'ripe_fruit',lambda:None)(),self.development.item()):
+            if identity and not self.count(identity) and 0<self.life.prices.get(identity,0)<=self.spend_limit(identity):return identity,1
         if getattr(self,'hunting_debt',False):
             if self.petcare and not self.petcare.any_fairy():
                 identity=self.petcare.purchase_identity()
@@ -330,7 +351,7 @@ class Town:
         staff_blocked=(own.values.get(4) in (5,13,14) and self.combat_supply_required()
                        and own.values.get(1,0)>own.values.get(31,1)*.55)
         trip_items={i for i,n,r in self.hunt_travel.purchase_goals()} if self.hunt_travel and self.hunt_travel.plan else set()
-        coral_only=food<5 and not staff_blocked and not trip_items
+        coral_only=food<5 and not staff_blocked and not trip_items and not self.development.item()
         if coral_only and not ((food>=2 or self.life.prices.get(867)==1) and self.urgent_coral() and own.values.get(1,0)>own.values.get(31,1)*.55):return None
         portals=getattr(getattr(policy,'travel',None),'portals',None)
         if not isinstance(portals,dict):portals=None
@@ -366,10 +387,12 @@ class Town:
                     from pet_care import PET_IDS
                     food_reserve=max(0,2-self.petcare.count(2312))*self.life.prices.get(2312,0) if self.petcare and identity in PET_IDS else 0
                     purchase_reserve=0 if map_name==w.map and identity in (817,867,635) and price==1 else reserve
+                    if identity==self.development.item():purchase_reserve=max(5000,purchase_reserve)
                     if price<=0 or price+purchase_reserve+food_reserve>cash:continue
                     if self.petcare and identity not in PET_IDS|{1847,227,2312,4602,4603,4604}|trip_items and identity not in self.combat_items and price>max(0,cash-reserve-self.petcare.savings()):continue
                     critical=identity in essentials
                     urgent=(identity in combat_items or identity==self.emergency_ticket or identity in trip_items
+                            or identity==self.development.item()
                             or self.local_maintenance and identity==self.local_maintenance[0]
                             or identity==2312 and self.petcare and self.petcare.needs_food_visit())
                     if self.progression_visit and not urgent:continue
@@ -404,7 +427,6 @@ class Town:
         self.knowledge_plans+=1;return min(options,key=lambda row:row[0])[1]
 
     def nearby_fairy_fruit(self,policy,now):
-        if not self.optional_allowed(now):return None
         fruit=getattr(self.petcare,'ripe_fruit',lambda:None)()
         if not fruit or self.petcare.count(fruit) or self.combat_supply_required():return None
         w=self.world
@@ -426,6 +448,9 @@ class Town:
             price=self.life.prices.get(2312,0)
             if count>0 and 0<price<=self.spend_limit(2312) and self.nearby_supplier(policy,2312,now):
                 return 2312,min(count,20,self.spend_limit(2312)//price)
+        goal=self.development.item()
+        if (goal and 0<self.life.prices.get(goal,0)<=self.spend_limit(goal)
+                and self.nearby_supplier(policy,goal,now)):return goal,1
         if not self.optional_allowed(now) or now<self.next_maintenance:return None
         from skill_plan import SkillPlan
         books=SkillPlan(w,self.role,self.life).missing_books() if self.role else []
@@ -550,6 +575,7 @@ class Town:
             # payments in flight have already been handled above.
             self.critical_items()
             required=self.combat_items|trip_items|{self.emergency_ticket,1847}
+            required.add(self.development.item())
             if self.local_maintenance:required.add(self.local_maintenance[0])
             healing=self.healing_supply_goal()
             if healing:required.add(healing[0])
@@ -656,4 +682,4 @@ class Town:
         for goal in goals:
             if policy.move_to(goal,now):return True
         self.finish(now,300);return False
-    def summary(self):return {'service_budget':self.service_budget.summary(),'wanted_item':self.wanted[0] if self.wanted else None,'visit_stage':self.context[1] if self.context else 'approach' if self.wanted else None,'approach_timeouts':self.approach_timeouts,'urgent_coral_supply':self.urgent_coral(),'last_purchase_failure':self.last_purchase_failure,'knowledge_purchase_plans':self.knowledge_plans,'shopping_destination':self.supply_plan['map'] if self.supply_plan else None,'planned_item':self.supply_plan['item'] if self.supply_plan else None,'shopping_goal':self.supply_plan['reason'] if self.supply_plan else None,'purchase_requests':self.requests,'confirmed_purchases':self.confirmed,'timeouts':self.timeouts,'city_breaks':self.breaks,'city_walk_stops':self.walk_stops,'state':self.reason,'rest_due_after_tasks':self.rest_due,'kills_since_break':self.work_kills,'quests_since_break':self.work_quests,'bench_sitting_implemented':False}
+    def summary(self):return {'service_budget':self.service_budget.summary(),'development_funding':self.development.summary(),'wanted_item':self.wanted[0] if self.wanted else None,'visit_stage':self.context[1] if self.context else 'approach' if self.wanted else None,'approach_timeouts':self.approach_timeouts,'urgent_coral_supply':self.urgent_coral(),'last_purchase_failure':self.last_purchase_failure,'knowledge_purchase_plans':self.knowledge_plans,'shopping_destination':self.supply_plan['map'] if self.supply_plan else None,'planned_item':self.supply_plan['item'] if self.supply_plan else None,'shopping_goal':self.supply_plan['reason'] if self.supply_plan else None,'purchase_requests':self.requests,'confirmed_purchases':self.confirmed,'timeouts':self.timeouts,'city_breaks':self.breaks,'city_walk_stops':self.walk_stops,'state':self.reason,'rest_due_after_tasks':self.rest_due,'kills_since_break':self.work_kills,'quests_since_break':self.work_quests,'bench_sitting_implemented':False}

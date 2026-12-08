@@ -282,10 +282,11 @@ class Travel58Tests(unittest.TestCase):
   self.assertTrue(farm['points'])
   self.assertTrue(all(nav.combat_allowed(p) and not nav.needs_recovery(p) for p in farm['points']))
   self.assertIn(243,regions.hunting_arrival_sites('eastgoaf',(23800,2700)))
-  conditional=regions.get('abandonedcity')
+  # Alpha116 qualifies literal abandoned-city initializers; the gated swamp remains unknown.
+  conditional=regions.get('darkswamp')
   self.assertTrue(conditional['farms'])
   self.assertTrue(all(f['conditional_only'] for f in conditional['farms'].values()))
-  self.assertFalse(regions.hunting_arrival_sites('abandonedcity',tuple(conditional['spawns'][0])))
+  self.assertFalse(regions.hunting_arrival_sites('darkswamp',tuple(conditional['spawns'][0])))
 
  def test_waiting_for_tickets_releases_trip_after_bounded_attempt(self):
   w,c,p=self.make();c.plan=self.plan(w,'event');c.target_started=100

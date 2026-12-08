@@ -13,9 +13,14 @@ class MobKnowledge:
             (area['map'], model, tuple(area['rectangle_cm'][0]), tuple(area['rectangle_cm'][1])): area
             for model, record in self.monsters.items() for area in record['locations']
         }
-        for overlay in (Path(path).with_name('startup-spawns.json'), local_spawns):
+        local_initializer_scan=False
+        if local_spawns is not None:
+            try:local_initializer_scan=json.loads(Path(local_spawns).read_text(encoding='utf-8')).get('initializer_scan_version')==1
+            except (OSError,ValueError,TypeError,AttributeError):pass
+        bundled=Path(path).with_name('startup-spawns.json')
+        for overlay in (bundled, local_spawns):
             if overlay is not None:
-                self.add_spawns(overlay, known)
+                self.add_spawns(overlay, known,skip_initializer=overlay==bundled and local_initializer_scan)
         self.by_map={}
         by_level={}
         for model,record in self.monsters.items():
@@ -30,7 +35,7 @@ class MobKnowledge:
         return tuple(model for level in range(max(1,low),high+1)
                      for model in self.ground_by_level.get(level,()))
 
-    def add_spawns(self, path, known):
+    def add_spawns(self, path, known,skip_initializer=False):
         try:
             data = json.loads(Path(path).read_text(encoding='utf-8'))
             if data.get('version') != 1 or not isinstance(data.get('maps'), dict):
@@ -44,13 +49,14 @@ class MobKnowledge:
                 if not isinstance(row, list) or len(row) != 8:
                     continue
                 model,x,y,x2,y2,count,delay,kind = row
+                if skip_initializer and kind=='initializer':continue
                 if (not all(type(n) is int for n in row[:7]) or model not in self.monsters
-                        or kind not in ('startup', 'table') or count<=0
+                        or kind not in ('startup', 'table','initializer') or count<=0
                         or not (0<=x<=x2<409600 and 0<=y<=y2<409600)):
                     continue
                 key = name, model, (x,y), (x2,y2)
                 area = dict(map=name, rectangle_cm=[[x,y],[x2,y2]], count=count, respawn_seconds=delay,
-                            source_kind='map_startup' if kind=='startup' else 'server_spawn_table')
+                            source_kind={'startup':'map_startup','table':'server_spawn_table','initializer':'literal_map_initializer'}[kind])
                 previous = known.get(key)
                 if previous is None:
                     known[key] = area

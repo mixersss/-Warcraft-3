@@ -14,6 +14,7 @@ from progression import Progression
 from social import Social, ChatBudget
 from world import World, HP, MAX_HP, LV, ATTACK_DISTANCE
 from coral_supplies import spent_basic
+from progression_funding import ProgressionFunding
 from farm_plan import MAX_HUNT_LEVEL_ABOVE, MAX_RECOVERY_LEVEL_GAP, PREFERRED_LEVEL_GAP, projected_combat, xp_level_divisor
 
 MINE_ENTRIES=((22967,2878),(38675,12625),(11623,3330))
@@ -382,6 +383,10 @@ class Hunter:
         self.next_action=now+1
 
     def recover_path(self,now):
+        if self.action_open and self.last_sent_kind==1 and not self.action_stopped():self.stop_action()
+        self.pending_action=None
+        self.world.motion.pop(self.world.own_id,None)
+        self.avoid_rejected_step(self.world.own.position,now)
         self.drop_target(now,avoid=True)
         if self.search_goal:self.goal_blacklist[self.search_goal]=now+45
         self.clear_zone()
@@ -397,7 +402,9 @@ class Hunter:
                 angle=self.approach_angle+(self.recoveries+i)*math.tau/8
                 point=self.nav.nearest((round(origin[0]+radius*math.cos(angle)),
                                         round(origin[1]+radius*math.sin(angle))),1)
-                if point and self.available_spot(point,now) and self.nav.path(origin,point):
+                if (point and (not hasattr(self.nav,'land_component') or
+                        self.nav.land_component(point)==self.nav.land_component(origin))
+                        and self.available_spot(point,now) and self.nav.path(origin,point)):
                     self.move_to(point,now)
                     self.next_action=now+1
                     self.change('обход препятствия; повторный поиск цели')
@@ -415,6 +422,11 @@ class Hunter:
         self.send(7,b'');self.end_action_requests+=1;self.action_open=False
 
     def send_action(self,body):
+        if body[8]==2 and self.mob_knowledge:
+            target=self.world.entities.get(struct.unpack('>I',body[-8:-4])[0])
+            if target and target.control==5:
+                record=self.mob_knowledge.get(target.model)
+                if not record or record.get('territory')!=0:return
         self.send(6,body);self.action_open=True
         self.last_sent_sequence=int.from_bytes(body[4:8],'big')
         kind=str(body[8]);self.sent_action_counts[kind]=self.sent_action_counts.get(kind,0)+1
@@ -500,7 +512,10 @@ class Hunter:
             if healing:
                 if not self.combat_skills.healing_target_valid(target,self.party,now):return True
             else:
-                if target.control==5 and not self.hunting_level_allowed(target,now):return True
+                if target.control==5:
+                    record=self.mob_knowledge.get(target.model) if self.mob_knowledge else None
+                    if self.mob_knowledge and (not record or record.get('territory')!=0):return True
+                    if not self.hunting_level_allowed(target,now):return True
                 if not self.combat_allowed(self.position(now)) or not self.combat_allowed(self.world.position(now,identity)):return True
                 if self.combat_since is not None and now-self.last_damage_at>=14:return False
             if self.combat_skills and skill in self.combat_skills.rules:
@@ -1030,6 +1045,7 @@ class Hunter:
         if (key=='town' and feature and (self.hunt_before_errands(now)
                 or (self.hunt_travel and self.hunt_travel.settling_site(now,self)))
                 and not (feature.context or feature.pending or feature.combat_supply_required() or local_fruit or local_boost or local_maintenance
+                         or getattr(feature,'development_ready',lambda:False)() is True
                          or (self.petcare and self.petcare.urgent_hunger())
                          or (self.hunt_travel and self.hunt_travel.plan
                              and not self.hunt_travel.plan.get('returning')
@@ -1265,7 +1281,7 @@ class Hunter:
         if not self.hunting_level_allowed(entity,now):return False
         if self.mob_knowledge:
             record=self.mob_knowledge.get(entity.model)
-            if record and record.get('territory')!=0:return False
+            if not record or record.get('territory')!=0:return False
         models=set(models) if models is not None else ({self.world.entities[self.assist_target].model} if self.assist_target in self.world.entities else self.planned_models())
         if entity.identity==self.target and self.opportunity_model:models=set(models)|{self.opportunity_model}
         if self.region and self.world.map!='garner' and own.values.get(LV,1)<=3:return False
@@ -1462,6 +1478,10 @@ class Hunter:
         self.quest_combat_ready=False
         own = self.world.own
         if own:self.learning.record_progress(own,now)
+        if own and self.town and isinstance(getattr(self.town,'development',None),ProgressionFunding):
+            gains=getattr(self.world,'observed_xp_gain_by_map',None)
+            self.town.service_budget.observe(own,sum(gains.values()) if gains is not None else None)
+            self.town.development.tick(now,self.learning)
         self.progress_monitor.tick(now,self)
         if own and (own.values.get(HP,1)<=0 or own.state>=5):
             if self.shortcut and self.shortcut.busy:self.shortcut.abort(now,'персонаж погиб')
@@ -2353,6 +2373,7 @@ def _hunt(client, seconds, stop, report, navigation, tell, bot_name, chat_budget
         from party import Party
         policy.chests=Chests(world,life)
         policy.town=Town(world,life,catalog,role,policy.rng,policy.home,getattr(navigation,"rest_directory",None),bot_name)
+        if bot_index:policy.town.development.load(Path(__file__).resolve().parents[1]/'data'/f'development-goal-{bot_index:03d}.json')
         from repairs import Repairs
         policy.repair=Repairs(world,life.npcs,catalog,client.wire.send)
         if hasattr(navigation,'rescue_resyncs'):

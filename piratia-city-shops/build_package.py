@@ -1,12 +1,12 @@
-"""Package cumulative Alpha115 with complete combat attributes and fleet recovery."""
+"""Package cumulative Alpha116 with complete combat attributes and fleet recovery."""
 import hashlib,json,zipfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent;REPO=ROOT.parent
-OUT=REPO/'releases/piratia/complete-115';NAME='Piratia-Alpha115-Complete'
+OUT=REPO/'releases/piratia/complete-116';NAME='Piratia-Alpha116-Complete'
 
 def main():
  OUT.mkdir(parents=True,exist_ok=True);target=OUT/(NAME+'.zip');files={}
- with zipfile.ZipFile(REPO/'releases/piratia/auto-bots-115/Piratia-Auto-Bots-Alpha115.zip') as bots:
+ with zipfile.ZipFile(REPO/'releases/piratia/auto-bots-116/Piratia-Auto-Bots-Alpha116.zip') as bots:
   for name in bots.namelist():files[NAME+'/'+name.split('/',1)[1]]=bots.read(name)
  for relative in ('README.md','AGENTS.md','src/restore_shop_knowledge.py','RESTORE-BOT-SHOPS.cmd','knowledge/OWNER-EXECUTION.md','knowledge/SERVER-SHOPS-REQUEST.md','knowledge/ALPHA90.md','knowledge/ALPHA94-FIX01.md','knowledge/upgrade94-fix01-check.json'):
   raw=(REPO/'piratia-bots'/relative).read_bytes()
@@ -21,7 +21,7 @@ def main():
   files[NAME+'/'+command+'.cmd']=('@echo off\r\ncall "%~dp0server-shops\\'+inner+'.cmd"\r\n').encode()
  files[NAME+'/FIX-GEM-DESCRIPTIONS.cmd']=b'@echo off\r\ncall "%~dp0server-shops\\FIX-GEM-DESCRIPTIONS.cmd"\r\n'
  files[NAME+'/OPEN-ITEM-DATABASE.cmd']=b'@echo off\r\nstart "" "%~dp0server-shops\\native\\item-database.html"\r\n'
- files[NAME+'/START-HERE.md']=(REPO/'piratia-bots/knowledge/ALPHA115.md').read_bytes()
+ files[NAME+'/START-HERE.md']=(REPO/'piratia-bots/knowledge/ALPHA116.md').read_bytes()
  with zipfile.ZipFile(target,'w',zipfile.ZIP_DEFLATED,compresslevel=9) as archive:
   for name,raw in sorted(files.items()):
    info=zipfile.ZipInfo(name,date_time=(2026,11,15,0,0,0));info.compress_type=zipfile.ZIP_DEFLATED;archive.writestr(info,raw)
@@ -89,6 +89,7 @@ def main():
  manifest.update(cumulative_bots='Alpha107 includes all prior updates',bot_checks=1280,alpha107={'quest_automation_enabled':False,'quest_controllers_constructed':False,'map_arrival_recreates_quest_controller':False,'all_runtime_tactics_farm':True,'class_source':'owner_npc','history_time_reallocated_to_progression':True,'loot_and_economic_services_preserved':True,'saved_journals_and_progress_preserved':True,'server_patch_changed':False,'live_windows_verified':False})
  manifest.update(cumulative_bots='Alpha114 includes all prior updates',bot_checks=1370,alpha114={'strategic_search_whole_reachable_component':True,'native_visibility_unchanged':True,'distinct_native_arrivals_compared_by_total_cost':True,'population_updates_do_not_wait_on_shared_lock':True,'connection_count_updated_incrementally':True,'strategic_arrival_scope':'whole_reachable_component','busy_target_lock_is_unknown_not_refusal':True,'coherent_native_camp_transit_guards':True,'rest_tracks_native_sp':True,'combat_progress_requires_own_hits':True,'empirical_projection_requires_two_native_xp_wins':True,'periodic_diagnostic_locks_nonblocking':True,'paid_return_ticket_planning_during_long_walk':True,'shopping_detour_in_time_comparison':True,'periodic_diagnostics_off_ai_thread':True,'diagnostic_writer_threads':4,'completed_native_leg_continues_route':True,'cipher_tables_owned_by_connection':True,'new_regressions':10,'xp_watchdog_preserves_accepted_native_transit':True,'raw_native_move_freshness_seconds':15,'bounded_non_xp_move_window_seconds':[180,900],'stationary_ack_resends_do_not_count_as_movement':True,'movement_never_resets_earned_xp_clock':True,'quests_remain_disabled':True,'server_patch_changed':False,'live_windows_verified':False})
  manifest.update(cumulative_bots='Alpha115 includes all prior updates',bot_checks=1382,alpha115={'travel_uses_local_fallback_level_floor':True,'level86_floor5_tower_plan_replayed':True,'worker_pool_prepared_before_logins':True,'verified_navigation_and_farms_loaded_before_logins':True,'new_regressions':12,'quests_remain_disabled':True,'server_patch_changed':False,'live_windows_verified':False})
- (OUT/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n');(OUT/'README.md').write_bytes((REPO/'piratia-bots/knowledge/ALPHA115.md').read_bytes())
+ manifest.update(cumulative_bots='Alpha116 includes all prior updates',bot_checks=1413,alpha116={'help_directory_never_waits':True,'purchase_debt_tracks_new_native_xp':True,'durable_paid_development_goal':True,'full_growth_fruit_required':True,'qualified_map_initializer_placements':4767,'marine_targets_rejected_before_native_send':True,'recovery_uses_raw_native_position':True,'new_regressions':31,'quests_remain_disabled':True,'server_patch_changed':False,'live_windows_verified':False})
+ (OUT/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n');(OUT/'README.md').write_bytes((REPO/'piratia-bots/knowledge/ALPHA116.md').read_bytes())
  print(target);print(manifest['sha256'])
 if __name__=='__main__':main()

@@ -61,6 +61,7 @@ class HuntLearning:
   self.server_xp_rate=None;self.session_combat_rates={}
   self.session_wins={}
   self.combat_evidence={}
+  self.danger_trials={}
   self.earned_camp=None
   self.catalog=None
   self.inefficient_models=set();self.candidate_details={}
@@ -172,8 +173,15 @@ class HuntLearning:
    for evidence_key in list(self.combat_evidence):
     if evidence_key[0]==a['model']:self.combat_evidence.pop(evidence_key,None)
    row['losses' if outcome=='danger' else 'stalls']+=1
-   self.avoid[a['model']]=now+(240 if outcome=='danger' else 90)
-   if outcome=='danger':self.danger_until[a['model']]=now+240
+   delay=240 if outcome=='danger' else 90
+   if outcome=='danger':
+    key=a.get('combat_key');previous=self.danger_trials.get(key)
+    failures=previous[0]+1 if previous and now-previous[1]<1800 else 1
+    self.danger_trials[key]=(failures,now)
+    if len(self.danger_trials)>256:self.danger_trials.pop(next(iter(self.danger_trials)))
+    delay=240 if failures==1 else 900 if failures==2 else 1800
+    self.danger_until[a['model']]=now+delay
+   self.avoid[a['model']]=now+delay
   self.until=0;self.dirty=True;self.events.append(outcome);self.events=self.events[-8:]
  def productive_camp(self,world,now):
   camp=self.earned_camp

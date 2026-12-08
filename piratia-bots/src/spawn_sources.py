@@ -14,6 +14,9 @@ INCLUDE = re.compile(r'PM\s*\(\s*["\']([\w-]+)["\']\s*\)\s*;?')
 SPAWN = re.compile(r'(?:local\s+(\w+)\s*=\s*)?CreateCha\s*\(\s*'
                    r'(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*-?\d+\s*,\s*(\d+)\s*\)\s*;?')
 SIDE = re.compile(r'SetChaSideID\s*\(\s*(\w+)\s*,\s*\d+\s*\)\s*;?')
+MAP_SPAWN = re.compile(r'(?:(?:local\s+)?[A-Za-z_]\w*(?:\[\d+\])?\s*=\s*)?'
+                       r'CreateCha\s*\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*-?\d+\s*,\s*(\d+)\s*\)\s*;?')
+WEATHER = re.compile(r'AddWeatherRegion\s*\(\s*-?\d+(?:\s*,\s*-?\d+){6}\s*\)\s*;?')
 
 
 def lua_lines(path):
@@ -81,17 +84,43 @@ def table_spawns(resource, maps):
     return rows
 
 
+def map_initializer_spawns(resource,maps):
+    """Qualify whole literal map initializers, never execute Lua or skip blocks.
+
+    A file containing a function, condition, loop, include or unknown statement
+    is rejected as a whole. Geometry and actual arrival are checked separately.
+    """
+    rows=set()
+    for name in maps:
+        path=resource/name/(name+'monster_conf.lua')
+        if not path.is_file():continue
+        parsed=[]
+        for line in lua_lines(path):
+            match=MAP_SPAWN.fullmatch(line)
+            if match:
+                model,x,y,delay=map(int,match.groups())
+                if not (0<=x<409600 and 0<=y<409600):break
+                parsed.append((name,model,x,y,x,y,1,delay))
+            elif (WEATHER.fullmatch(line) or
+                  re.fullmatch(r'SetCurMap\(\s*["\']'+re.escape(name)+r'["\']\s*\)\s*;?',line)):
+                continue
+            else:break
+        else:rows.update(parsed)
+    return rows
+
+
 def compile_spawns(resource, assets, include_tables=True):
     maps = json.loads((assets/'world-navigation.json').read_text(encoding='utf-8'))['maps']
     monsters = json.loads((assets/'world-mobs.json').read_text(encoding='utf-8'))['monsters']
     startup = startup_spawns(resource, maps)
     tables = table_spawns(resource, maps) if include_tables else set()
     result = defaultdict(list)
-    for kind, rows in (('startup', startup), ('table', tables)):
+    initializers=map_initializer_spawns(resource,maps)
+    for kind, rows in (('startup', startup), ('table', tables),('initializer',initializers)):
         for name, model, *coordinates in sorted(rows):
             if str(model) in monsters:
                 result[name].append([model, *coordinates, kind])
-    return {'version': 1, 'maps': dict(result)}
+    return {'version': 1, 'initializer_scan_version':1,'maps': dict(result)}
 
 
 def refresh_local_spawns(assets, data, resource=None):
