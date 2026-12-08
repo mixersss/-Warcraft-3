@@ -46,6 +46,7 @@ class Town:
         from service_budget import ServiceBudget
         self.service_budget=ServiceBudget()
         self.optional_purchase=False
+        self.approach_progress=None
         from progression_funding import ProgressionFunding
         self.development=ProgressionFunding(world,self)
 
@@ -307,7 +308,8 @@ class Town:
         offered={i for shop in self.life.services['shops'].get(w.map,[]) for i in shop['offers']}
         # A second return ticket must not replace the planned camp ticket or a
         # nearby development purchase. Stock it only where it is actually sold.
-        if (ticket in offered and self.count(ticket) and 0<self.life.prices.get(ticket,0)<=self.spend_limit(ticket)):
+        if (not self.progression_visit and ticket in offered and self.count(ticket)
+                and 0<self.life.prices.get(ticket,0)<=self.spend_limit(ticket)):
             return ticket,min(self.emergency_ticket_quantity,self.spend_limit(ticket)//self.life.prices[ticket])
         if self.progression_visit:return None
         if self.petcare:
@@ -533,7 +535,26 @@ class Town:
         self.supply_plan=None
         self.trip_purchase=False
         self.visit_started=None;self.visit_deadline=0;self.visit_key=None
+        self.approach_progress=None
         self.context=None;self.pending=None;self.target_shop=None;self.wanted=None;self.next_shop=now+delay
+
+    def expire_visit(self,now,transition_busy=False):
+        # This runs before obstacle recovery too. Repeated recovery must not
+        # prevent an overdue shopping approach from ever reaching its deadline.
+        if self.context or self.pending or transition_busy:return False
+        overdue_plan=bool(self.supply_plan and now-self.supply_plan['started']>300)
+        overdue_approach=self.visit_started is not None and now>=self.visit_deadline
+        stalled=False
+        if self.visit_started is not None or self.supply_plan:
+            key=(self.world.map,self.visit_key,self.supply_plan['started'] if self.supply_plan else None)
+            point=self.world.own.position;old=self.approach_progress
+            if old is None or old[0]!=key:old=(key,point,now)
+            elif math.dist(point,old[1])>=100:old=(key,point,now)
+            self.approach_progress=old;stalled=now-old[2]>=35
+        if not (overdue_plan or overdue_approach or stalled):return False
+        self.approach_timeouts+=1;self.finish(now,180)
+        self.reason='Срок визита истёк; продолжает охоту до следующей попытки'
+        return True
     def tick(self,now,policy,safe,dialogue_busy=False,medical=False):
         if self.next_break is None:self.next_break=now+600
         w=self.world

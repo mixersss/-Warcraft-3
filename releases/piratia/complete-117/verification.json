@@ -1,0 +1,31 @@
+{
+  "artifact": "Piratia-Alpha117-Complete.zip",
+  "sha256": "965fb39706f1268ff440a7bd4455310dd239d61b11c2e8776bfb0a799bda2515",
+  "zip_crc_passed": true,
+  "runtime_files_matching_source": 121,
+  "prior_runtime_files_unchanged": 112,
+  "new_runtime_module": "decision_wake.py",
+  "server_payload_files_unchanged": 113,
+  "asset_files_unchanged": 65,
+  "private_data_included": false,
+  "all_600_saved_bots_preserved": true,
+  "quests_disabled": true,
+  "server_or_client_install_required": false,
+  "native_event_order_and_cooldowns_preserved": true,
+  "live_windows_validation": false,
+  "tests": {
+    "total": 1437,
+    "new_regressions": 24,
+    "seconds": 119.708,
+    "passed": true,
+    "all600_saved_registry_reads_with_writer_locks_held": true,
+    "immutable_cache_and_native_identity_checks": true,
+    "external_replacement_corruption_and_new_record_paths": true,
+    "own_native_confirmation_wakes": true,
+    "unrelated_movement_not_extra_decisions": true,
+    "confirmation_throttle_retains_pending_wake": true,
+    "native_no_progress_35s_and_absolute_visit_deadlines": true,
+    "confirmed_stalls_and_payments_not_interrupted": true,
+    "funded_development_passes_activity_gate": true
+  }
+}

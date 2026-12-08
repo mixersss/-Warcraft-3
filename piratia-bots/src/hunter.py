@@ -1063,7 +1063,9 @@ class Hunter:
             point=feature.npcs.get(destination)
             if isinstance(point,(tuple,list)) and len(point)==2 and distance(self.position(now),point)>1500:return False
         business=bool(self.economy and self.economy.business(self.world,now) and not self.mandatory_work())
-        essential_combat=local_fruit or local_boost or local_maintenance;travel_work=False
+        essential_combat=local_fruit or local_boost or local_maintenance or bool(
+            key=='town' and feature and getattr(feature,'development_ready',lambda:False)() is True)
+        travel_work=False
         if key=='town' and feature and hasattr(feature,'critical_items'):
             critical=feature.critical_items()
             if isinstance(critical,(list,tuple,set)):
@@ -1482,6 +1484,13 @@ class Hunter:
             gains=getattr(self.world,'observed_xp_gain_by_map',None)
             self.town.service_budget.observe(own,sum(gains.values()) if gains is not None else None)
             self.town.development.tick(now,self.learning)
+            transition_busy=self.transaction_busy() or any(getattr(f,'context',None) or getattr(f,'pending',None)
+                                for f in (self.travel,self.shortcut,self.petcare,self.equipment,self.skills,self.chests) if f)
+            if own.alive and self.town.expire_visit(now,transition_busy=transition_busy) and not self.target:
+                if self.action_open and self.last_sent_kind==1 and not self.action_stopped():self.stop_action()
+                if self.pending_action and self.pending_action[0][8]==1:self.pending_action=None
+                self.move_goal=None;self.clear_zone()
+                self.next_action=min(now,self.next_action)
         self.progress_monitor.tick(now,self)
         if own and (own.values.get(HP,1)<=0 or own.state>=5):
             if self.shortcut and self.shortcut.busy:self.shortcut.abort(now,'персонаж погиб')
@@ -2298,6 +2307,7 @@ def hunt(client, seconds, stop, report, navigation, tell=print, bot_name='', cha
 
 def _hunt(client, seconds, stop, report, navigation, tell, bot_name, chat_budget,
           adventure_mode, role_store, fleet, bot_index, tactic, network_pump, bootstrap_phase):
+    initialization_started=time.monotonic()
     report.stage('reading_world')
     from equipment import ItemCatalog,Equipment
     from pathlib import Path
@@ -2793,6 +2803,8 @@ def _hunt(client, seconds, stop, report, navigation, tell, bot_name, chat_budget
         from auxiliary_work import AuxiliaryWork
         auxiliary_work=AuxiliaryWork(bot_index)
         combat_seen=(world.combat_revision,world.stop_revision)
+        from decision_wake import DecisionWake
+        decision_wake=DecisionWake();decision_wake.observe(world,time.monotonic())
         think_stats={"count":0,"max_seconds":0,"total_seconds":0}
         from connection_watchdog import ConnectionWatchdog
         connection_watchdog=ConnectionWatchdog()
@@ -2804,6 +2816,7 @@ def _hunt(client, seconds, stop, report, navigation, tell, bot_name, chat_budget
                 source=network_pump or client.wire
                 poll_deadline=min(deadline,time.monotonic()+.5)
                 if next_think:poll_deadline=min(poll_deadline,next_think)
+                if decision_wake.pending:poll_deadline=min(poll_deadline,decision_wake.next_wake)
                 release=policy.acknowledged_attack_release()
                 if release is not None and release>time.monotonic():
                     poll_deadline=min(poll_deadline,release)
@@ -2836,8 +2849,11 @@ def _hunt(client, seconds, stop, report, navigation, tell, bot_name, chat_budget
             if signals!=combat_seen or release is not None and now>=release:
                 combat_seen=signals
                 combat_wake=policy.wake_for_combat(now)
-            if combat_wake or now>=next_think:
+            own_wake=decision_wake.observe(world,now)
+            if combat_wake or own_wake or now>=next_think:
                 think_started=now
+                if last_think_started is None:
+                    think_stats['first_decision_after_world_seconds']=now-initialization_started
                 if last_think_started is not None:
                     gap=now-last_think_started
                     think_stats['maximum_decision_gap_seconds']=max(think_stats.get('maximum_decision_gap_seconds',0),gap)
@@ -2892,6 +2908,7 @@ def _hunt(client, seconds, stop, report, navigation, tell, bot_name, chat_budget
                 think_stats['cpu_seconds']=think_stats.get('cpu_seconds',0)+time.thread_time()-think_cpu_started
                 think_stats['after_policy_max_seconds']=max(think_stats.get('after_policy_max_seconds',0),time.monotonic()-policy_finished)
                 think_stats['count']+=1
+                think_stats['own_confirmation_wakes']=decision_wake.wakes
                 elapsed=time.monotonic()-think_started
                 think_stats['max_seconds']=max(think_stats['max_seconds'],elapsed)
                 think_stats['total_seconds']+=elapsed

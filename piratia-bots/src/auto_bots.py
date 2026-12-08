@@ -22,7 +22,7 @@ from headless import Client, Report, ServerError
 from escape_plan import RecoveryResync
 
 ROOT = Path(__file__).resolve().parents[1]
-BOT_VERSION = 'AutoAccountsAlpha116'
+BOT_VERSION = 'AutoAccountsAlpha117'
 LOGIN_STAGGER_SECONDS = 1.0
 
 
@@ -320,6 +320,15 @@ def main():
         setup_report.stage('accounts_ready')
         setup_report.result['bot_count'] = len(bots)
         setup_report.write(report_path)
+        # Validate saved registries once before a busy city can queue packets.
+        from roles import RoleStore
+        from builds import BuildStore
+        registry_started=time.monotonic();warm={}
+        roles=RoleStore(data/'bot-roles.json');builds=BuildStore(data/'bot-builds.json')
+        if roles.path.exists():warm['roles']=len(roles.snapshot())
+        if builds.path.exists():warm['builds']=len(builds.snapshot()['profiles'])
+        warm['seconds']=round(time.monotonic()-registry_started,3)
+        setup_report.result['saved_registry_warmup']=warm
         for index, bot in enumerate(bots):
             bot['preserve_existing'] = index < saved_count or not args.allow_new_bots
             bot['creation_body'] = index % 4 + 1

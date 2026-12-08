@@ -1,0 +1,26 @@
+{
+  "source": "600 owner-provided Alpha116 snapshots; current files120 match116",
+  "input_accounts_or_raw_reports_published": false,
+  "reports": 600,
+  "runtime_sources_matching": 120,
+  "stages": {
+    "interrupted": 497,
+    "login": 25,
+    "reading_world": 56,
+    "cancelled": 11,
+    "hunting": 11
+  },
+  "stop_requested_reports": 497,
+  "ever_decided": 347,
+  "never_decided": 253,
+  "initial_observe_states": 161,
+  "bootstrap_role_and_build_registry_seconds": {
+    "median": 25.061441000000002,
+    "max": 225.391025
+  },
+  "bootstrap_queue_overflows": 56,
+  "login_1104_reports": 25,
+  "confirmed_stalls": 36,
+  "sessions_not_simultaneous_and_some_reconnected": true,
+  "live117_speed_or_xp_validation": false
+}

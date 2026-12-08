@@ -156,6 +156,7 @@ class World:
         self.entities = {}
         self.own_states = {}
         self.own_states_revision = 0
+        self.own_action_revision = 0
         self.items = {}
         self.own_id = None
         self.map = None
@@ -225,6 +226,7 @@ class World:
             if level:self.skills[identity]={'level':level,'state':state,'sp':sp,'endurance':endurance,'energy':energy,'interval_ms':interval}
             else:self.skills.pop(identity,None)
         self.decode_info['skill_count']=count
+        self.own_action_revision+=1
 
     def read_bag(self, reader):
         if self.bag_disabled:
@@ -241,6 +243,7 @@ class World:
                     raise ProtocolError('Bag slot exceeds capacity')
                 if item is None:self.bag.pop(slot,None)
                 else:self.bag[slot]=item
+            self.own_action_revision+=1
         except ProtocolError:
             self.bag_disabled=True
             self.decode_info['inventory']='unsupported_packet'
@@ -253,6 +256,8 @@ class World:
         actor=self.entities.get(identity)
         if not actor:return
         previous=actor.values
+        if identity==self.own_id and any(previous.get(k)!=v for k,v in values.items() if k in (0,1,2,4,7,8,13,15)):
+            self.own_action_revision+=1
         if identity==self.own_id and 15 in previous and 15 in values and values[15]>previous[15]:
             self.observed_xp_gain_by_map[self.map]=self.observed_xp_gain_by_map.get(self.map,0)+values[15]-previous[15]
         previous.update(values)

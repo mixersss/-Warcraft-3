@@ -2,7 +2,7 @@
 import hashlib,json,os,threading
 from pathlib import Path
 from classic_wire import ProtocolError
-from registry_cache import read_json
+from registry_cache import read_json,validated_snapshot,RegistryChangedError
 
 PROFILES={
  'crusader_speed':{'job':9,'label':'воитель: ловкость/сила, цель210скорости','weights':{27:3,25:1},'speed_target':210},
@@ -28,12 +28,28 @@ def observed_speed(values):
     interval=values.get(42)
     return 100000/interval if type(interval) in (int,float) and interval>0 else None
 
+def validate_records(data):
+    records=data.get('profiles') if isinstance(data,dict) else None
+    if not isinstance(data,dict) or data.get('version')!=1 or not isinstance(records,dict) or len(records)>600:
+        raise ProtocolError('Неверный реестр билдов; распределение очков остановлено.')
+    if any(not isinstance(v,dict) or set(v)!={'job','build'} or type(v['job']) is not int
+           or not isinstance(v['build'],str) or profile(v['job'],v['build']) is None for v in records.values()):
+        raise ProtocolError('В реестре неизвестный билд; распределение очков остановлено.')
+
+
 class BuildStore:
     def __init__(self,path):self.path=Path(path)
+    def snapshot(self):return validated_snapshot(self.path,validate_records)
     def resolve(self,character,job,allow_novice_change=False):
         key=hashlib.sha256(character.encode('utf-8')).hexdigest()
+        try:saved=self.snapshot()['profiles'].get(key)
+        except (FileNotFoundError,RegistryChangedError):saved=None
+        if saved and saved['job']==job:return saved['build']
+        if saved and not allow_novice_change:
+            raise ProtocolError('Билд не совпадает с сохранённым классом. Автоматический сброс запрещён.')
         with LOCK:
             data=read_json(self.path) if self.path.exists() else {'version':1,'profiles':{}}
+            validate_records(data)
             records=data.get('profiles')
             if data.get('version')!=1 or not isinstance(records,dict) or len(records)>600:
                 raise ProtocolError('Неверный реестр билдов; распределение очков остановлено.')

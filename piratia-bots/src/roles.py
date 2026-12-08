@@ -6,13 +6,22 @@ import threading
 from pathlib import Path
 from population import ALLOWED
 from classic_wire import ProtocolError
-from registry_cache import read_json
+from registry_cache import read_json,validated_snapshot,RegistryChangedError
 
 LOCK = threading.Lock()
 FIRST_JOB = {8:1,9:1,12:2,13:5,14:5,16:4}
 PROMOTION = {1:'Swordsman Promotion',2:'Hunter Promotion',5:'Herbalist Promotion',4:'Explorer Promotion'}
 LABELS = {8:'чемпион',9:'крестоносец',12:'стрелок',13:'целитель',14:'колдун',16:'покоритель морей'}
 FIRST_MISSIONS = {58,62,63,64,65,59,98,99,150,151,60,80,81,82,83,61,158,159,160,161}
+
+
+def validate_records(records):
+    if not isinstance(records,dict) or len(records)>600:
+        raise ProtocolError('Некорректный реестр классов ботов.')
+    if any(not isinstance(v,dict) or set(v)!={'body','target_job'}
+           or type(v['body']) is not int or type(v['target_job']) is not int
+           or v['target_job'] not in ALLOWED.get(v['body'],()) for v in records.values()):
+        raise ProtocolError('В реестре обнаружена несовместимая раса и класс.')
 
 
 class RoleStore:
@@ -22,13 +31,10 @@ class RoleStore:
 
     def read_records(self):
         records=read_json(self.path) if self.path.exists() else {}
-        if not isinstance(records,dict) or len(records)>600:
-            raise ProtocolError('Некорректный реестр классов ботов.')
-        if any(not isinstance(v,dict) or set(v)!={'body','target_job'}
-               or type(v['body']) is not int or type(v['target_job']) is not int
-               or v['target_job'] not in ALLOWED.get(v['body'],()) for v in records.values()):
-            raise ProtocolError('В реестре обнаружена несовместимая раса и класс.')
+        validate_records(records)
         return records
+
+    def snapshot(self):return validated_snapshot(self.path,validate_records)
 
     def save_records(self,records):
         self.path.parent.mkdir(parents=True,exist_ok=True)
@@ -62,6 +68,14 @@ class RoleStore:
     def resolve(self, character, body, actual_job):
         if body not in ALLOWED or actual_job is None:
             raise ProtocolError('Неизвестная раса/профессия; выбор классов остановлен.')
+        try:saved=self.snapshot().get(character)
+        except (FileNotFoundError,RegistryChangedError):saved=None
+        if saved:
+            target=saved['target_job']
+            if saved['body']!=body or actual_job not in (0,FIRST_JOB[target],target):
+                raise ProtocolError('Сохранённый класс не совпадает с персонажем; автоматическая смена запрещена.')
+            return {'body':body,'target_job':target,'first_job':FIRST_JOB[target],
+                    'promotion':PROMOTION[FIRST_JOB[target]],'label':LABELS[target]}
         with LOCK:
             records = self.read_records()
             saved = records.get(character)

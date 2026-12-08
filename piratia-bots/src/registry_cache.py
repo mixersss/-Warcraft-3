@@ -9,9 +9,42 @@ import json
 import threading
 from collections import OrderedDict
 from pathlib import Path
+from types import MappingProxyType
 
 _lock=threading.Lock()
 _cache=OrderedDict()
+_validated={}
+
+
+class RegistryChangedError(ValueError):
+    pass
+
+
+def _freeze(value):
+    if isinstance(value,dict):return MappingProxyType({k:_freeze(v) for k,v in value.items()})
+    if isinstance(value,list):return tuple(_freeze(v) for v in value)
+    return value
+
+
+def validated_snapshot(path,validate):
+    """Immutable validated registry, with a lock-free unchanged-file read path.
+
+    Actual registry mutations still use their original writer locks. File
+    replacement, corruption or disappearance never returns an old snapshot.
+    """
+    path=Path(path);key=(str(path.absolute()),validate)
+    for _ in range(3):
+        stat=path.stat();stamp=(stat.st_mtime_ns,stat.st_ctime_ns,stat.st_size,stat.st_ino)
+        cached=_validated.get(key)
+        if cached and cached[0]==stamp:return cached[1]
+        data=json.loads(path.read_text(encoding='utf-8'));validate(data)
+        after=path.stat()
+        if stamp!=(after.st_mtime_ns,after.st_ctime_ns,after.st_size,after.st_ino):continue
+        frozen=_freeze(data);_validated[key]=(stamp,frozen)
+        if len(_validated)>32:
+            for old in list(_validated)[:16]:_validated.pop(old,None)
+        return frozen
+    raise RegistryChangedError('Registry changed repeatedly while being validated')
 
 
 def read_json(path):

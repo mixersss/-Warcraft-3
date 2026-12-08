@@ -14,10 +14,11 @@ class AsyncConsole:
         # Materialize worker-owned objects before handing them to another thread.
         text=kwargs.get('sep',' ').join(map(str,args))
         options={k:v for k,v in kwargs.items() if k in ('end','flush','file')}
-        with self.lock:
-            if self.thread is None:
-                self.thread=threading.Thread(target=self.run,name='piratia-console',daemon=True)
-                self.thread.start()
+        if self.thread is None:
+            with self.lock:
+                if self.thread is None:
+                    self.thread=threading.Thread(target=self.run,name='piratia-console',daemon=True)
+                    self.thread.start()
         try:self.queue.put_nowait((text,options))
         except queue.Full:self.dropped+=1
 
