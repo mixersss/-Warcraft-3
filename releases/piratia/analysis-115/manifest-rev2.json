@@ -1,0 +1,17 @@
+{
+  "artifact": "Piratia-Alpha115-Analysis-Rev2.zip",
+  "sha256": "6ad95aa8d3340ec5c68951b09615b1a3c4403dba54ef8645ae90a94a66a85d5c",
+  "bytes": 136147,
+  "purpose": "deep analysis and complete bundled ground catalog; no runtime update",
+  "reports_analyzed": 600,
+  "bot_runtime_files_matching_published115": 119,
+  "ground_species": 465,
+  "ground_with_source_locations": 350,
+  "ground_without_source_locations": 115,
+  "marine_species_excluded": 143,
+  "catalog_rows": 9958,
+  "local_replays_passed": 2,
+  "raw_reports_or_account_data_included": false,
+  "server_or_client_install_required": false,
+  "new_live_fleet_validation": false
+}

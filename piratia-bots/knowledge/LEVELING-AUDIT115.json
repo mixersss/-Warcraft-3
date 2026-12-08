@@ -302,10 +302,15 @@
     "total_types": 608,
     "ground_types": 465,
     "marine_types": 143,
-    "ground_with_locations": 309,
-    "ground_without_locations": 156,
-    "csv_rows": 7434,
-    "locations_are_source_regions_not_live_entities": true
+    "ground_with_locations": 350,
+    "ground_without_locations": 115,
+    "csv_rows": 9958,
+    "locations_are_source_regions_not_live_entities": true,
+    "includes_bundled_startup_overlay": true,
+    "base_catalog_before_startup_overlay": {
+      "ground_with_locations": 309,
+      "ground_without_locations": 156
+    }
   },
   "latest_owner_requirement": {
     "insufficient_money_must_trigger_loot_farming": true,
@@ -317,6 +322,9 @@
       "safe_ordinary_trophies"
     ],
     "gems_for_real_stalls": true,
-    "no_free_gold_items_or_teleports": true
+    "no_free_gold_items_or_teleports": true,
+    "exclude_marine_targets_including_income_and_help": true,
+    "tree_and_water_stalls_require_bounded_native_recovery": true,
+    "no_local_position_fabrication": true
   }
 }
