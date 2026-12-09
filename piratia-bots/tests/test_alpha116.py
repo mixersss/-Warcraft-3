@@ -214,14 +214,14 @@ class Safety116Tests(unittest.TestCase):
   p.mob_knowledge=SimpleNamespace(get=lambda m:{'territory':1})
   self.assertTrue(c.hear(77,s.name+', помоги с мобом!',101))
   self.assertIsNone(p.helper.source);self.assertEqual(c.refusals,1)
- def test_obstacle_recovery_clears_prediction_and_marks_actual_failed_step(self):
+ def test_obstacle_recovery_clears_prediction_without_inventing_a_failed_step(self):
   w,p=test_coordination.CohortCombatTests().policy(monsters=0)
   actual=w.own.position;w.motion[w.own_id]=([(200000,200000)],0,0)
   p.action_open=True;p.last_sent_kind=1;p.last_sent_sequence=1
   p.avoid_rejected_step=Mock();p.move_to=Mock(return_value=True)
   p.recover_path(100)
   self.assertNotIn(w.own_id,w.motion);self.assertEqual(w.own.position,actual)
-  p.avoid_rejected_step.assert_called_once_with(actual,100);self.assertGreaterEqual(p.end_action_requests,1)
+  p.avoid_rejected_step.assert_not_called();self.assertGreaterEqual(p.end_action_requests,1)
  def test_repeated_danger_extends_retry_but_does_not_forge_xp(self):
   w,p=test_coordination.CohortCombatTests().policy();target=w.entities[1000]
   l=HuntLearning('danger116');xp=w.own.values.get(15)

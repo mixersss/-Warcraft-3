@@ -5,8 +5,8 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT.parent / 'releases' / 'piratia' / 'auto-bots-117'
-NAME = 'Piratia-Auto-Bots-Alpha117'
+OUT = ROOT.parent / 'releases' / 'piratia' / 'auto-bots-118'
+NAME = 'Piratia-Auto-Bots-Alpha118'
 
 
 def main():
@@ -34,6 +34,7 @@ def main():
     sources += [ROOT/'knowledge/ALPHA96.md',ROOT/'knowledge/fleet-alpha95-audit96.json']
     sources += [ROOT/'knowledge/ALPHA98-FIX01.md',ROOT/'knowledge/ALPHA98.md',ROOT/'knowledge/ALPHA97.md',ROOT/'knowledge/LEVELING-ROUTES97.md',ROOT/'knowledge/leveling-routes97.json',ROOT/'tools/build_leveling_routes.py']
     sources += [ROOT/'knowledge/leveling-audit97.json']
+    sources += [ROOT/'knowledge/ALPHA118.md',ROOT/'knowledge/fleet-alpha117-audit118.json']
     sources += [ROOT/'knowledge/ALPHA100.md',ROOT/'knowledge/ALPHA101.md',ROOT/'knowledge/ALPHA102.md',ROOT/'knowledge/ALPHA103.md',ROOT/'knowledge/ALPHA104.md',ROOT/'knowledge/ALPHA105.md',ROOT/'knowledge/fleet-alpha104-audit105.json',ROOT/'knowledge/ALPHA106.md',ROOT/'knowledge/fleet-alpha105-audit106.json',ROOT/'knowledge/ALPHA107.md',ROOT/'knowledge/ALPHA108.md',ROOT/'knowledge/ALPHA109.md',ROOT/'knowledge/ALPHA110.md',ROOT/'knowledge/ALPHA111.md',ROOT/'knowledge/ALPHA112.md',ROOT/'knowledge/ALPHA113.md',ROOT/'knowledge/ALPHA114.md',ROOT/'knowledge/ALPHA115.md',ROOT/'knowledge/ALPHA116.md',ROOT/'knowledge/ALPHA117.md',ROOT/'knowledge/fleet-alpha116-audit117.json',ROOT/'knowledge/LEVELING-AUDIT115.md',ROOT/'knowledge/LEVELING-AUDIT115.json',ROOT/'knowledge/fleet-alpha114-audit115.json',ROOT/'knowledge/fleet-alpha112-audit113.json',ROOT/'knowledge/fleet-alpha110-audit111.json',ROOT/'knowledge/fleet-alpha109-audit110.json',ROOT/'knowledge/fleet-alpha108-audit109.json',ROOT/'knowledge/fleet-alpha107-audit108.json',ROOT/'knowledge/LOGIN-AUDIT01.md']
     sources += [ROOT/'knowledge/ALPHA99.md',ROOT/'knowledge/ALPHA99-FIX01.md',ROOT/'knowledge/fleet-replay99.json']
     sources += sorted((ROOT / 'src').glob('*.py'))
@@ -504,7 +505,9 @@ def main():
     (OUT / 'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
     manifest.update(alpha117={'bot_tests':1437,'new_regressions':24,'saved_registry_lookup_avoids_writer_locks':True,'registry_warmup_before_native_logins':True,'immutable_snapshots_preserve_identity_checks':True,'native_confirmation_driven_decisions':True,'confirmation_wake_minimum_interval_seconds':0.15,'city_visit_deadline_checked_before_recovery':True,'city_approach_no_native_progress_seconds':35,'confirmed_stalls_and_payments_protected':True,'funded_development_passes_activity_gate':True,'quests_remain_disabled':True,'server_patch_changed':False,'live_windows_verified':False},status='Alpha117: fast saved-registry bootstrap and native confirmation-driven continuation with bounded city errands.')
     (OUT / 'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
-    (OUT / 'README.md').write_bytes((ROOT / 'knowledge/ALPHA117.md').read_bytes())
+    manifest.update(alpha118={'bot_tests':1458,'new_regressions':21,'native_loadout_candidate_cache':True,'price_changes_re_rank_affordability':True,'strategic_arrivals_prepared_before_logins':True,'timeout_does_not_invent_collision_cell':True,'failed_fallback_supplier_backoff':True,'strategic_camp_prefix_cm':9600,'ordinary_prefix_cm':2400,'periodic_price_and_observation_save_locks_nonblocking':True,'policy_phase_wall_and_cpu_diagnostics':True,'runtime_limit':600,'quests_remain_disabled':True,'server_patch_changed':False,'live_windows_verified':False},status='Alpha118: reuse native loadout plans, prepare strategic arrivals and stop false town obstacles and immediate failed-seller retries.')
+    (OUT / 'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
+    (OUT / 'README.md').write_bytes((ROOT / 'knowledge/ALPHA118.md').read_bytes())
     print(artifact)
     print(manifest['sha256'])
 

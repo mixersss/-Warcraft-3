@@ -47,6 +47,8 @@ class Town:
         self.service_budget=ServiceBudget()
         self.optional_purchase=False
         self.approach_progress=None
+        self.equipment_choices_key=None;self.equipment_choices=()
+        self.equipment_goal_scans=0;self.equipment_goal_cache_hits=0
         from progression_funding import ProgressionFunding
         self.development=ProgressionFunding(world,self)
 
@@ -121,13 +123,24 @@ class Town:
     def equipment_goal(self):
         data=getattr(self.life,'equipment_goals',None);owner=getattr(self.life,'owner_shops',None);w=self.world
         if not data or not owner or owner.get('catalog_revision',0)<55:return None
-        free=max(0,(w.bag_capacity or 0)-len(w.bag));owned={i.identity for i in w.bag.values()};choices=[]
-        for key,row in data['items'].items():
-            identity=int(key)
-            if identity in owned or not self.gear.compatible(w.own,identity):continue
-            upgrade=self.gear.upgrade(w.own,identity,free)
-            price=self.life.prices.get(identity,0)
-            if upgrade and price>0:choices.append((row['level'],price,-upgrade[0],identity))
+        free=max(0,(w.bag_capacity or 0)-len(w.bag));owned=frozenset(i.identity for i in w.bag.values())
+        # Catalogs are loaded once for a run. Native changes invalidate this
+        # per-actor result; cash changes only re-rank the same real candidates.
+        # Do not rescore every item from every nested funding/shop predicate.
+        from equipment import loadout_signature
+        signature=(id(data),id(self.life.prices),id(self.gear),free,owned,loadout_signature(w.own))
+        if signature!=self.equipment_choices_key:
+            choices=[]
+            for key,row in data['items'].items():
+                identity=int(key)
+                if identity in owned or not self.gear.compatible(w.own,identity):continue
+                upgrade=self.gear.upgrade(w.own,identity,free)
+                price=self.life.prices.get(identity,0)
+                if upgrade and price>0:choices.append((row['level'],price,-upgrade[0],identity))
+            self.equipment_choices=tuple(choices);self.equipment_choices_key=signature
+            self.equipment_goal_scans+=1
+        else:self.equipment_goal_cache_hits+=1
+        choices=self.equipment_choices
         if choices and w.own.values.get(0,0)>=40:
             affordable=[row for row in choices if row[1]<=max(0,w.own.values.get(8,0)-5000)]
             return min(affordable or choices,key=lambda row:(-row[0],row[1],row[2],row[3]))[3]
@@ -198,7 +211,7 @@ class Town:
         if heal:result.append(heal[0])
         level=w.own.values.get(0,0)
         ticket=4602 if level>=20 else {'garner':4602,'magicsea':4603,'darkblue':4604}.get(w.map)
-        target=2 if level>=20 else 1
+        target=2 if level>=20 and not self.progression_visit else 1
         self.emergency_ticket_quantity=max(0,target-self.count(ticket)) if ticket else 0
         self.emergency_ticket=ticket if ticket and job and level>=10 and self.emergency_ticket_quantity else None
         if self.emergency_ticket:result.append(self.emergency_ticket)
@@ -380,7 +393,7 @@ class Town:
             essentials=set(self.critical_items(map_name))
             combat_items=set(self.combat_items)
             for shop in self.npcs.shops(map_name):
-                if self.failed_suppliers.get(shop['key'],0)>now:continue
+                if self.failed_suppliers.get(self.supplier_key(shop),0)>now:continue
                 for identity in shop['offers']:
                     if required is not None and identity not in required:continue
                     if identity in owned and identity not in combat_items and identity not in repeated:continue
@@ -528,9 +541,13 @@ class Town:
             else:self.finish(now,180)
             return True
         return command in (801,802,803,805,806,807,808)
+    def supplier_key(self,shop):
+        return shop.get('map',self.world.map),tuple(shop['position'])
+
     def finish(self,now,delay=120):
-        if self.supply_plan and delay>=180:
-            self.failed_suppliers[self.supply_plan['shop']['key']]=now+300
+        failed=self.supply_plan['shop'] if self.supply_plan else self.target_shop
+        if failed and delay>=180:
+            self.failed_suppliers[self.supplier_key(failed)]=now+300
             if len(self.failed_suppliers)>128:self.failed_suppliers.pop(next(iter(self.failed_suppliers)))
         self.supply_plan=None
         self.trip_purchase=False
@@ -659,7 +676,8 @@ class Town:
             if not earned and hp>=maximum*.85:return False
             self.wanted=self.choose_want()
             if not self.wanted:self.next_shop=now+120;return False
-            shops=[s for s in self.life.services['shops'].get(w.map,[]) if self.wanted[0] in s['offers']]
+            shops=[s for s in self.life.services['shops'].get(w.map,[]) if self.wanted[0] in s['offers']
+                   and self.failed_suppliers.get(self.supplier_key(s),0)<=now]
             if not shops:self.finish(now,300);return False
             self.target_shop=min(shops,key=lambda s:math.dist(policy.position(now),s['position']))
         self.trip_purchase=self.wanted[0] in trip_items
@@ -703,4 +721,4 @@ class Town:
         for goal in goals:
             if policy.move_to(goal,now):return True
         self.finish(now,300);return False
-    def summary(self):return {'service_budget':self.service_budget.summary(),'development_funding':self.development.summary(),'wanted_item':self.wanted[0] if self.wanted else None,'visit_stage':self.context[1] if self.context else 'approach' if self.wanted else None,'approach_timeouts':self.approach_timeouts,'urgent_coral_supply':self.urgent_coral(),'last_purchase_failure':self.last_purchase_failure,'knowledge_purchase_plans':self.knowledge_plans,'shopping_destination':self.supply_plan['map'] if self.supply_plan else None,'planned_item':self.supply_plan['item'] if self.supply_plan else None,'shopping_goal':self.supply_plan['reason'] if self.supply_plan else None,'purchase_requests':self.requests,'confirmed_purchases':self.confirmed,'timeouts':self.timeouts,'city_breaks':self.breaks,'city_walk_stops':self.walk_stops,'state':self.reason,'rest_due_after_tasks':self.rest_due,'kills_since_break':self.work_kills,'quests_since_break':self.work_quests,'bench_sitting_implemented':False}
+    def summary(self):return {'equipment_goal_scans':self.equipment_goal_scans,'equipment_goal_cache_hits':self.equipment_goal_cache_hits,'service_budget':self.service_budget.summary(),'development_funding':self.development.summary(),'wanted_item':self.wanted[0] if self.wanted else None,'visit_stage':self.context[1] if self.context else 'approach' if self.wanted else None,'approach_timeouts':self.approach_timeouts,'urgent_coral_supply':self.urgent_coral(),'last_purchase_failure':self.last_purchase_failure,'knowledge_purchase_plans':self.knowledge_plans,'shopping_destination':self.supply_plan['map'] if self.supply_plan else None,'planned_item':self.supply_plan['item'] if self.supply_plan else None,'shopping_goal':self.supply_plan['reason'] if self.supply_plan else None,'purchase_requests':self.requests,'confirmed_purchases':self.confirmed,'timeouts':self.timeouts,'city_breaks':self.breaks,'city_walk_stops':self.walk_stops,'state':self.reason,'rest_due_after_tasks':self.rest_due,'kills_since_break':self.work_kills,'quests_since_break':self.work_quests,'bench_sitting_implemented':False}

@@ -15,9 +15,10 @@ class MarketPrices:
         except (OSError,ValueError,TypeError,AttributeError):pass
 
     def guide(self,identity,base):
-        with self.lock:
-            price=self.rows.get(str(identity),{}).get('guide',base)
-            return max(1,min(base*2,max(base//2,price))) if base else 0
+        # confirmed() publishes whole replacement rows. A read grants no trade
+        # or inventory permission and need not queue behind every other bot.
+        price=self.rows.get(str(identity),{}).get('guide',base)
+        return max(1,min(base*2,max(base//2,price))) if base else 0
 
     def confirmed(self,identity,unit_price,base):
         if not base or not 0<unit_price<=2000000000:return
@@ -31,10 +32,13 @@ class MarketPrices:
 
     def save(self,force=False):
         now=time.monotonic()
-        with self.lock:
+        if not force and (not self.dirty or self.saving or now-self.last_save<60):return
+        if not self.lock.acquire(blocking=force):return
+        try:
             if not self.dirty or (not force and (self.saving or now-self.last_save<60)):return
             rows={key:dict(value) for key,value in self.rows.items()};revision=self.revision
             self.last_save=now;self.saving=True
+        finally:self.lock.release()
         def write():
             try:
                 # Neither disk writes nor filesystem/antivirus delays hold the

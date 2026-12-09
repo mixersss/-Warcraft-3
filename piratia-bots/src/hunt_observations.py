@@ -72,12 +72,15 @@ class HuntObservations:
             return points
 
     def save(self,now):
-        with self.lock:
+        if not self.dirty or now<self.next_save:return
+        if not self.lock.acquire(blocking=False):return
+        try:
             if not self.dirty or now < self.next_save:
                 return
             self.next_save = now+60
             self.dirty = False
             cells = [[name,model,*point,count,last] for (name,model,_,_), (point,count,last) in self.cells.items()]
+        finally:self.lock.release()
         if not write_snapshot(self.path,{'version':1,'cells':cells}):
             with self.lock:
                 self.dirty = True

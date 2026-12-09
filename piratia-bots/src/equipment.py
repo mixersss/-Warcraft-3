@@ -4,6 +4,17 @@ import struct
 from pathlib import Path
 
 
+def loadout_signature(own):
+    """All native inputs used by compatible/transition/loadout_score/upgrade."""
+    def freeze(value):
+        if isinstance(value,dict):return tuple(sorted((k,freeze(v)) for k,v in value.items()))
+        if isinstance(value,(tuple,list)):return tuple(map(freeze,value))
+        return value
+    return (own.model,own.values.get(0),own.values.get(4),getattr(own,'build_id',None),
+            tuple(getattr(own,'required_coral_links',(5,6,7))),
+            tuple(sorted(own.equipment.items())),freeze(getattr(own,'equipment_details',{})))
+
+
 class ItemCatalog:
     def __init__(self,path):
         data=json.loads(Path(path).read_text(encoding='utf-8'))

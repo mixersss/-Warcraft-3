@@ -386,7 +386,9 @@ class Hunter:
         if self.action_open and self.last_sent_kind==1 and not self.action_stopped():self.stop_action()
         self.pending_action=None
         self.world.motion.pop(self.world.own_id,None)
-        self.avoid_rejected_step(self.world.own.position,now)
+        # A watchdog timeout is not native collision evidence. Actual rejected
+        # movement is marked by observe_movement; a slow decision must not
+        # manufacture a wall around a character standing on valid town ground.
         self.drop_target(now,avoid=True)
         if self.search_goal:self.goal_blacklist[self.search_goal]=now+45
         self.clear_zone()
@@ -493,8 +495,7 @@ class Hunter:
         own=self.world.own
         if not own or not own.alive:return True
         if kind==1 and self.move_goal:
-            points=(self.nav.movement_segment(self.position(now),self.move_goal)
-                    if hasattr(self.nav,'movement_segment') else self.nav.segment(self.position(now),self.move_goal))
+            points=self.walk_segment(self.position(now),self.move_goal)
             if len(points)<2:return True
             body=movement(own.identity,number,points)
             self.move_sent=now;self.move_revision=self.world.move_revision
@@ -670,6 +671,18 @@ class Hunter:
             return started+sum(distance(a,b) for a,b in zip(points,points[1:]))/max(1,speed)
         return self.move_until
 
+    def walk_segment(self,origin,goal):
+        from navigation import Navigation
+        if isinstance(self.nav,Navigation):
+            # A strategic walk may continue on the server while other actors
+            # think. Combat/own confirmations still wake and can stop it.
+            # NPC approaches, recovery and combat movement retain short legs.
+            strategic=(self.fast_progression and not self.target and not self.resting
+                       and self.search_goal and tuple(goal)==tuple(self.search_goal))
+            return self.nav.movement_segment(origin,goal,max_distance=9600 if strategic else 2400)
+        return (self.nav.movement_segment(origin,goal) if hasattr(self.nav,'movement_segment')
+                else self.nav.segment(origin,goal))
+
     def move_to(self, goal, now,use_portals=True):
         self.clock=now
         own=self.world.own
@@ -700,8 +713,7 @@ class Hunter:
                     and now<self.acknowledged_move_deadline()+.5):
                 self.move_waits+=1
                 return True
-        path = (self.nav.movement_segment(origin,goal) if hasattr(self.nav,'movement_segment')
-                else self.nav.segment(origin,goal))
+        path=self.walk_segment(origin,goal)
         if len(path)<2:
             return False
         points=path  # Checked collinear cells are represented by native turn points.
@@ -1454,6 +1466,10 @@ class Hunter:
         return True
 
     def tick(self,now=None):
+        if not hasattr(self,'decision_work'):
+            from decision_timing import DecisionTiming
+            self.decision_work=DecisionTiming()
+        self.decision_work.mark('progress_and_pending')
         nav=self.nav;incremental=getattr(nav,'incremental',False) is True
         from route_search import RoutePending
         previous,since=self.mode,self.mode_since
@@ -1462,6 +1478,7 @@ class Hunter:
         try:return self._tick(now)
         except RoutePending:self.change('планирует безопасный маршрут; продолжает принимать сеть')
         finally:
+            self.decision_work.mark(None)
             if incremental:nav.end_turn()
             # Ignore transient states within one decision in both diagnostics
             # and the Windows console. Report the final state, not every branch.
@@ -1553,6 +1570,7 @@ class Hunter:
             current=self.world.entities.get(self.target)
             self.adventure.review_objective(now,busy=bool(current and current.alive))
         prior_funding=self.supply_funding_goal
+        self.decision_work.mark('funding_and_priorities')
         self.supply_funding_goal=0
         self.supply_funding_models=set()
         if (self.economy and getattr(self.economy,'all_mobs_patchouli',False) and self.town and self.region
@@ -1588,7 +1606,9 @@ class Hunter:
         completed=sum(getattr(f,'delivered',0) for f in (self.adventure,self.career,self.story) if f and isinstance(getattr(f,'delivered',0),int))
         protected=self.resting or self.transaction_busy() or bool(self.town and self.town.rest_until)
         if own:self.activity.update(now,own.values.get(LV),own.values.get(15),self.kills,completed,protected)
+        self.decision_work.mark('farm_selection')
         if own:self.refresh_farm_plan()
+        self.decision_work.mark('movement_and_network_confirmations')
         if own and self.world.map==self.nav.map and not self.nav.free(self.nav.cell(self.position(now))) and not (self.offmesh_route and self.world.move_state==0 and self.world.move_packet_number==self.last_sent_sequence):
             # A server correction can invalidate interpolation; prefer its raw position.
             self.world.motion.pop(self.world.own_id,None)
@@ -1666,6 +1686,7 @@ class Hunter:
             self.drop_target();self.clear_zone()
             if self.bank.tick(now,self,hp/maximum>.55):
                 self.change(self.bank.reason or 'проверяет перемещение вещей в банке');return
+        self.decision_work.mark('health_and_mana')
         if self.recovery and self.recovery.tick(now,self):
             self.next_action=now+.3
             return
@@ -1732,6 +1753,7 @@ class Hunter:
             self.chests.tick(now,self,False)
             if self.chests.pending:
                 self.change('ожидает содержимое сундука от сервера');self.next_action=now+.2;return
+        self.decision_work.mark('fairy_skills_equipment_repair')
         if (self.professions and (own.values.get(LV,1)<40 or getattr(self.professions,'pending',None)
                 or getattr(self.professions,'context',None)) and not self.transaction_busy() and
                 self.professions.tick(now,self,safe=not self.target,dialogue_busy=any(getattr(f,'context',None) for f in (self.town,self.vendor,self.travel,self.adventure,self.career,self.story) if f))):
@@ -1756,6 +1778,7 @@ class Hunter:
         if self.stuck >= 5 and now>=self.next_recovery:
             self.recover_path(now)
             return
+        self.decision_work.mark('town_travel_and_hunt')
         dialogue_busy=bool(self.adventure and self.adventure.context)
         safe=not self.target and not defence and not self.resting and hp/maximum>.55
         market_dialogue=dialogue_busy or any(getattr(f,'context',None) or getattr(f,'pending',None) for f in (self.town,self.career,self.story,self.equipment,self.skills,self.chests,self.party,self.vendor) if f)
@@ -2587,6 +2610,7 @@ def _hunt(client, seconds, stop, report, navigation, tell, bot_name, chat_budget
         think_stats['snapshot_maintenance_seconds']=think_stats.get('snapshot_maintenance_seconds',0)+time.monotonic()-part_started
         part_started=time.monotonic()
         report.result['decision_loop']=dict(think_stats)
+        report.result['decision_loop']['policy_phases']=policy.decision_work.summary() if hasattr(policy,'decision_work') else {}
         report.result['fleet_coordination']={
             'combat_reservation_deferrals':getattr(policy.coordination,'lock_deferrals',0),
             'presence_update_deferrals':getattr(getattr(navigation,'directory',None),'update_deferrals',0),

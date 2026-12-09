@@ -1,0 +1,158 @@
+{
+  "source": "600 owner-provided Alpha117 snapshots; 121 runtime files matched published117 before editing",
+  "raw_reports_or_accounts_published": false,
+  "reports": 600,
+  "stages": {
+    "interrupted": 599,
+    "hunting": 1
+  },
+  "states": {
+    "покупки у городского торговца": 61,
+    "обход препятствия; повторный поиск цели": 254,
+    "Переход к точке прокачки: Argent Teleporter - Jovial": 2,
+    "маршрут отправлен": 118,
+    "продаёт лишние обычные трофеи торговцу": 14,
+    "выбирает известный лагерь": 84,
+    "идёт чинить классовое оружие и изношенную экипировку": 4,
+    "ожидание свободного прохода": 3,
+    "планирует безопасный маршрут; продолжает принимать сеть": 7,
+    "нет выхода по физической сетке; повторная проверка через 5 секунд; нет собственного билета для возврата": 4,
+    "действие с предметом отправлено": 4,
+    "применяет Fairy Possession; ждёт серверное состояние": 2,
+    "ожидание достоверных данных карты": 1,
+    "готовит городской ларёк": 1,
+    "выходит из исключённой клетки по проверенным физическим ячейкам": 3,
+    "кормит свою фею": 3,
+    "смотрит городские ларьки": 1,
+    "изучает навыки своего класса": 1,
+    "Переход к точке прокачки: Island Teleporter - Silvius": 1,
+    "атака отправлена; ожидает результат": 1,
+    "идёт на городское место торговли": 1,
+    "Переход к точке прокачки: Silver Mine 1 to Silver Mine 2": 2,
+    "ищет покупку в другом городе: Grocery - Amos": 3,
+    "нет свободного проверенного маршрута; повторный поиск": 3,
+    "торгует в городском ларьке": 3,
+    "забирает товар из банка": 3,
+    "ждёт подтверждения закрытия ларька": 2,
+    "ожидает подтверждение операции торговца": 2,
+    "восстанавливает HP сидя": 1,
+    "ожидание торговли": 1,
+    "Переход к точке прокачки: Argent City": 2,
+    "выходит от кузнеца по проверенному проходу": 1,
+    "встаёт после восстановления": 2,
+    "готовит магию: нужен изученный боевой навык и подходящее снаряжение": 1,
+    "присаживается для восстановления": 1,
+    "подход к выбранному мобу": 2,
+    "встаёт перед продолжением дел": 1
+  },
+  "progress": {
+    "positive_gross": 63,
+    "positive_net": 57,
+    "negative_net": 62,
+    "level_gained": 7,
+    "level_lost": 0,
+    "no_xp_600": 497,
+    "no_xp_1800": 0,
+    "native_revive_requests": 100,
+    "empty_selected_models": 11,
+    "no_attack_requests": 473,
+    "pet_owned": 456,
+    "pet_full_growth_no_fruit": 413,
+    "pet_urgent_hunger": 50,
+    "stall_active": 5
+  },
+  "metrics": {
+    "hunt.hunting_learning.session_seconds": {
+      "count": 600,
+      "median": 940.668,
+      "p90": 1210.833,
+      "max": 1279.671,
+      "sum": 543338.55
+    },
+    "hunt.hunting_learning.seconds_without_xp": {
+      "count": 600,
+      "median": 905.197,
+      "p90": 1188.106,
+      "max": 1279.671,
+      "sum": 522393.887
+    },
+    "hunt.hunting_learning.session_xp_gained": {
+      "count": 600,
+      "median": 0.0,
+      "p90": 76,
+      "max": 579975,
+      "sum": 5164873
+    },
+    "hunt.hunting_learning.session_xp_lost": {
+      "count": 600,
+      "median": 0.0,
+      "p90": 16047,
+      "max": 42659,
+      "sum": 1636515
+    },
+    "hunt.hunting_learning.session_xp_net": {
+      "count": 600,
+      "median": 0.0,
+      "p90": 0,
+      "max": 537316,
+      "sum": 3528358
+    },
+    "decision_loop.maximum_decision_gap_seconds": {
+      "count": 600,
+      "median": 32.508,
+      "p90": 40.09,
+      "max": 60.802,
+      "sum": 19763.541
+    },
+    "decision_loop.policy_max_seconds": {
+      "count": 600,
+      "median": 31.288,
+      "p90": 39.18,
+      "max": 56.869,
+      "sum": 19013.464
+    },
+    "decision_loop.snapshot_wall_seconds": {
+      "count": 600,
+      "median": 0.149,
+      "p90": 8.54,
+      "max": 107.857,
+      "sum": 1550.687
+    },
+    "network_pump.maximum_event_age_seconds": {
+      "count": 600,
+      "median": 34.334,
+      "p90": 58.903,
+      "max": 79.722,
+      "sum": 22863.583
+    },
+    "network_pump.oldest_queued_event_age_seconds": {
+      "count": 600,
+      "median": 7.26,
+      "p90": 18.147,
+      "max": 37.825,
+      "sum": 5295.946
+    }
+  },
+  "movement_requests": 32647,
+  "watchdog_path_recoveries": 10578,
+  "unexpected_native_movement_stops": 141,
+  "bots_with_neither_unexpected_stop_nor_stationary_matching_ack": 476,
+  "interpretation": "Timeout recovery does not itself prove a collision; counters are not interchangeable. Snapshot states are not simultaneous. 599 reports were stopped by the owner. Native live improvement118 is not measured.",
+  "offline_group_replay": {
+    "actors": 64,
+    "ticks_per_actor": 25,
+    "real_network_or_game_server": false,
+    "before_equipment_goal_queries": 1514,
+    "after_equipment_goal_queries": 2960,
+    "before_equipment_goal_thread_cpu_seconds": 2.18,
+    "after_equipment_goal_thread_cpu_seconds": 0.288,
+    "scope": "Local instrumented replay with partial inventories from reports, no live NPC confirmations; branches and contention vary. Not a fleet leveling benchmark."
+  },
+  "regression_unchanged_gear_queries": {
+    "queries": 600,
+    "catalog_rescores": 1,
+    "native_cash_changes_re_rank_without_catalog_rescore": true
+  },
+  "server_or_client_changed": false,
+  "live118_speed_or_xp_validation": false
+}

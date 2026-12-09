@@ -135,7 +135,7 @@ class City117Tests(unittest.TestCase):
    w,t,p=self.town();t.visit_started=100;t.visit_deadline=120;setattr(t,field,('native-in-flight',))
    self.assertFalse(t.expire_visit(200));self.assertIsNotNone(getattr(t,field))
  def test_remote_supply_plan_has_a_deadline_even_before_npc_approach(self):
-  w,t,p=self.town();t.supply_plan={'started':100,'shop':{'key':'test-remote'}}
+  w,t,p=self.town();t.supply_plan={'started':100,'shop':{'key':'test-remote','position':(10000,10000)}}
   self.assertFalse(t.expire_visit(401,transition_busy=True))
   self.assertTrue(t.expire_visit(401));self.assertIsNone(t.supply_plan)
  def test_funded_development_is_not_lost_at_second_hunting_priority_gate(self):

@@ -105,9 +105,9 @@ class ShoppingTests(unittest.TestCase):
         w.map=plan['map'];t.on_map(110);self.assertEqual(t.supply_plan,plan);self.assertEqual(t.next_shop,110)
         t.on_map(120,True);self.assertIsNone(t.supply_plan)
     def test_refused_supplier_is_temporarily_skipped(self):
-        w,t,p=self.make();t.supply_plan=t.plan_supplies(100,p);key=t.supply_plan['shop']['key']
+        w,t,p=self.make();t.supply_plan=t.plan_supplies(100,p);key=t.supplier_key(t.supply_plan['shop'])
         t.finish(110,300);self.assertGreater(t.failed_suppliers[key],110)
-        plan=t.plan_supplies(200,p);self.assertTrue(plan is None or plan['shop']['key']!=key)
+        plan=t.plan_supplies(200,p);self.assertTrue(plan is None or t.supplier_key(plan['shop'])!=key)
 
 class BuildTests(unittest.TestCase):
     def actor(self,build):

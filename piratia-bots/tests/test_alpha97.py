@@ -70,6 +70,8 @@ class Leveling97Tests(unittest.TestCase):
     def test_55_equipment_goal_prefers_current_affordable_tier_with_working_reserve(self):
         town=Town.__new__(Town)
         town.world=SimpleNamespace(own=SimpleNamespace(values={0:55,8:900000}),bag={},bag_capacity=48)
+        town.world.own.model=1;town.world.own.equipment={}
+        town.equipment_choices_key=None;town.equipment_goal_scans=town.equipment_goal_cache_hits=0
         town.life=SimpleNamespace(owner_shops={'catalog_revision':60},prices={10:50000,20:450000},
                                  equipment_goals={'items':{'10':{'level':35},'20':{'level':55}}})
         town.gear=SimpleNamespace(compatible=lambda *a:True,upgrade=lambda *a:(1,))

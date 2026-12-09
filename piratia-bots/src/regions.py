@@ -296,8 +296,21 @@ class Regions:
         for name in self.map_catalog:
             self.nav(name)
             if self.full_regions:self.get(name)
+        landings=set()
+        data=self.hunting_travel_data or {}
+        for ticket in data.get('tickets',()):
+            landings.update((ticket['map'],tuple(p)) for p in ticket['points'])
+        for entry in data.get('entrances',()):
+            landings.add((entry['to_map'],tuple(entry['arrival_cm'])))
+        for node in (*data.get('island_nodes',()),*(self.portal_catalog or {}).get('nodes',())):
+            for edge in node['routes']:landings.add((edge['map'],tuple(edge['arrival_cm'])))
+        for name,arrival in sorted(landings):
+            if name not in self.map_catalog:continue
+            self._source_arrival_camps(name,arrival,math.inf)
+            region=self.get(name);nav=self.nav(name);component=nav.land_component(arrival)
+            if region and component:self.component_region(region,nav,component)
         return {'verified_maps_loaded':len(self.navigation),'verified_regions_loaded':len(self.data),
-                'world_position_changed':False}
+                'strategic_arrivals_prepared':len(landings),'world_position_changed':False}
 
 
 def birthplace_for(first_job):
