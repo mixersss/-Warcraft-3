@@ -1,0 +1,200 @@
+"""Bounded shared socket I/O for entered native clients; AI alone applies world packets.
+
+At most128 sockets per selector keeps Windows select below FD_SETSIZE. Native
+frames/ciphers remain per connection and ordered; partial encrypted writes are
+never discarded or retried on the same stream after an error.
+"""
+from collections import deque
+import queue
+import selectors
+import socket
+import threading
+import time
+
+MAX_SOCKETS=128
+MAX_OUT_BYTES=256*1024
+MAX_OUT_FRAMES=256
+WRITE_DEADLINE=2.0
+
+
+class Transport:
+    def __init__(self,pump,group):
+        self.pump=pump;self.wire=pump.client.wire;self.group=group
+        self.out=deque();self.current=None;self.offset=0;self.queued_bytes=0
+        self.previous_timeout=self.wire.sock.gettimeout();self.mask=selectors.EVENT_READ
+        self.closed=threading.Event();self.ready=threading.Event();self.closing=None
+        self.writes=0;self.bytes_written=0;self.peak_queued_bytes=0;self.maximum_write_delay=0
+        self.unpublished=None;self.last_service=None;self.maximum_service_gap=0
+
+    def enqueue(self,packet):
+        # Called inside Wire.send_lock, including pings and keepalive frames.
+        if self.closed.is_set() or self.pump.error:raise ConnectionError('Native socket transport closed')
+        if self.closing is not None:raise ConnectionError('Native socket transport stopping')
+        if self.queued_bytes+len(packet)>MAX_OUT_BYTES or len(self.out)>=MAX_OUT_FRAMES:
+            self.pump.error=ConnectionError('Native outbound queue overflow; reconnect without losing cipher order')
+            raise self.pump.error
+        self.out.append((time.monotonic(),bytes(packet)));self.queued_bytes+=len(packet)
+        self.peak_queued_bytes=max(self.peak_queued_bytes,self.queued_bytes)
+
+    def summary(self):
+        return {'mode':'shared_selector','socket_limit_per_reader':MAX_SOCKETS,
+                'queued_write_bytes':self.queued_bytes,'queued_write_frames':len(self.out)+int(self.current is not None),
+                'completed_frame_writes':self.writes,'bytes_written':self.bytes_written,
+                'peak_queued_write_bytes':self.peak_queued_bytes,
+                'maximum_write_delay_seconds':round(self.maximum_write_delay,6),
+                'maximum_service_gap_seconds':round(self.maximum_service_gap,6),
+                'unpublished_packets':int(self.unpublished is not None),
+                'read_paused_for_consumer':self.unpublished is not None,
+                'reader_thread_count':len(self.group.pool.groups),'world_updates_applied_here':False,
+                'registered':self.ready.is_set() and not self.closed.is_set()}
+
+    def close(self):
+        if self.closed.is_set():return
+        self.group.control.put(('close',self))
+        if not self.closed.wait(3):
+            self.pump.error=ConnectionError('Timed out closing native socket transport')
+            try:self.wire.sock.shutdown(socket.SHUT_RDWR)
+            except OSError:pass
+            self.closed.wait(1)
+
+
+class IOGroup:
+    def __init__(self,pool):
+        self.pool=pool;self.reserved=0;self.selector=selectors.DefaultSelector()
+        self.control=queue.SimpleQueue();self.channels={}
+        self.thread=threading.Thread(target=self.run,name='piratia-network-group',daemon=True)
+        self.thread.start()
+
+    def finish(self,t,error=None):
+        if t.closed.is_set():return
+        if error is not None:
+            t.pump.error=error
+            # A partial/stateful frame cannot be skipped on a live stream.
+            try:t.wire.sock.shutdown(socket.SHUT_RDWR)
+            except OSError:pass
+        try:self.selector.unregister(t.wire.sock)
+        except (KeyError,ValueError,OSError):pass
+        self.channels.pop(id(t),None)
+        t.wire.frame_sink=None;t.wire.background_reader_active=False
+        try:t.wire.sock.settimeout(t.previous_timeout)
+        except OSError:pass
+        with self.pool.lock:self.reserved-=1
+        t.closed.set();t.ready.set()
+
+    def commands(self):
+        while True:
+            try:kind,t=self.control.get_nowait()
+            except queue.Empty:return
+            if kind=='add':
+                try:
+                    t.wire.sock.setblocking(False)
+                    self.selector.register(t.wire.sock,selectors.EVENT_READ,t)
+                    self.channels[id(t)]=t;t.ready.set()
+                except Exception as error:self.finish(t,error)
+            elif not t.closed.is_set() and t.closing is None:t.closing=time.monotonic()+WRITE_DEADLINE
+
+    def write(self,t):
+        # Never park all sockets behind one actor's send lock or slow peer.
+        if not t.wire.send_lock.acquire(blocking=False):return
+        try:
+            for _ in range(32):
+                if t.current is None:
+                    if not t.out:return
+                    t.current=t.out.popleft();t.offset=0
+                stamp,packet=t.current
+                if time.monotonic()-stamp>WRITE_DEADLINE:raise ConnectionError('Native write deadline exceeded')
+                try:sent=t.wire.sock.send(memoryview(packet)[t.offset:])
+                except (BlockingIOError,InterruptedError):return
+                if not sent:raise ConnectionError('Native socket stopped accepting writes')
+                t.offset+=sent;t.bytes_written+=sent
+                if t.offset<len(packet):return
+                t.queued_bytes-=len(packet);t.writes+=1
+                t.maximum_write_delay=max(t.maximum_write_delay,time.monotonic()-stamp)
+                t.current=None;t.offset=0
+        finally:t.wire.send_lock.release()
+
+    def decode(self,t):
+        # receive(now) only consumes complete already-buffered classic frames;
+        # an incomplete frame times out before any socket read/select call.
+        if t.unpublished:
+            command,payload,stamp=t.unpublished
+            if not t.pump.publish(command,payload,nonblocking=True,received_at=stamp):return False
+            t.unpublished=None
+        for _ in range(64):
+            try:command,payload=t.wire.receive(time.monotonic())
+            except TimeoutError:return False
+            stamp=time.monotonic()
+            if not t.pump.publish(command,payload,nonblocking=True,received_at=stamp):
+                t.unpublished=(command,payload,stamp);return False
+        return True
+
+    def maintain(self,t,now):
+        if t.last_service is not None:t.maximum_service_gap=max(t.maximum_service_gap,now-t.last_service)
+        t.last_service=now
+        if t.pump.error:raise t.pump.error
+        if t.closing is not None:
+            if not t.out and t.current is None:self.finish(t);return False
+            if now>=t.closing:raise ConnectionError('Native pending write did not finish before logout')
+        elif now-t.wire.last_send>2 and t.wire.send_lock.acquire(blocking=False):
+            try:t.wire.heartbeat()
+            finally:t.wire.send_lock.release()
+        oldest=t.current or (t.out[0] if t.out else None)
+        if oldest and now-oldest[0]>WRITE_DEADLINE:raise ConnectionError('Native outbound queue deadline exceeded')
+        # Stop reading this socket while its consumer lock is busy. Keep the
+        # already-decrypted packet and bounded Wire buffer; TCP backpressure
+        # must replace unbounded buffering or a permanently readable busy loop.
+        mask=(0 if t.unpublished else selectors.EVENT_READ) | (selectors.EVENT_WRITE if oldest else 0)
+        if mask!=t.mask:
+            if mask==0:self.selector.unregister(t.wire.sock)
+            elif t.mask==0:self.selector.register(t.wire.sock,mask,t)
+            else:self.selector.modify(t.wire.sock,mask,t)
+            t.mask=mask
+        return True
+
+    def run(self):
+        while True:
+            self.commands();pending=False;now=time.monotonic()
+            if not self.channels:
+                time.sleep(.02);continue # Windows select rejects an empty fd set.
+            for t in list(self.channels.values()):
+                try:
+                    if not self.maintain(t,now):continue
+                    if t.unpublished or len(t.wire.buffer)>=2:pending=self.decode(t) or pending
+                except Exception as error:self.finish(t,error)
+            if not self.selector.get_map():
+                time.sleep(.02);continue
+            try:events=self.selector.select(0 if pending else .02)
+            except (OSError,ValueError) as error:
+                broken=[t for t in self.channels.values() if t.wire.sock.fileno()<0]
+                for t in broken or list(self.channels.values()):self.finish(t,error)
+                continue
+            for key,mask in events:
+                t=key.data
+                if t.closed.is_set():continue
+                try:
+                    if mask & selectors.EVENT_WRITE:self.write(t)
+                    if mask & selectors.EVENT_READ and t.unpublished is None:
+                        try:data=t.wire.sock.recv(65536)
+                        except (BlockingIOError,InterruptedError):continue
+                        if not data:raise ConnectionError('Server closed connection')
+                        t.wire.last_receive_at=time.monotonic();t.wire.buffer.extend(data)
+                        self.decode(t)
+                except Exception as error:self.finish(t,error)
+
+
+class IOPool:
+    def __init__(self):self.lock=threading.Lock();self.groups=[]
+    def attach(self,pump):
+        with self.lock:
+            group=next((g for g in self.groups if g.reserved<MAX_SOCKETS),None)
+            if group is None:group=IOGroup(self);self.groups.append(group)
+            group.reserved+=1
+        t=Transport(pump,group);pump.transport=t;pump.thread=group.thread
+        pump.client.wire.frame_sink=t;group.control.put(('add',t))
+        if not t.ready.wait(3):
+            t.close();raise ConnectionError('Native I/O registration timed out')
+        if pump.error:raise pump.error
+        return t
+
+
+POOL=IOPool()

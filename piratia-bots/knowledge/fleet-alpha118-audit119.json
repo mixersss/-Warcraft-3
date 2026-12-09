@@ -1,0 +1,125 @@
+{
+  "source": "13 owner-provided Alpha118 actor reports and launcher snapshot; all122 runtime source files matched118",
+  "reports": 13,
+  "entire_fleet_reports_available": false,
+  "raw_reports_or_accounts_published": false,
+  "progress": {
+    "positive_gross": 12,
+    "positive_net": 11,
+    "negative_net": 2,
+    "level_gained": 0,
+    "level_lost": 0,
+    "no_xp_600": 12,
+    "no_xp_1800": 8,
+    "native_revive_requests": 6,
+    "empty_selected_models": 0,
+    "no_attack_requests": 0,
+    "pet_owned": 9,
+    "pet_full_growth_no_fruit": 8,
+    "pet_urgent_hunger": 1,
+    "stall_active": 0
+  },
+  "metrics": {
+    "hunt.hunting_learning.session_seconds": {
+      "count": 13,
+      "median": 4689.907,
+      "p90": 5024.988,
+      "max": 5064.992,
+      "sum": 60836.056
+    },
+    "hunt.hunting_learning.seconds_without_xp": {
+      "count": 13,
+      "median": 2574.63,
+      "p90": 4485.04,
+      "max": 4729.63,
+      "sum": 34197.814
+    },
+    "hunt.hunting_learning.session_xp_gained": {
+      "count": 13,
+      "median": 105998,
+      "p90": 371712,
+      "max": 494141,
+      "sum": 2260351
+    },
+    "hunt.hunting_learning.session_xp_lost": {
+      "count": 13,
+      "median": 0,
+      "p90": 50130,
+      "max": 67386,
+      "sum": 269932
+    },
+    "hunt.hunting_learning.session_xp_net": {
+      "count": 13,
+      "median": 88028,
+      "p90": 371712,
+      "max": 494141,
+      "sum": 1990419
+    },
+    "decision_loop.maximum_decision_gap_seconds": {
+      "count": 13,
+      "median": 23.018,
+      "p90": 25.055,
+      "max": 33.803,
+      "sum": 304.832
+    },
+    "decision_loop.policy_max_seconds": {
+      "count": 13,
+      "median": 21.524,
+      "p90": 23.672,
+      "max": 25.048,
+      "sum": 287.172
+    },
+    "decision_loop.snapshot_wall_seconds": {
+      "count": 13,
+      "median": 18.057,
+      "p90": 38.304,
+      "max": 58.872,
+      "sum": 284.816
+    },
+    "network_pump.maximum_event_age_seconds": {
+      "count": 13,
+      "median": 18.797,
+      "p90": 22.653,
+      "max": 28.139,
+      "sum": 258.297
+    },
+    "network_pump.oldest_queued_event_age_seconds": {
+      "count": 13,
+      "median": 2.039,
+      "p90": 5.086,
+      "max": 17.493,
+      "sum": 43.501
+    }
+  },
+  "native_xp_receipts": 28,
+  "native_xp_error_observed": false,
+  "fatigue_zero_observed": false,
+  "one_observed_treant_xp_delta": 208670,
+  "observed_server_receipt_rate": 55,
+  "configured_owner_x30_changed": false,
+  "interpretation": "Rare actual kills plus long decision/event latency; phase wall vs CPU does not identify a unique blocking lock or prove server lag. Reduce per-socket reader proliferation and remove blocking actor writes; validate live XP next.",
+  "new_local_socket_regression": {
+    "real_connections": 600,
+    "shared_readers": 5,
+    "frames_per_connection_ordered": true,
+    "independent_stateful_ciphers_tested": true,
+    "actual_game_server_or_earned_live_levels": false
+  },
+  "server_or_client_changed": false,
+  "live119_speed_or_xp_validation": false,
+  "zephyr_followup": {
+    "confirmed_zephyr_arrival_in_last_saved_transitions": false,
+    "all600_history_available": false,
+    "source_route": "Island Teleporter - Silvius",
+    "source_arrival_cm": [
+      326000,
+      328000
+    ],
+    "source_fare": 2000,
+    "offline_actor2_505_and540_admissible_but_other_trip_selected": true,
+    "offline_actor4_and7_initial_safety_rejects505_513_540": true,
+    "offline_replay_not_full_live_combat_learning_state": true,
+    "forced_island_population_or_danger_guard_bypass": false,
+    "live_island_population_improvement_verified": false
+  }
+}

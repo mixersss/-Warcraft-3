@@ -38,12 +38,28 @@ class Report:
         self.result = {'version': 'ConnectionAlpha01', 'stage': 'start', 'events': [],'gate_ping_answers':0,'game_ping_answers':0}
         self.lock=threading.RLock()
         self.recent=deque(maxlen=40)
+        self.deferred_events=deque(maxlen=128)
 
     def stage(self, value):
         self.result['stage'] = value
 
     def event(self, direction, command, length):
-        with self.lock:return self._event(direction,command,length)
+        if not self.lock.acquire(blocking=False):
+            if len(self.deferred_events)==self.deferred_events.maxlen:
+                self.result['diagnostic_event_omissions']=self.result.get('diagnostic_event_omissions',0)+1
+            self.deferred_events.append((direction,command,length))
+            return
+        try:
+            self.flush_events()
+            return self._event(direction,command,length)
+        finally:self.lock.release()
+
+    def flush_events(self):
+        # Disposable metadata only. Actual native packets stay in NetworkPump.
+        for _ in range(128):
+            try:args=self.deferred_events.popleft()
+            except IndexError:break
+            self._event(*args)
 
     def _event(self, direction, command, length):
         self.recent.append({'direction':direction,'command':command,'bytes':length})
@@ -58,6 +74,7 @@ class Report:
             self.result['diagnostic_capture_deferrals']=self.result.get('diagnostic_capture_deferrals',0)+1
             return False
         try:
+            self.flush_events()
             self.result['recent_events']=list(self.recent)
             self.result['time_utc'] = datetime.now(timezone.utc).isoformat()
             data=dict(self.result,events=list(self.result['events']),recent_events=list(self.recent))

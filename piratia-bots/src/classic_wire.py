@@ -71,6 +71,7 @@ class Wire:
         self.last_send = time.monotonic()
         self.last_receive_at=self.last_send
         self.send_lock=threading.RLock();self.background_reader_active=False
+        self.frame_sink=None
 
     def frame(self, deadline):
         while True:
@@ -144,6 +145,10 @@ class Wire:
             self.last_send = time.monotonic()
 
     def write_frame(self,packet):
+        sink=self.frame_sink
+        if sink is not None:
+            sink.enqueue(packet)
+            return
         self.sock.settimeout(10)
         try:self.sock.sendall(packet)
         except socket.timeout as exc:

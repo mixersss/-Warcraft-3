@@ -5,8 +5,8 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT.parent / 'releases' / 'piratia' / 'auto-bots-118'
-NAME = 'Piratia-Auto-Bots-Alpha118'
+OUT = ROOT.parent / 'releases' / 'piratia' / 'auto-bots-119'
+NAME = 'Piratia-Auto-Bots-Alpha119'
 
 
 def main():
@@ -34,6 +34,7 @@ def main():
     sources += [ROOT/'knowledge/ALPHA96.md',ROOT/'knowledge/fleet-alpha95-audit96.json']
     sources += [ROOT/'knowledge/ALPHA98-FIX01.md',ROOT/'knowledge/ALPHA98.md',ROOT/'knowledge/ALPHA97.md',ROOT/'knowledge/LEVELING-ROUTES97.md',ROOT/'knowledge/leveling-routes97.json',ROOT/'tools/build_leveling_routes.py']
     sources += [ROOT/'knowledge/leveling-audit97.json']
+    sources += [ROOT/'knowledge/ALPHA119.md',ROOT/'knowledge/fleet-alpha118-audit119.json']
     sources += [ROOT/'knowledge/ALPHA118.md',ROOT/'knowledge/fleet-alpha117-audit118.json']
     sources += [ROOT/'knowledge/ALPHA100.md',ROOT/'knowledge/ALPHA101.md',ROOT/'knowledge/ALPHA102.md',ROOT/'knowledge/ALPHA103.md',ROOT/'knowledge/ALPHA104.md',ROOT/'knowledge/ALPHA105.md',ROOT/'knowledge/fleet-alpha104-audit105.json',ROOT/'knowledge/ALPHA106.md',ROOT/'knowledge/fleet-alpha105-audit106.json',ROOT/'knowledge/ALPHA107.md',ROOT/'knowledge/ALPHA108.md',ROOT/'knowledge/ALPHA109.md',ROOT/'knowledge/ALPHA110.md',ROOT/'knowledge/ALPHA111.md',ROOT/'knowledge/ALPHA112.md',ROOT/'knowledge/ALPHA113.md',ROOT/'knowledge/ALPHA114.md',ROOT/'knowledge/ALPHA115.md',ROOT/'knowledge/ALPHA116.md',ROOT/'knowledge/ALPHA117.md',ROOT/'knowledge/fleet-alpha116-audit117.json',ROOT/'knowledge/LEVELING-AUDIT115.md',ROOT/'knowledge/LEVELING-AUDIT115.json',ROOT/'knowledge/fleet-alpha114-audit115.json',ROOT/'knowledge/fleet-alpha112-audit113.json',ROOT/'knowledge/fleet-alpha110-audit111.json',ROOT/'knowledge/fleet-alpha109-audit110.json',ROOT/'knowledge/fleet-alpha108-audit109.json',ROOT/'knowledge/fleet-alpha107-audit108.json',ROOT/'knowledge/LOGIN-AUDIT01.md']
     sources += [ROOT/'knowledge/ALPHA99.md',ROOT/'knowledge/ALPHA99-FIX01.md',ROOT/'knowledge/fleet-replay99.json']
@@ -507,7 +508,9 @@ def main():
     (OUT / 'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
     manifest.update(alpha118={'bot_tests':1458,'new_regressions':21,'native_loadout_candidate_cache':True,'price_changes_re_rank_affordability':True,'strategic_arrivals_prepared_before_logins':True,'timeout_does_not_invent_collision_cell':True,'failed_fallback_supplier_backoff':True,'strategic_camp_prefix_cm':9600,'ordinary_prefix_cm':2400,'periodic_price_and_observation_save_locks_nonblocking':True,'policy_phase_wall_and_cpu_diagnostics':True,'runtime_limit':600,'quests_remain_disabled':True,'server_patch_changed':False,'live_windows_verified':False},status='Alpha118: reuse native loadout plans, prepare strategic arrivals and stop false town obstacles and immediate failed-seller retries.')
     (OUT / 'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
-    (OUT / 'README.md').write_bytes((ROOT / 'knowledge/ALPHA118.md').read_bytes())
+    manifest.update(alpha119={'bot_tests':1482,'new_regressions':24,'real_local_socket_connections_tested':600,'network_readers_for600':5,'sockets_per_reader':128,'ordered_per_client_native_frames':True,'partial_encrypted_writes_retained':True,'ai_does_not_wait_for_socket_sendall':True,'busy_consumer_pauses_only_own_socket':True,'bounded_outbound_bytes':262144,'bounded_outbound_frames':256,'write_queue_deadline_seconds':2,'normal_logout_transport_restored':True,'report_metadata_never_parks_network_reader':True,'configured_xp_and_rewards_preserved':True,'runtime_limit':600,'quests_remain_disabled':True,'server_patch_changed':False,'live_windows_verified':False},status='Alpha119: bounded shared native socket readers and nonblocking action writes, with per-client packet order and confirmed rewards preserved.')
+    (OUT / 'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
+    (OUT / 'README.md').write_bytes((ROOT / 'knowledge/ALPHA119.md').read_bytes())
     print(artifact)
     print(manifest['sha256'])
 

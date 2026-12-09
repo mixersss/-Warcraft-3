@@ -71,7 +71,7 @@ class Bootstrap102Tests(unittest.TestCase):
             with self.assertRaises(ValueError):hunter.hunt(client,0,threading.Event(),r,object())
         self.assertEqual(r.result['bootstrap']['phase'],'initialization_interrupted')
         self.assertIn('role_and_build_registry',r.result['bootstrap']['phase_seconds'])
-        self.assertFalse(client._network_pump.thread.is_alive())
+        self.assertTrue(client._network_pump.transport.closed.is_set())
 
 
 class RegistrySnapshots102Tests(unittest.TestCase):
