@@ -138,9 +138,10 @@ class Wire:
             raise ProtocolError('Packet is too large')
         # Reads use short polling deadlines. Do not inherit their tiny timeout
         # for sendall, which may need longer under a 200-client burst.
-        self.write_frame(struct.pack('>H', len(packet) + 2) + packet)
+        receipt=self.write_frame(struct.pack('>H', len(packet) + 2) + packet)
         self.last_send = time.monotonic()
         self.report('send', command, len(payload))
+        return receipt
 
     def heartbeat(self):
         with self.send_lock:
@@ -150,8 +151,7 @@ class Wire:
     def write_frame(self,packet):
         sink=self.frame_sink
         if sink is not None:
-            sink.enqueue(packet)
-            return
+            return sink.enqueue(packet)
         self.sock.settimeout(10)
         try:self.sock.sendall(packet)
         except socket.timeout as exc:

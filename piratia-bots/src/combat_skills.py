@@ -14,6 +14,25 @@ class CombatSkills:
         self.world,self.catalog=world,catalog
         self.rules={int(k):v for k,v in read_json(Path(assets)/'combat-skills.json')['skills'].items()}
         self.ready_at={};self.last_sent_at=0;self.requests=0;self.heals=0;self.last_skill=None;self.reason=''
+        self.buff_pending=None;self.buff_retry={};self.buff_confirmed=0;self.buff_timeouts=0
+        self.requests_by_skill={}
+
+    def self_buff_valid(self,identity,target):
+        return (self.rules.get(identity,{}).get('role')=='self_buff' and target is self.world.own
+                and target.alive and not self.world.own_states.get(self.rules[identity]['state']))
+
+    def maintain(self,now):
+        if self.buff_pending:
+            identity,deadline=self.buff_pending
+            if self.world.own_states.get(self.rules[identity]['state']):
+                self.buff_confirmed+=1;self.buff_pending=None
+            elif now>=deadline:
+                self.buff_timeouts+=1;self.buff_retry[identity]=now+15;self.buff_pending=None
+            else:return None
+        for identity in (106,103):
+            if (self.self_buff_valid(identity,self.world.own) and now>=self.buff_retry.get(identity,0)
+                    and self.usable(identity,now)):return identity
+        return None
 
     def hand_ok(self,slot,requirements):
         identity=self.world.own.equipment.get(slot,0);kind=self.catalog.types.get(identity,0)
@@ -59,6 +78,8 @@ class CombatSkills:
                 and details.get('valid') is True and details.get('endurance',0)>0)
 
     def reach(self,identity,target):
+        # A ground-targeted cast has no victim radius in the native range check.
+        if self.rules[identity].get('target')=='point':return max(40,self.rules[identity]['range_cm']-20)
         return max(40,self.rules[identity]['range_cm']+self.world.own.radius+target.radius-20)
 
     def healing_target_valid(self,target,party,now):
@@ -80,7 +101,9 @@ class CombatSkills:
         # Server-provided current skill cost/cooldown, never guess a Lua formula.
         self.ready_at[identity]=now+max(.5,skill.get('interval_ms',0)/1000)
         self.last_sent_at=now;self.last_skill=identity;self.requests+=1
+        self.requests_by_skill[identity]=self.requests_by_skill.get(identity,0)+1
         if self.rules[identity]['role']=='heal':self.heals+=1
+        if self.rules[identity]['role']=='self_buff':self.buff_pending=identity,now+5
 
     def needs_mana(self,now,recovering=False):
         own=self.world.own
@@ -94,6 +117,9 @@ class CombatSkills:
 
     def summary(self):
         return {'cast_requests':self.requests,'healing_requests':self.heals,'last_skill':self.last_skill,
+                'confirmed_self_buffs':self.buff_confirmed,'self_buff_timeouts':self.buff_timeouts,
+                'requests_by_skill':dict(self.requests_by_skill),
+                'shield_states':{i:self.world.own_states.get(i,0) for i in (37,83)},
                 'blocker':self.reason,'sp':self.world.own.values.get(2),'max_sp':self.world.own.values.get(32),
                 'known_supported_skills':sorted(set(self.rules)&set(self.world.skills)),
                 'native_skill_costs':{str(i):{k:self.world.skills[i].get(k) for k in ('level','state','sp','energy','interval_ms')} for i in sorted(set(self.rules)&set(self.world.skills))},

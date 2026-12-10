@@ -17,6 +17,12 @@ MAX_OUT_FRAMES=256
 WRITE_DEADLINE=10.0 # Actual socket backpressure without progress, not queue age.
 CLOSE_DEADLINE=2.0
 REGISTER_TIMEOUT=10.0
+DECODE_QUANTUM=.001
+READ_QUANTUM=.004
+
+
+class DeliveryReceipt:
+    def __init__(self):self.delivered_at=None
 
 
 class Transport:
@@ -30,6 +36,7 @@ class Transport:
         self.unpublished=None;self.last_service=None;self.maximum_service_gap=0
         self.write_blocked_since=None;self.write_would_block=0
         self.scheduled_late_writes=0;self.failure_reason=None
+        self.receipts=deque();self.maximum_decode_seconds=0;self.decode_yields=0
 
     def enqueue(self,packet):
         # Called inside Wire.send_lock, including pings and keepalive frames.
@@ -38,8 +45,10 @@ class Transport:
         if self.queued_bytes+len(packet)>MAX_OUT_BYTES or len(self.out)>=MAX_OUT_FRAMES:
             self.pump.error=ConnectionError('Native outbound queue overflow; reconnect without losing cipher order')
             raise self.pump.error
+        receipt=DeliveryReceipt();self.receipts.append(receipt)
         self.out.append((self.clock(),bytes(packet)));self.queued_bytes+=len(packet)
         self.peak_queued_bytes=max(self.peak_queued_bytes,self.queued_bytes)
+        return receipt
 
     def summary(self):
         return {'mode':'shared_selector','socket_limit_per_reader':MAX_SOCKETS,
@@ -52,6 +61,8 @@ class Transport:
                 'read_paused_for_consumer':self.unpublished is not None,
                 'socket_write_would_block':self.write_would_block,
                 'scheduled_late_frame_writes':self.scheduled_late_writes,
+                'maximum_decode_slice_seconds':round(self.maximum_decode_seconds,6),
+                'decode_budget_yields':self.decode_yields,
                 'failure_reason':self.failure_reason,
                 'reader_thread_count':len(self.group.pool.groups),'world_updates_applied_here':False,
                 'registration_wait_seconds':round(self.registration_wait,6),
@@ -71,6 +82,7 @@ class IOGroup:
     def __init__(self,pool):
         self.pool=pool;self.reserved=0;self.selector=selectors.DefaultSelector()
         self.control=queue.SimpleQueue();self.channels={}
+        self.decode_cursor=0;self.event_cursor=0
         self.thread=threading.Thread(target=self.run,name='piratia-network-group',daemon=True)
         self.thread.start()
 
@@ -128,7 +140,9 @@ class IOGroup:
                 t.offset+=sent;t.bytes_written+=sent
                 if t.offset<len(packet):return
                 t.queued_bytes-=len(packet);t.writes+=1
-                delay=t.clock()-stamp
+                completed=t.clock()
+                if t.receipts:t.receipts.popleft().delivered_at=completed
+                delay=completed-stamp
                 t.maximum_write_delay=max(t.maximum_write_delay,delay)
                 if delay>2:t.scheduled_late_writes+=1
                 t.current=None;t.offset=0
@@ -137,17 +151,30 @@ class IOGroup:
     def decode(self,t):
         # receive(now) only consumes complete already-buffered classic frames;
         # an incomplete frame times out before any socket read/select call.
-        if t.unpublished:
-            command,payload,stamp=t.unpublished
-            if not t.pump.publish(command,payload,nonblocking=True,received_at=stamp):return False
-            t.unpublished=None
-        for _ in range(64):
-            try:command,payload=t.wire.receive(time.monotonic())
-            except TimeoutError:return False
-            stamp=time.monotonic()
-            if not t.pump.publish(command,payload,nonblocking=True,received_at=stamp):
-                t.unpublished=(command,payload,stamp);return False
-        return True
+        started=time.monotonic()
+        try:
+            if t.unpublished:
+                command,payload,stamp=t.unpublished
+                if not t.pump.publish(command,payload,nonblocking=True,received_at=stamp):return False
+                t.unpublished=None
+            for _ in range(8):
+                try:command,payload=t.wire.receive(time.monotonic())
+                except TimeoutError:return False
+                stamp=time.monotonic()
+                if not t.pump.publish(command,payload,nonblocking=True,received_at=stamp):
+                    t.unpublished=(command,payload,stamp);return False
+                if stamp-started>=DECODE_QUANTUM:break
+            t.decode_yields+=1
+            return True
+        finally:t.maximum_decode_seconds=max(t.maximum_decode_seconds,time.monotonic()-started)
+
+    def flush_writes(self):
+        # All actors' commands precede the next inbound burst. A busy peer's
+        # backlog must not delay another actor's attack, heal or NPC selection.
+        for t in list(self.channels.values()):
+            if t.closed.is_set() or not (t.current or t.out):continue
+            try:self.write(t)
+            except Exception as error:self.finish(t,error)
 
     def maintain(self,t,now):
         if t.last_service is not None:t.maximum_service_gap=max(t.maximum_service_gap,now-t.last_service)
@@ -181,8 +208,18 @@ class IOGroup:
             for t in list(self.channels.values()):
                 try:
                     if not self.maintain(t,now):continue
-                    if t.unpublished or len(t.wire.buffer)>=2:pending=self.decode(t) or pending
                 except Exception as error:self.finish(t,error)
+            self.flush_writes()
+            # Rotate buffered readers and bound aggregate decoding, not merely
+            # frames per socket (128*64 frames previously preceded writes).
+            channels=list(self.channels.values());started=time.monotonic()
+            for offset in range(len(channels)):
+                index=(self.decode_cursor+offset)%len(channels);t=channels[index]
+                if t.unpublished or len(t.wire.buffer)>=2:
+                    try:pending=self.decode(t) or pending
+                    except Exception as error:self.finish(t,error)
+                if time.monotonic()-started>=READ_QUANTUM:
+                    self.decode_cursor=(index+1)%len(channels);pending=True;break
             if not self.selector.get_map():
                 time.sleep(.02);continue
             try:events=self.selector.select(0 if pending else .02)
@@ -192,9 +229,17 @@ class IOGroup:
                 continue
             for key,mask in events:
                 t=key.data
+                if not t.closed.is_set() and mask & selectors.EVENT_WRITE:
+                    try:self.write(t)
+                    except Exception as error:self.finish(t,error)
+            started=time.monotonic()
+            for offset in range(len(events)):
+                index=(self.event_cursor+offset)%len(events);key,mask=events[index]
+                t=key.data
                 if t.closed.is_set():continue
+                if time.monotonic()-started>=READ_QUANTUM:
+                    self.event_cursor=index;break
                 try:
-                    if mask & selectors.EVENT_WRITE:self.write(t)
                     if mask & selectors.EVENT_READ and t.unpublished is None:
                         try:data=t.wire.sock.recv(65536)
                         except (BlockingIOError,InterruptedError):continue

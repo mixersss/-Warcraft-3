@@ -1,0 +1,31 @@
+{
+  "artifact": "Piratia-Alpha121-Complete.zip",
+  "sha256": "d42ab7d120bb76e100f8d1f9c693b77b84ecf10726dadd684a1a7785e968ce69",
+  "zip_crc_passed": true,
+  "runtime_files_matching_source": 123,
+  "prior_runtime_files_unchanged": 116,
+  "server_payload_files_unchanged": 113,
+  "asset_files_unchanged": 64,
+  "changed_bot_skill_asset": "combat-skills.json: point metadata216, verified103/106 only",
+  "private_data_included": false,
+  "all_600_saved_bots_preserved": true,
+  "quests_disabled": true,
+  "server_or_client_install_required": false,
+  "native_event_order_and_cooldowns_preserved": true,
+  "live_windows_validation": false,
+  "tests": {
+    "total": 1521,
+    "new_regressions": 20,
+    "seconds": 113.312,
+    "passed": true,
+    "ray_coordinates_and_current_target_after_stop": true,
+    "native_shield_state_confirmation_and_no_toggle_off": true,
+    "paid_skill_prerequisites_before_resurrection": true,
+    "four_island_arrivals_require_native_payment_position": true,
+    "menu_and_ticket_deadlines_start_after_write": true,
+    "partial_frame_receipt_only_on_completion": true,
+    "16_real_ciphered_sockets_1536_events_ordered": true,
+    "outbound_command_during_slow_inbound_decode": true,
+    "prior_600_connection_tests_retained": true
+  }
+}

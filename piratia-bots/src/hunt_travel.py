@@ -26,6 +26,34 @@ class HuntTravel:
   self.ticket_recovery=None
   self.purchase_clock=None
   self.stale_sites_released=0
+  self.delivery_waits=0
+
+ def response_window(self,now,seconds,receipt=None,policy=None,sequence=None):
+  state={'deadline':now+seconds,'response_seconds':seconds,'delivery_limit':now+30}
+  from network_io import DeliveryReceipt
+  if isinstance(receipt,DeliveryReceipt):state['delivery_receipt']=receipt
+  if policy is not None and hasattr(policy,'last_sent_sequence'):
+   state['action_sequence']=sequence
+  return state
+
+ def response_expired(self,state,now,policy):
+  from network_io import DeliveryReceipt
+  if 'action_sequence' in state:
+   if policy.last_sent_sequence!=state['action_sequence']:
+    self.delivery_waits+=1
+    return now>=state['delivery_limit']
+   state.pop('action_sequence')
+   receipt=getattr(policy,'last_delivery_receipt',None)
+   if isinstance(receipt,DeliveryReceipt):state['delivery_receipt']=receipt
+   else:state['deadline']=now+state['response_seconds']
+  receipt=state.get('delivery_receipt')
+  if receipt is not None:
+   if receipt.delivered_at is None:
+    self.delivery_waits+=1
+    return now>=state['delivery_limit']
+   state['deadline']=receipt.delivered_at+state['response_seconds']
+   state.pop('delivery_receipt')
+  return now>=state['deadline']
 
  def refresh_site(self,now,policy):
   """A camp's ten-minute stay is valid only on its actual map/component."""
@@ -319,10 +347,10 @@ class HuntTravel:
   label=self.plan['label'] if self.context['stage']=='menu' else 'Teleport'
   if label not in labels:self.abort(now,'Портальщица не предлагает выбранный переход');return True
   if self.world.own.values.get(8,0)<self.plan['fare']+2000:self.abort(now,'Не хватает денег на переход');return True
-  self.send(301,function_request(npc,page,labels.index(label)));self.requests+=1
-  if self.context['stage']=='menu':self.context.update(stage='confirm',deadline=now+8)
+  receipt=self.send(301,function_request(npc,page,labels.index(label)));self.requests+=1
+  if self.context['stage']=='menu':self.context=dict(self.response_window(now,8,receipt),npc=npc,stage='confirm')
   else:
-   self.pending={'deadline':now+15,'gold':self.world.own.values.get(8,0),'item_count':None};self.context=None
+   self.pending=dict(self.response_window(now,15,receipt),gold=self.world.own.values.get(8,0),item_count=None);self.context=None
   return True
  def exit_mine(self,now,policy,entry):
   w=self.world;point=entry['position']
@@ -345,9 +373,10 @@ class HuntTravel:
               and e.event_identity==e.identity and e.event_id==plan['event_id'] and math.dist(e.position,point)<350),None)
   if not event:self.abort(now,'Вход сейчас недоступен; видимый нативный портал не найден');return False
   from hunter import action_header
-  policy.emit(action_header(w.own_id,policy.sequence,18)+struct.pack('>IIH',event.identity,event.handle,event.event_id));self.requests+=1
+  sequence=policy.sequence
+  policy.emit(action_header(w.own_id,sequence,18)+struct.pack('>IIH',event.identity,event.handle,event.event_id));self.requests+=1
   if plan['to_map']=='eastgoaf' and 'Mine' in plan.get('name','') and not plan.get('mine_exit'):self.mine_requests+=1
-  self.pending={'deadline':now+15,'gold':w.own.values.get(8,0),'item_count':None};return True
+  self.pending=dict(self.response_window(now,15,policy=policy,sequence=sequence),gold=w.own.values.get(8,0),item_count=None);return True
  def approach_expired(self,now,plan,search=None):
   key=self.route_key(plan)
   position=self.world.own.position
@@ -408,10 +437,10 @@ class HuntTravel:
      if plan.get('model'):self.journey=None
      else:self.next_check=now
     self.reason='Прибытие к новой точке подтверждено сервером';return False
-   if now>=self.pending['deadline']:self.timeouts+=1;self.abort(now,'Переход не подтверждён')
+   if self.response_expired(self.pending,now,policy):self.timeouts+=1;self.abort(now,'Переход не подтверждён')
    return self.busy
   if self.context:
-   if now>=self.context['deadline']:self.timeouts+=1;self.abort(now,'Нет ответа портальщицы')
+   if self.response_expired(self.context,now,policy):self.timeouts+=1;self.abort(now,'Нет ответа портальщицы')
    return self.busy
   self.refresh_site(now,policy)
   if not safe or dialogue_busy or not w.bag_ready or w.bag_disabled:
@@ -495,8 +524,9 @@ class HuntTravel:
    slot=next(s for s,i in w.bag.items() if i.identity==plan['item_id'] and i.valid)
    from hunter import action_header
    before=self.count(plan['item_id'])
-   policy.emit(action_header(w.own_id,policy.sequence,11)+struct.pack('>hh',slot,-1));self.requests+=1
-   self.pending={'deadline':now+20,'item_count':before,'gold':w.own.values.get(8,0)};return True
+   sequence=policy.sequence
+   policy.emit(action_header(w.own_id,sequence,11)+struct.pack('>hh',slot,-1));self.requests+=1
+   self.pending=dict(self.response_window(now,20,policy=policy,sequence=sequence),item_count=before,gold=w.own.values.get(8,0));return True
   point=plan['position']
   if math.dist(policy.position(now),point)>220:
    if self.mine_approach() and self.approach_clock is None and hasattr(policy.nav,'cancel_pending'):
@@ -511,6 +541,6 @@ class HuntTravel:
   if plan['kind']=='portal':
    npc=npc_near(w,point)
    if not npc:self.abort(now,'Нет видимой портальщицы');return False
-   self.send(301,talk_request(npc.identity));self.context={'npc':npc.identity,'stage':'menu','deadline':now+8};return True
+   receipt=self.send(301,talk_request(npc.identity));self.context=dict(self.response_window(now,8,receipt),npc=npc.identity,stage='menu');return True
   return self.use_visible_event(now,policy,plan)
- def summary(self):return {'stale_sites_released':self.stale_sites_released,'state':self.reason,'plan':self.plan,'camp_options':self.hunt_options,'site_camp':self.site_camp,'preferred_model':self.preferred_model,'requests':self.requests,'confirmed_arrivals':self.confirmed,'timeouts':self.timeouts,'mine_door_requests':self.mine_requests,'confirmed_mine_arrivals':self.mine_arrivals,'last_arrival':self.last_arrival,'known_island_portals':len(self.data['island_nodes']),'known_tickets':len(self.data['tickets']),'known_entrances':len(self.data['entrances']),'spawn_regions_are_not_live_mob_positions':True}
+ def summary(self):return {'delivery_waits':self.delivery_waits,'stale_sites_released':self.stale_sites_released,'state':self.reason,'plan':self.plan,'camp_options':self.hunt_options,'site_camp':self.site_camp,'preferred_model':self.preferred_model,'requests':self.requests,'confirmed_arrivals':self.confirmed,'timeouts':self.timeouts,'mine_door_requests':self.mine_requests,'confirmed_mine_arrivals':self.mine_arrivals,'last_arrival':self.last_arrival,'known_island_portals':len(self.data['island_nodes']),'known_tickets':len(self.data['tickets']),'known_entrances':len(self.data['entrances']),'spawn_regions_are_not_live_mob_positions':True}

@@ -1,0 +1,278 @@
+{
+  "reports": 444,
+  "versions": {
+    "AutoAccountsAlpha120": 444
+  },
+  "stages": {
+    "hunting": 407,
+    "entering_map": 9,
+    "login": 24,
+    "reconnecting": 4
+  },
+  "progress": {
+    "positive_gross": 85,
+    "positive_net": 80,
+    "negative_net": 19,
+    "level_gained": 10,
+    "level_lost": 0,
+    "no_xp_600": 0,
+    "no_xp_1800": 0,
+    "native_revive_requests": 32,
+    "empty_selected_models": 54,
+    "no_attack_requests": 278,
+    "pet_owned": 354,
+    "pet_full_growth_no_fruit": 88,
+    "pet_urgent_hunger": 18,
+    "stall_active": 2
+  },
+  "level_bands": {
+    "1-8": {
+      "count": 0,
+      "net_positive": 0,
+      "net_negative": 0,
+      "level_gained": 0,
+      "median_no_xp_seconds": 0,
+      "states": {}
+    },
+    "9-19": {
+      "count": 3,
+      "net_positive": 0,
+      "net_negative": 0,
+      "level_gained": 0,
+      "median_no_xp_seconds": 15.35010229999989,
+      "states": {
+        "маршрут отправлен": 1,
+        "выбирает известный лагерь": 1,
+        "observe": 1
+      }
+    },
+    "20-39": {
+      "count": 35,
+      "net_positive": 1,
+      "net_negative": 2,
+      "level_gained": 0,
+      "median_no_xp_seconds": 23.56401619999997,
+      "states": {
+        "персонаж погиб; обычное возвращение в город": 2,
+        "маршрут отправлен": 7,
+        "действие с предметом отправлено": 1,
+        "обход препятствия; повторный поиск цели": 2,
+        "покупки у городского торговца": 9,
+        "повторная проверка цели после остановки": 1,
+        "смотрит городские ларьки": 2,
+        "идёт чинить классовое оружие и изношенную экипировку": 1,
+        "переход в Shaitan City": 2,
+        "выбирает известный лагерь": 2,
+        "observe": 6
+      }
+    },
+    "40-49": {
+      "count": 259,
+      "net_positive": 47,
+      "net_negative": 15,
+      "level_gained": 6,
+      "median_no_xp_seconds": 153.36576479999985,
+      "states": {
+        "обход препятствия; повторный поиск цели": 39,
+        "покупки у городского торговца": 14,
+        "персонаж погиб; обычное возвращение в город": 5,
+        "подбор нужного лута; результат подтверждает сервер": 4,
+        "выбирает известный лагерь": 39,
+        "повторный подход: нет подтверждённого урона": 1,
+        "торгует в городском ларьке": 2,
+        "восстанавливает HP сидя": 8,
+        "маршрут отправлен": 68,
+        "продаёт лишние обычные трофеи торговцу": 5,
+        "применяет боевой навык 216": 1,
+        "повторная проверка цели после остановки": 2,
+        "обычная атака": 4,
+        "действие с предметом отправлено": 7,
+        "Переход к точке прокачки: Icespire Haven": 1,
+        "нет свободного проверенного маршрута; повторный поиск": 5,
+        "встаёт после восстановления": 2,
+        "Переход к точке прокачки: Argent Teleporter - Jovial": 2,
+        "кормит свою фею": 5,
+        "смотрит городские ларьки": 9,
+        "ищет покупку в другом городе: Grocery - Amos": 1,
+        "отступление и восстановление": 4,
+        "переход в Argent City": 1,
+        "Переход к точке прокачки: Island Teleporter - Silvius": 7,
+        "применяет Fairy Possession; ждёт серверное состояние": 3,
+        "восстановление: покупает еду": 2,
+        "относит ценности в банк": 2,
+        "продолжает бой: ожидает следующий серверный удар": 1,
+        "применяет боевой навык 81": 1,
+        "восстанавливает SP для боевых навыков": 3,
+        "observe": 3,
+        "Применяет купленный усилитель опыта; ждёт состояние48": 1,
+        "сокращает путь через Island Teleporter - Arsene": 1,
+        "применяет лечение": 1,
+        "подход к выбранному мобу": 1,
+        "нет выхода по физической сетке; повторная проверка через 5 секунд": 1,
+        "ожидает подтверждение операции торговца": 1,
+        "атака отправлена; ожидает результат": 1,
+        "ожидание достоверных данных карты": 1
+      }
+    },
+    "50-59": {
+      "count": 109,
+      "net_positive": 32,
+      "net_negative": 2,
+      "level_gained": 4,
+      "median_no_xp_seconds": 245.04841720000013,
+      "states": {
+        "продаёт лишние обычные трофеи торговцу": 6,
+        "покупки у городского торговца": 6,
+        "обход препятствия; повторный поиск цели": 16,
+        "выбирает известный лагерь": 19,
+        "маршрут отправлен": 36,
+        "планирует безопасный маршрут; продолжает принимать сеть": 1,
+        "атака отправлена; ожидает результат": 6,
+        "персонаж погиб; обычное возвращение в город": 1,
+        "выходит из исключённой клетки по проверенным физическим ячейкам": 1,
+        "повторная проверка цели после остановки": 2,
+        "подбор нужного лута; результат подтверждает сервер": 1,
+        "применяет лечение": 2,
+        "восстанавливает SP для боевых навыков": 1,
+        "нет свободного проверенного маршрута; повторный поиск": 3,
+        "Переход к точке прокачки: Argent Teleporter - Jovial": 1,
+        "сокращает путь через Thundoria Teleporter - Sarah": 1,
+        "действие с предметом отправлено": 1,
+        "обычная атака": 1,
+        "применяет боевой навык 81": 1,
+        "Переход к точке прокачки: Silver Mine 1 to Silver Mine 2": 1,
+        "Переход к точке прокачки: Island Teleporter - Silvius": 1,
+        "смотрит городские ларьки": 1
+      }
+    },
+    "60-69": {
+      "count": 0,
+      "net_positive": 0,
+      "net_negative": 0,
+      "level_gained": 0,
+      "median_no_xp_seconds": 0,
+      "states": {}
+    },
+    "70-79": {
+      "count": 0,
+      "net_positive": 0,
+      "net_negative": 0,
+      "level_gained": 0,
+      "median_no_xp_seconds": 0,
+      "states": {}
+    },
+    "80-99": {
+      "count": 1,
+      "net_positive": 0,
+      "net_negative": 0,
+      "level_gained": 0,
+      "median_no_xp_seconds": 224.48483080000005,
+      "states": {
+        "выбирает известный лагерь": 1
+      }
+    }
+  },
+  "metrics": {
+    "hunt.hunting_learning.session_seconds": {
+      "count": 407,
+      "median": 205.553,
+      "p90": 385.091,
+      "max": 437.771,
+      "sum": 83363.285
+    },
+    "hunt.hunting_learning.session_xp_net": {
+      "count": 407,
+      "median": 0,
+      "p90": 104335,
+      "max": 1340328,
+      "sum": 17165351
+    },
+    "decision_loop.maximum_decision_gap_seconds": {
+      "count": 397,
+      "median": 9.181,
+      "p90": 13.004,
+      "max": 17.508,
+      "sum": 3773.952
+    },
+    "hunt.attack_requests": {
+      "count": 407,
+      "median": 0,
+      "p90": 7,
+      "max": 44,
+      "sum": 1021
+    },
+    "hunt.path_recoveries": {
+      "count": 407,
+      "median": 1,
+      "p90": 6,
+      "max": 10,
+      "sum": 945
+    },
+    "hunting_travel.confirmed_arrivals": {
+      "count": 407,
+      "median": 0,
+      "p90": 1,
+      "max": 3,
+      "sum": 169
+    },
+    "hunting_travel.timeouts": {
+      "count": 407,
+      "median": 0,
+      "p90": 1,
+      "max": 3,
+      "sum": 144
+    },
+    "reconnect_attempts": {
+      "count": 444,
+      "median": 0.0,
+      "p90": 1,
+      "max": 1,
+      "sum": 66
+    }
+  },
+  "requested": 600,
+  "connected_snapshot": 412,
+  "peak_connected_snapshot": 412,
+  "snapshot_session_scope": "Last native connection attempt; partial startup, not whole-night progress.",
+  "runtime_sources_matching_published120": 123,
+  "maximum_service_gap_seconds": {
+    "median": 7.676404,
+    "max": 9.036877
+  },
+  "maximum_write_delay_seconds": {
+    "median": 8.731381,
+    "max": 13.309608
+  },
+  "socket_write_would_block": {
+    "median": 0,
+    "max": 0
+  },
+  "class_summary": {
+    "13": {
+      "reports": 57,
+      "cast_requests": 86,
+      "shield103_known": 0,
+      "shield106_known": 0,
+      "ray216_last_requested": 0
+    },
+    "16": {
+      "reports": 63,
+      "cast_requests": 54,
+      "shield103_known": 0,
+      "shield106_known": 0,
+      "ray216_last_requested": 14
+    }
+  },
+  "island_last_arrivals": {
+    "zephyr": 1,
+    "glacier": 5,
+    "outlaw": 1,
+    "chill": 0
+  },
+  "limits": [
+    "No private reports, character names, accounts or credentials included.",
+    "No live GameServer or Windows fleet test.",
+    "No claim that read-batch fairness explains every scheduling gap.",
+    "No server map/rate/drop/price change."
+  ]
+}

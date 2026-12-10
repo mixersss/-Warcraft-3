@@ -53,7 +53,7 @@ class Hunter:
         self.end_action_requests=0
         self.action_open=False
         self.pending_action=None;self.clock=time.monotonic();self.queued_actions=self.flushed_actions=0
-        self.last_sent_sequence=None;self.sent_action_counts={}
+        self.last_sent_sequence=None;self.sent_action_counts={};self.last_delivery_receipt=None
         self.last_sent_kind=None;self.last_attack_target=None
         self.active_fight_waits=0
         self.rejected_target_releases=0
@@ -424,12 +424,23 @@ class Hunter:
         self.send(7,b'');self.end_action_requests+=1;self.action_open=False
 
     def send_action(self,body):
+        native_body=body
+        if body[8]==2 and self.combat_skills:
+            skill,identity,handle=struct.unpack('>III',body[-12:])
+            rule=self.combat_skills.rules.get(skill,{})
+            if rule.get('target')=='point':
+                target=self.world.entities.get(identity)
+                if not target or not target.alive or target.handle!=handle:return
+                point=self.world.position(self.clock,identity)
+                # The internal queued intent retains entity/handle. Only the
+                # actual native packet uses current signed ground coordinates.
+                native_body=body[:-8]+struct.pack('>ii',*map(round,point))
         if body[8]==2 and self.mob_knowledge:
             target=self.world.entities.get(struct.unpack('>I',body[-8:-4])[0])
             if target and target.control==5:
                 record=self.mob_knowledge.get(target.model)
                 if not record or record.get('territory')!=0:return
-        self.send(6,body);self.action_open=True
+        self.last_delivery_receipt=self.send(6,native_body);self.action_open=True
         self.last_sent_sequence=int.from_bytes(body[4:8],'big')
         kind=str(body[8]);self.sent_action_counts[kind]=self.sent_action_counts.get(kind,0)+1
         self.last_sent_kind=body[8]
@@ -510,7 +521,10 @@ class Hunter:
                 self.send_action(normal_attack(own.identity,number,body[10],skill,identity,handle,self.position(now)))
                 self.flushed_actions+=1;self.next_action=max(self.next_action,now+.2);return True
             healing=bool(self.combat_skills and self.combat_skills.rules.get(skill,{}).get('role')=='heal')
-            if healing:
+            buff=bool(self.combat_skills and self.combat_skills.rules.get(skill,{}).get('role')=='self_buff')
+            if buff:
+                if not self.combat_skills.self_buff_valid(skill,target):return True
+            elif healing:
                 if not self.combat_skills.healing_target_valid(target,self.party,now):return True
             else:
                 if target.control==5:
@@ -530,7 +544,7 @@ class Hunter:
             if distance(origin,point)>reach:
                 x,y,end_x,end_y=struct.unpack('<iiii',body[13:29])
                 expected=(end_x,end_y)
-                if (healing or (x,y)==expected or not 0<distance(origin,expected)<=800
+                if (healing or buff or (x,y)==expected or not 0<distance(origin,expected)<=800
                         or not self.combat_allowed(expected) or not self.nav.line_clear(origin,expected)
                         or distance(expected,point)>reach):
                     self.approach_attack_tried=False
@@ -1694,6 +1708,11 @@ class Hunter:
             self.change('встаёт перед продолжением дел');return
         # A learned heal can prevent the retreat; one-shot native targeted cast.
         if self.combat_skills and not self.pending_action:
+            buff=self.combat_skills.maintain(now)
+            if buff and not self.resting:
+                self.fight=(self.fight+1)&255
+                self.emit(normal_attack(own.identity,self.sequence,self.fight,buff,own.identity,own.handle,self.position(now)))
+                self.change('поддерживает защитный щит');self.next_action=now+.2;return
             heal=self.combat_skills.select(now,healing=True)
             patient=self.combat_skills.healing_target(heal,self.party,now) if heal else None
             if patient:

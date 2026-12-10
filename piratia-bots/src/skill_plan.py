@@ -56,6 +56,10 @@ class SkillPlan:
         # are learned by next_steps through the ordinary paid/native pipeline.
         if target==12 and getattr(self.world,'item_types',{}).get(self.world.own.equipment.get(9))==4:
             goals=((96,1),)+tuple(g for g in goals if g[0] not in (90,224,96))+((96,10),)
+        if target==13:
+            # Keep the basic damage/heal ranks, then open both native shields
+            # before optional resurrection/passive ranks consume earned points.
+            goals=goals[:2]+((106,1),(103,1))+tuple(g for g in goals[2:] if g[0] not in (106,103))
         return goals
 
     def next_steps(self,now=0,paused=None):

@@ -22,7 +22,7 @@ from headless import Client, Report, ServerError
 from escape_plan import RecoveryResync
 
 ROOT = Path(__file__).resolve().parents[1]
-BOT_VERSION = 'AutoAccountsAlpha120'
+BOT_VERSION = 'AutoAccountsAlpha121'
 LOGIN_STAGGER_SECONDS = 1.0
 
 
