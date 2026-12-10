@@ -65,10 +65,15 @@ class NetworkPump:
             if not self.stopping.is_set():self.error=error
     def receive(self,deadline):
         if self.error:raise self.error
-        try:command,payload,created=self.queue.get(timeout=max(0,deadline-time.monotonic()))
-        except queue.Empty:
-            if self.error:raise self.error
-            raise TimeoutError('No queued game event')
+        while True:
+            now=time.monotonic()
+            if self.transport and self.queue.empty():self.transport.service_if_late(now)
+            try:
+                command,payload,created=self.queue.get(timeout=max(0,min(.1 if self.transport else .5,deadline-now)))
+                break
+            except queue.Empty:
+                if self.error:raise self.error
+                if time.monotonic()>=deadline:raise TimeoutError('No queued game event')
         with self.lock:self.bytes-=len(payload)
         self.max_age=max(self.max_age,time.monotonic()-created)
         return command,payload

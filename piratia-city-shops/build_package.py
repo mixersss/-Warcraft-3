@@ -1,12 +1,12 @@
-"""Package cumulative Alpha121 with complete combat attributes and fleet recovery."""
+"""Package cumulative Alpha122 with complete combat attributes and fleet recovery."""
 import hashlib,json,zipfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent;REPO=ROOT.parent
-OUT=REPO/'releases/piratia/complete-121';NAME='Piratia-Alpha121-Complete'
+OUT=REPO/'releases/piratia/complete-122';NAME='Piratia-Alpha122-Complete'
 
 def main():
  OUT.mkdir(parents=True,exist_ok=True);target=OUT/(NAME+'.zip');files={}
- with zipfile.ZipFile(REPO/'releases/piratia/auto-bots-121/Piratia-Auto-Bots-Alpha121.zip') as bots:
+ with zipfile.ZipFile(REPO/'releases/piratia/auto-bots-122/Piratia-Auto-Bots-Alpha122.zip') as bots:
   for name in bots.namelist():files[NAME+'/'+name.split('/',1)[1]]=bots.read(name)
  for relative in ('README.md','AGENTS.md','src/restore_shop_knowledge.py','RESTORE-BOT-SHOPS.cmd','knowledge/OWNER-EXECUTION.md','knowledge/SERVER-SHOPS-REQUEST.md','knowledge/ALPHA90.md','knowledge/ALPHA94-FIX01.md','knowledge/upgrade94-fix01-check.json'):
   raw=(REPO/'piratia-bots'/relative).read_bytes()
@@ -21,7 +21,7 @@ def main():
   files[NAME+'/'+command+'.cmd']=('@echo off\r\ncall "%~dp0server-shops\\'+inner+'.cmd"\r\n').encode()
  files[NAME+'/FIX-GEM-DESCRIPTIONS.cmd']=b'@echo off\r\ncall "%~dp0server-shops\\FIX-GEM-DESCRIPTIONS.cmd"\r\n'
  files[NAME+'/OPEN-ITEM-DATABASE.cmd']=b'@echo off\r\nstart "" "%~dp0server-shops\\native\\item-database.html"\r\n'
- files[NAME+'/START-HERE.md']=(REPO/'piratia-bots/knowledge/ALPHA121.md').read_bytes()
+ files[NAME+'/START-HERE.md']=(REPO/'piratia-bots/knowledge/ALPHA122.md').read_bytes()
  with zipfile.ZipFile(target,'w',zipfile.ZIP_DEFLATED,compresslevel=9) as archive:
   for name,raw in sorted(files.items()):
    info=zipfile.ZipInfo(name,date_time=(2026,11,15,0,0,0));info.compress_type=zipfile.ZIP_DEFLATED;archive.writestr(info,raw)
@@ -95,6 +95,7 @@ def main():
  manifest.update(cumulative_bots='Alpha119 includes all prior updates',bot_checks=1482,alpha119={'real_local_socket_connections_tested':600,'network_readers_for600':5,'sockets_per_reader':128,'ordered_per_client_native_frames':True,'partial_encrypted_writes_retained':True,'ai_does_not_wait_for_socket_sendall':True,'busy_consumer_pauses_only_own_socket':True,'normal_logout_transport_restored':True,'report_metadata_never_parks_network_reader':True,'configured_xp_and_rewards_preserved':True,'new_regressions':24,'runtime_limit':600,'quests_remain_disabled':True,'server_patch_changed':False,'live_windows_verified':False})
  manifest.update(cumulative_bots='Alpha120 includes all prior updates',bot_checks=1501,alpha120={'queue_age_alone_disconnects':False,'actual_socket_write_stall_seconds':10,'successful_write_resets_stall_clock':True,'ai_waits_for_physical_frame_delivery':True,'registration_wait_seconds':10,'tcp_no_delay':True,'ticket_is_not_physical_mine_approach':True,'specific_transport_failure_codes':True,'server_enter_map_code4_not_claimed_fixed':True,'new_regressions':19,'runtime_limit':600,'quests_remain_disabled':True,'server_patch_changed':False,'live_windows_verified':False})
  manifest.update(cumulative_bots='Alpha121 includes all prior updates',bot_checks=1521,alpha121={'native_ray_point_coordinates':True,'cleric_confirmed_shield_states':[37,83],'early_paid_shield_prerequisites':True,'outbound_before_read_bursts':True,'bounded_rotating_decode':True,'portal_deadline_after_physical_write':True,'new_regressions':20,'runtime_limit':600,'quests_remain_disabled':True,'server_patch_changed':False,'live_windows_verified':False})
- (OUT/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n');(OUT/'README.md').write_bytes((REPO/'piratia-bots/knowledge/ALPHA121.md').read_bytes())
+ manifest.update(cumulative_bots='Alpha122 includes all prior updates',bot_checks=1537,alpha122={'direct_nonblocking_command_flush':True,'actor_receive_fallback_after_seconds':.1,'single_reader_lock_per_connection':True,'600_connections_with_all_five_readers_paused_tested':True,'action_deadlines_rebased_once_to_write_time':True,'new_regressions':16,'runtime_limit':600,'quests_remain_disabled':True,'server_patch_changed':False,'live_windows_verified':False})
+ (OUT/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n');(OUT/'README.md').write_bytes((REPO/'piratia-bots/knowledge/ALPHA122.md').read_bytes())
  print(target);print(manifest['sha256'])
 if __name__=='__main__':main()

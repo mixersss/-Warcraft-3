@@ -4,7 +4,7 @@ import threading
 import time
 from types import SimpleNamespace
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock,patch
 
 from classic_crypto import PacketCipher
 from headless import Client,Report
@@ -84,7 +84,7 @@ class TCP120Tests(unittest.TestCase):
  def test_real_tcp_queue_older_than_two_seconds_keeps_same_connection_and_cipher(self):
   c,s=self.client();seed=bytes([1,2,4,8]);key=b'abcdef'
   c.wire.out_cipher=PacketCipher(seed,key);server_cipher=PacketCipher(seed,key);p=self.pump(c)
-  with c.wire.send_lock:
+  with c.wire.send_lock,patch.object(p.transport,'flush'):
    c.wire.send(6,b'first-owned-command');self.assertTrue(p.delivery_pending())
    time.sleep(2.4)
    self.assertIsNone(p.error);self.assertFalse(p.transport.closed.is_set())
@@ -98,7 +98,7 @@ class TCP120Tests(unittest.TestCase):
   self.assertIs(start_pump(c),p);self.assertIsNone(p.error)
  def test_incoming_world_data_still_arrives_while_own_action_waits_for_delivery(self):
   c,s=self.client();p=self.pump(c);c.world_handler=Mock()
-  with c.wire.send_lock:
+  with c.wire.send_lock,patch.object(p.transport,'flush'):
    c.wire.send(6,b'queued');s.sendall(test_alpha119.frame(509,b'world-update'))
    self.assertEqual(p.receive(time.monotonic()+3),(509,b'world-update'))
    self.assertTrue(p.delivery_pending());c.world_handler.assert_not_called()

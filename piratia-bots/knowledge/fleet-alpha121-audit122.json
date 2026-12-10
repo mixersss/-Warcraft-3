@@ -1,0 +1,307 @@
+{
+  "reports": 458,
+  "versions": {
+    "AutoAccountsAlpha121": 458
+  },
+  "stages": {
+    "hunting": 445,
+    "entering_map": 11,
+    "in_world": 2
+  },
+  "states": {
+    "observe": 20,
+    "применяет боевой навык 81": 1,
+    "маршрут отправлен": 123,
+    "выбирает известный лагерь": 85,
+    "обход препятствия; повторный поиск цели": 103,
+    "присаживается для восстановления": 1,
+    "восстанавливает SP для боевых навыков": 1,
+    "Переход к точке прокачки: Argent City": 4,
+    "ожидание достоверных данных карты": 5,
+    "Переход к точке прокачки: Island Teleporter - Silvius": 3,
+    "None": 13,
+    "покупки у городского торговца": 35,
+    "действие с предметом отправлено": 4,
+    "ожидает расход билета и настоящее прибытие": 3,
+    "отступление и восстановление": 3,
+    "выходит из исключённой клетки по проверенным физическим ячейкам": 5,
+    "ожидание завершения предыдущего действия": 13,
+    "Переход к точке прокачки: Argent Teleporter - Jovial": 2,
+    "нет свободного проверенного маршрута; повторный поиск": 11,
+    "ожидает подтверждение операции торговца": 4,
+    "продолжает бой: ожидает следующий серверный удар": 1,
+    "Переход к точке прокачки: Thundoria Castle": 1,
+    "запасной план: восстанавливает HP/SP для билета": 1,
+    "персонаж погиб; обычное возвращение в город": 1,
+    "ожидание торговли": 1,
+    "относит ценности в банк": 1,
+    "нет выхода по физической сетке; повторная проверка через 5 секунд": 1,
+    "смотрит городские ларьки": 2,
+    "подходит и атакует одной командой": 1,
+    "забирает товар из банка": 2,
+    "переход в Shaitan City": 4,
+    "готовит магию: нужен изученный боевой навык и подходящее снаряжение": 1,
+    "подход к выбранному мобу": 1,
+    "идёт чинить классовое оружие и изношенную экипировку": 1
+  },
+  "progress": {
+    "positive_gross": 9,
+    "positive_net": 9,
+    "negative_net": 2,
+    "level_gained": 2,
+    "level_lost": 0,
+    "no_xp_600": 0,
+    "no_xp_1800": 0,
+    "native_revive_requests": 3,
+    "empty_selected_models": 36,
+    "no_attack_requests": 365,
+    "pet_owned": 374,
+    "pet_full_growth_no_fruit": 286,
+    "pet_urgent_hunger": 21,
+    "stall_active": 0
+  },
+  "level_bands": {
+    "1-8": {
+      "count": 0,
+      "net_positive": 0,
+      "net_negative": 0,
+      "level_gained": 0,
+      "median_no_xp_seconds": 0,
+      "states": {}
+    },
+    "9-19": {
+      "count": 9,
+      "net_positive": 0,
+      "net_negative": 0,
+      "level_gained": 0,
+      "median_no_xp_seconds": 31.7716247999997,
+      "states": {
+        "забирает товар из банка": 1,
+        "маршрут отправлен": 2,
+        "ожидание завершения предыдущего действия": 2,
+        "выбирает известный лагерь": 1,
+        "покупки у городского торговца": 2,
+        "готовит магию: нужен изученный боевой навык и подходящее снаряжение": 1
+      }
+    },
+    "20-39": {
+      "count": 52,
+      "net_positive": 1,
+      "net_negative": 0,
+      "level_gained": 1,
+      "median_no_xp_seconds": 45.68938479999997,
+      "states": {
+        "выбирает известный лагерь": 6,
+        "обход препятствия; повторный поиск цели": 10,
+        "маршрут отправлен": 10,
+        "ожидание достоверных данных карты": 1,
+        "Переход к точке прокачки: Argent City": 1,
+        "ожидание завершения предыдущего действия": 6,
+        "забирает товар из банка": 1,
+        "переход в Shaitan City": 4,
+        "ожидает подтверждение операции торговца": 3,
+        "покупки у городского торговца": 2,
+        "observe": 6,
+        "подход к выбранному мобу": 1,
+        "идёт чинить классовое оружие и изношенную экипировку": 1
+      }
+    },
+    "40-49": {
+      "count": 272,
+      "net_positive": 3,
+      "net_negative": 2,
+      "level_gained": 0,
+      "median_no_xp_seconds": 99.82257845000004,
+      "states": {
+        "observe": 9,
+        "маршрут отправлен": 75,
+        "Переход к точке прокачки: Argent City": 3,
+        "обход препятствия; повторный поиск цели": 66,
+        "выбирает известный лагерь": 58,
+        "покупки у городского торговца": 24,
+        "действие с предметом отправлено": 3,
+        "отступление и восстановление": 2,
+        "выходит из исключённой клетки по проверенным физическим ячейкам": 5,
+        "ожидает расход билета и настоящее прибытие": 1,
+        "Переход к точке прокачки: Argent Teleporter - Jovial": 2,
+        "нет свободного проверенного маршрута; повторный поиск": 8,
+        "ожидает подтверждение операции торговца": 1,
+        "продолжает бой: ожидает следующий серверный удар": 1,
+        "ожидание достоверных данных карты": 2,
+        "ожидание завершения предыдущего действия": 4,
+        "Переход к точке прокачки: Thundoria Castle": 1,
+        "запасной план: восстанавливает HP/SP для билета": 1,
+        "персонаж погиб; обычное возвращение в город": 1,
+        "ожидание торговли": 1,
+        "относит ценности в банк": 1,
+        "нет выхода по физической сетке; повторная проверка через 5 секунд": 1,
+        "подходит и атакует одной командой": 1,
+        "смотрит городские ларьки": 1
+      }
+    },
+    "50-59": {
+      "count": 111,
+      "net_positive": 5,
+      "net_negative": 0,
+      "level_gained": 1,
+      "median_no_xp_seconds": 177.36046439999973,
+      "states": {
+        "применяет боевой навык 81": 1,
+        "маршрут отправлен": 36,
+        "observe": 5,
+        "выбирает известный лагерь": 19,
+        "обход препятствия; повторный поиск цели": 27,
+        "присаживается для восстановления": 1,
+        "восстанавливает SP для боевых навыков": 1,
+        "ожидание достоверных данных карты": 2,
+        "Переход к точке прокачки: Island Teleporter - Silvius": 3,
+        "действие с предметом отправлено": 1,
+        "ожидает расход билета и настоящее прибытие": 2,
+        "покупки у городского торговца": 7,
+        "отступление и восстановление": 1,
+        "ожидание завершения предыдущего действия": 1,
+        "нет свободного проверенного маршрута; повторный поиск": 3,
+        "смотрит городские ларьки": 1
+      }
+    },
+    "60-69": {
+      "count": 0,
+      "net_positive": 0,
+      "net_negative": 0,
+      "level_gained": 0,
+      "median_no_xp_seconds": 0,
+      "states": {}
+    },
+    "70-79": {
+      "count": 0,
+      "net_positive": 0,
+      "net_negative": 0,
+      "level_gained": 0,
+      "median_no_xp_seconds": 0,
+      "states": {}
+    },
+    "80-99": {
+      "count": 1,
+      "net_positive": 0,
+      "net_negative": 0,
+      "level_gained": 0,
+      "median_no_xp_seconds": 254.77395399999932,
+      "states": {
+        "выбирает известный лагерь": 1
+      }
+    }
+  },
+  "population_snapshot": {
+    "requested": 600,
+    "submitted": 468,
+    "connected": 437,
+    "peak_connected": 437,
+    "with_progress_this_session": 8
+  },
+  "runtime_sources_matching_published121": 123,
+  "metrics": {
+    "hunt.hunting_learning.session_seconds": {
+      "count": 445,
+      "median": 95.321,
+      "p90": 404.505,
+      "max": 466.158,
+      "sum": 72756.907
+    },
+    "hunt.hunting_learning.session_xp_net": {
+      "count": 445,
+      "median": 0,
+      "p90": 0,
+      "max": 308822,
+      "sum": 788964
+    },
+    "decision_loop.maximum_decision_gap_seconds": {
+      "count": 421,
+      "median": 10.352,
+      "p90": 66.65,
+      "max": 106.674,
+      "sum": 10633.92
+    },
+    "decision_loop.policy_max_seconds": {
+      "count": 436,
+      "median": 0.045,
+      "p90": 0.248,
+      "max": 0.911,
+      "sum": 41.994
+    },
+    "network_pump.maximum_event_age_seconds": {
+      "count": 445,
+      "median": 0.195,
+      "p90": 0.811,
+      "max": 2.452,
+      "sum": 160.301
+    },
+    "hunt.attack_requests": {
+      "count": 445,
+      "median": 0,
+      "p90": 1,
+      "max": 17,
+      "sum": 173
+    },
+    "hunt.path_recoveries": {
+      "count": 445,
+      "median": 6,
+      "p90": 14,
+      "max": 20,
+      "sum": 2779
+    },
+    "hunting_travel.confirmed_arrivals": {
+      "count": 445,
+      "median": 0,
+      "p90": 0,
+      "max": 1,
+      "sum": 36
+    },
+    "hunting_travel.timeouts": {
+      "count": 445,
+      "median": 0,
+      "p90": 1,
+      "max": 4,
+      "sum": 65
+    },
+    "reconnect_attempts": {
+      "count": 458,
+      "median": 0.0,
+      "p90": 2,
+      "max": 3,
+      "sum": 265
+    }
+  },
+  "maximum_service_gap_seconds": {
+    "median": 13.558588,
+    "max": 64.213562
+  },
+  "maximum_write_delay_seconds": {
+    "median": 9.544664,
+    "max": 59.837467
+  },
+  "maximum_decode_slice_seconds": {
+    "median": 0.000187,
+    "max": 0.126015
+  },
+  "socket_write_would_block": {
+    "median": 0,
+    "max": 0
+  },
+  "registration_wait_seconds": {
+    "median": 0.295283,
+    "max": 9.963004
+  },
+  "native_errors": {
+    "server_enter_map_code4": 11,
+    "connection_errors": 3,
+    "of_connection_errors_registration_timeout": 2,
+    "of_connection_errors_silence_watchdog": 1
+  },
+  "scope": "Short last-attempt snapshots during startup; not a whole-night or full-600-fleet run.",
+  "limits": [
+    "No owner raw reports, character names, accounts or credentials included.",
+    "The exact OS/runtime reason that the shared readers paused is not established by existing reports.",
+    "Fix removes normal command-delivery dependency on the shared reader and adds serialized actor receive fallback.",
+    "No live Windows GameServer or post122 XP verification."
+  ]
+}

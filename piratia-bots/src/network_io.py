@@ -19,6 +19,7 @@ CLOSE_DEADLINE=2.0
 REGISTER_TIMEOUT=10.0
 DECODE_QUANTUM=.001
 READ_QUANTUM=.004
+READER_FALLBACK_AFTER=.10
 
 
 class DeliveryReceipt:
@@ -37,6 +38,28 @@ class Transport:
         self.write_blocked_since=None;self.write_would_block=0
         self.scheduled_late_writes=0;self.failure_reason=None
         self.receipts=deque();self.maximum_decode_seconds=0;self.decode_yields=0
+        self.read_lock=threading.Lock();self.direct_flushes=0;self.fallback_reads=0
+
+    def flush(self):
+        # Wire owns the per-connection RLock here. Never wait for the shared
+        # selector to send an already-encrypted command to a writable socket.
+        if not self.ready.is_set() or self.closed.is_set():return
+        try:self.group.write(self);self.direct_flushes+=1
+        except Exception as error:
+            self.pump.error=error
+            raise
+
+    def service_if_late(self,now):
+        if self.closed.is_set() or not self.ready.is_set() or self.pump.stopping.is_set():return False
+        if self.last_service is not None and now-self.last_service<READER_FALLBACK_AFTER:return False
+        self.fallback_reads+=1
+        try:
+            self.group.write(self)
+            self.group.read(self)
+        except Exception as error:
+            self.pump.error=error
+            raise
+        return True
 
     def enqueue(self,packet):
         # Called inside Wire.send_lock, including pings and keepalive frames.
@@ -63,6 +86,11 @@ class Transport:
                 'scheduled_late_frame_writes':self.scheduled_late_writes,
                 'maximum_decode_slice_seconds':round(self.maximum_decode_seconds,6),
                 'decode_budget_yields':self.decode_yields,
+                'direct_nonblocking_flushes':self.direct_flushes,
+                'actor_read_fallbacks':self.fallback_reads,
+                'socket_nonblocking':self.wire.sock.gettimeout()==0,
+                'reader_phase':getattr(self.group,'phase',None),
+                'reader_phase_age_seconds':round(max(0,time.monotonic()-getattr(self.group,'phase_at',time.monotonic())),6),
                 'failure_reason':self.failure_reason,
                 'reader_thread_count':len(self.group.pool.groups),'world_updates_applied_here':False,
                 'registration_wait_seconds':round(self.registration_wait,6),
@@ -83,11 +111,19 @@ class IOGroup:
         self.pool=pool;self.reserved=0;self.selector=selectors.DefaultSelector()
         self.control=queue.SimpleQueue();self.channels={}
         self.decode_cursor=0;self.event_cursor=0
+        self.phase='starting';self.phase_at=time.monotonic()
         self.thread=threading.Thread(target=self.run,name='piratia-network-group',daemon=True)
         self.thread.start()
 
     def finish(self,t,error=None):
         if t.closed.is_set():return
+        if error is not None:t.pump.error=error
+        if not t.read_lock.acquire(blocking=False):return
+        if not t.wire.send_lock.acquire(blocking=False):t.read_lock.release();return
+        try:self.finish_locked(t,error)
+        finally:t.wire.send_lock.release();t.read_lock.release()
+
+    def finish_locked(self,t,error=None):
         if error is not None:
             t.pump.error=error
             t.failure_reason=('socket_write_stalled' if 'socket write made no progress' in str(error)
@@ -123,6 +159,8 @@ class IOGroup:
         # Never park all sockets behind one actor's send lock or slow peer.
         if not t.wire.send_lock.acquire(blocking=False):return
         try:
+            if isinstance(t.wire.sock,socket.socket) and t.wire.sock.gettimeout()!=0:
+                raise ConnectionError('Native transport lost nonblocking socket mode')
             for _ in range(32):
                 if t.current is None:
                     if not t.out:return
@@ -149,6 +187,28 @@ class IOGroup:
         finally:t.wire.send_lock.release()
 
     def decode(self,t):
+        if not t.read_lock.acquire(blocking=False):return False
+        try:
+            if t.closed.is_set():return False
+            return self.decode_locked(t)
+        finally:t.read_lock.release()
+
+    def read(self,t):
+        # The actor can service its own delayed reader, but the complete
+        # recv->buffer->decrypt->publish operation has exactly one owner.
+        if not t.read_lock.acquire(blocking=False):return False
+        try:
+            if t.closed.is_set() or t.wire.sock.gettimeout()!=0:return False
+            if t.unpublished or len(t.wire.buffer)>=2:
+                if self.decode_locked(t) or t.unpublished:return True
+            try:data=t.wire.sock.recv(65536)
+            except (BlockingIOError,InterruptedError):return False
+            if not data:raise ConnectionError('Server closed connection')
+            t.wire.last_receive_at=time.monotonic();t.wire.buffer.extend(data)
+            return self.decode_locked(t)
+        finally:t.read_lock.release()
+
+    def decode_locked(self,t):
         # receive(now) only consumes complete already-buffered classic frames;
         # an incomplete frame times out before any socket read/select call.
         started=time.monotonic()
@@ -202,16 +262,19 @@ class IOGroup:
 
     def run(self):
         while True:
+            self.phase='commands';self.phase_at=time.monotonic()
             self.commands();pending=False;now=time.monotonic()
             if not self.channels:
                 time.sleep(.02);continue # Windows select rejects an empty fd set.
+            self.phase='maintenance';self.phase_at=time.monotonic()
             for t in list(self.channels.values()):
                 try:
                     if not self.maintain(t,now):continue
                 except Exception as error:self.finish(t,error)
-            self.flush_writes()
+            self.phase='writes';self.phase_at=time.monotonic();self.flush_writes()
             # Rotate buffered readers and bound aggregate decoding, not merely
             # frames per socket (128*64 frames previously preceded writes).
+            self.phase='buffered_decode';self.phase_at=time.monotonic()
             channels=list(self.channels.values());started=time.monotonic()
             for offset in range(len(channels)):
                 index=(self.decode_cursor+offset)%len(channels);t=channels[index]
@@ -222,17 +285,19 @@ class IOGroup:
                     self.decode_cursor=(index+1)%len(channels);pending=True;break
             if not self.selector.get_map():
                 time.sleep(.02);continue
+            self.phase='select';self.phase_at=time.monotonic()
             try:events=self.selector.select(0 if pending else .02)
             except (OSError,ValueError) as error:
                 broken=[t for t in self.channels.values() if t.wire.sock.fileno()<0]
                 for t in broken or list(self.channels.values()):self.finish(t,error)
                 continue
+            self.phase='event_writes';self.phase_at=time.monotonic()
             for key,mask in events:
                 t=key.data
                 if not t.closed.is_set() and mask & selectors.EVENT_WRITE:
                     try:self.write(t)
                     except Exception as error:self.finish(t,error)
-            started=time.monotonic()
+            self.phase='event_reads';self.phase_at=time.monotonic();started=time.monotonic()
             for offset in range(len(events)):
                 index=(self.event_cursor+offset)%len(events);key,mask=events[index]
                 t=key.data
@@ -241,11 +306,7 @@ class IOGroup:
                     self.event_cursor=index;break
                 try:
                     if mask & selectors.EVENT_READ and t.unpublished is None:
-                        try:data=t.wire.sock.recv(65536)
-                        except (BlockingIOError,InterruptedError):continue
-                        if not data:raise ConnectionError('Server closed connection')
-                        t.wire.last_receive_at=time.monotonic();t.wire.buffer.extend(data)
-                        self.decode(t)
+                        self.read(t)
                 except Exception as error:self.finish(t,error)
 
 

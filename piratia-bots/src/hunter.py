@@ -54,6 +54,7 @@ class Hunter:
         self.action_open=False
         self.pending_action=None;self.clock=time.monotonic();self.queued_actions=self.flushed_actions=0
         self.last_sent_sequence=None;self.sent_action_counts={};self.last_delivery_receipt=None
+        self.action_queued_at=None;self.observed_delivery_receipt=None;self.delivery_timer_rebases=0
         self.last_sent_kind=None;self.last_attack_target=None
         self.active_fight_waits=0
         self.rejected_target_releases=0
@@ -419,6 +420,30 @@ class Hunter:
             self.mode = value;self.mode_since=self.clock
 
 
+    def observe_action_delivery(self,now):
+        from network_io import DeliveryReceipt
+        receipt=self.last_delivery_receipt
+        if (not isinstance(receipt,DeliveryReceipt) or receipt is self.observed_delivery_receipt
+                or receipt.delivered_at is None or self.action_queued_at is None):return
+        self.observed_delivery_receipt=receipt
+        delay=max(0,min(now,receipt.delivered_at)-self.action_queued_at)
+        if delay<.001:return
+        self.delivery_timer_rebases+=1
+        if self.last_sent_kind==1:
+            self.move_sent+=delay;self.move_until+=delay
+            if self.motion_progress_at is not None and self.motion_progress_at<=self.action_queued_at:
+                self.motion_progress_at+=delay
+        elif self.last_sent_kind==2:
+            for name in ('combat_since','target_since','last_damage_at'):
+                value=getattr(self,name,None)
+                if value is not None and value<=self.action_queued_at:setattr(self,name,value+delay)
+            spells=self.combat_skills
+            if spells and spells.last_skill==self.last_attack_skill:
+                spells.last_sent_at+=delay
+                spells.ready_at[self.last_attack_skill]+=delay
+                if spells.buff_pending:
+                    identity,deadline=spells.buff_pending;spells.buff_pending=identity,deadline+delay
+
     def stop_action(self):
         if self.last_sent_kind==1:self.cancelled_move_packet=self.move_packet
         self.send(7,b'');self.end_action_requests+=1;self.action_open=False
@@ -440,6 +465,7 @@ class Hunter:
             if target and target.control==5:
                 record=self.mob_knowledge.get(target.model)
                 if not record or record.get('territory')!=0:return
+        self.action_queued_at=self.clock
         self.last_delivery_receipt=self.send(6,native_body);self.action_open=True
         self.last_sent_sequence=int.from_bytes(body[4:8],'big')
         kind=str(body[8]);self.sent_action_counts[kind]=self.sent_action_counts.get(kind,0)+1
@@ -1504,6 +1530,7 @@ class Hunter:
     def _tick(self, now=None):
         now = time.monotonic() if now is None else now
         self.clock=now
+        self.observe_action_delivery(now)
         if not self.quests_enabled and (self.adventure or self.career or self.story):self.disable_quests()
         self.background_task=None
         # Recompute per decision: a previous quest fight must not suppress the
@@ -2314,7 +2341,7 @@ class Hunter:
         return adaptive
 
     def summary(self):
-        return {'escape_plan':self.escape_plan.summary() if self.escape_plan else {},'economy':self.economy.summary(self.world,self.clock) if self.economy else {},'farm_reason':self.farm_reason(),'npc_knowledge':self.npc_knowledge.summary(self.world.map,self.world.own.position) if self.npc_knowledge else {},'combat_skills':self.combat_skills.summary() if self.combat_skills else {},'combat_safety':{'zone_revision':getattr(self.nav,'combat_zone_revision','unknown'),'protected_fights_stopped':self.protected_fights_stopped,'protected_target_checks':self.protected_target_checks,'last_protected_target':self.last_protected_target,'immune_fights_released':self.immune_fights_released,'own_position_allows_combat':self.combat_allowed(self.world.own.position) if self.world.own else None},'portal_shortcut':self.shortcut.summary() if self.shortcut else {},'offmesh_recovery':{'reason':self.offmesh_reason,'route':list(self.offmesh_route),'retry_in_seconds':max(0,self.offmesh_next-self.clock),'rejected_steps':len(self.offmesh_blocked)},'mob_knowledge':self.mob_knowledge.summary(self.world.map,self.world.own.position,self.world.own.values.get(LV,1)) if self.mob_knowledge else {},'tactic':self.tactic,'activity':self.activity.summary(),'stuck_return':self.stuck_return.summary(),'offmesh_recovery_requests':self.offmesh_requests,'schedule':self.tactic_schedule.summary() if self.tactic_schedule else None,'state': self.mode,'state_seconds':max(0,self.clock-self.mode_since),
+        return {'delivery_timer_rebases':self.delivery_timer_rebases,'escape_plan':self.escape_plan.summary() if self.escape_plan else {},'economy':self.economy.summary(self.world,self.clock) if self.economy else {},'farm_reason':self.farm_reason(),'npc_knowledge':self.npc_knowledge.summary(self.world.map,self.world.own.position) if self.npc_knowledge else {},'combat_skills':self.combat_skills.summary() if self.combat_skills else {},'combat_safety':{'zone_revision':getattr(self.nav,'combat_zone_revision','unknown'),'protected_fights_stopped':self.protected_fights_stopped,'protected_target_checks':self.protected_target_checks,'last_protected_target':self.last_protected_target,'immune_fights_released':self.immune_fights_released,'own_position_allows_combat':self.combat_allowed(self.world.own.position) if self.world.own else None},'portal_shortcut':self.shortcut.summary() if self.shortcut else {},'offmesh_recovery':{'reason':self.offmesh_reason,'route':list(self.offmesh_route),'retry_in_seconds':max(0,self.offmesh_next-self.clock),'rejected_steps':len(self.offmesh_blocked)},'mob_knowledge':self.mob_knowledge.summary(self.world.map,self.world.own.position,self.world.own.values.get(LV,1)) if self.mob_knowledge else {},'tactic':self.tactic,'activity':self.activity.summary(),'stuck_return':self.stuck_return.summary(),'offmesh_recovery_requests':self.offmesh_requests,'schedule':self.tactic_schedule.summary() if self.tactic_schedule else None,'state': self.mode,'state_seconds':max(0,self.clock-self.mode_since),
                 'camp_selection_cache_hits':getattr(self,'camp_cache_hits',0),'empty_camps_shared':getattr(self,'empty_camp_observations',0),'background_planning_task':self.background_task,'quest_combat_priority':self.quest_combat_ready,'movement_obstacles':{'unexpected_stops':self.blocked_move_stops,'accepted_routes_without_native_progress':self.native_move_stalls,'last_step':self.last_blocked_step},'retreat':{'active':self.resting,'goal_cm':self.retreat_goal,'replans_after_stop':self.retreat_replans},'inventory_blocker':self.inventory_blocker,'farm_plan':{'target':self.target_explanation(),'character_level':self.world.own.values.get(LV),'models':sorted(self.planned_models()),'replans':self.farm_plan_changes},
                 'hunting_learning':self.learning.summary(),'hunting_coordinates':self.hunting_coordinates(),
                 'action_wait':{'pending':bool(self.pending_action),'kind':self.pending_action[0][8] if self.pending_action else None,

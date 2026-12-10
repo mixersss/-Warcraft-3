@@ -7,7 +7,7 @@ import threading
 import time
 from types import SimpleNamespace
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock,patch
 
 from classic_crypto import PacketCipher
 from classic_wire import ProtocolError
@@ -107,7 +107,7 @@ class SharedIO119Tests(unittest.TestCase):
   with self.assertRaises(ConnectionError):p.receive(time.monotonic()+1)
  def test_outgoing_overflow_fails_entire_stream_instead_of_skipping_cipher_frame(self):
   c,s=self.client();p=self.pump(c)
-  with c.wire.send_lock:
+  with c.wire.send_lock,patch.object(p.transport,'flush'):
    with self.assertRaises(ConnectionError):
     for _ in range(6):c.wire.send(6,b'x'*65000)
   self.wait(lambda:p.transport.closed.is_set());self.assertIsNotNone(p.error)

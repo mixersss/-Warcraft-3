@@ -1,0 +1,32 @@
+{
+  "artifact": "Piratia-Alpha122-Complete.zip",
+  "sha256": "49e539ad8e54f1f5d969f003c82266e25210f368a502980b02f1d6d345d4d8b3",
+  "zip_crc_passed": true,
+  "runtime_files_matching_source": 123,
+  "prior_runtime_files_unchanged": 118,
+  "server_payload_files_unchanged": 113,
+  "asset_files_unchanged": 65,
+  "private_data_included": false,
+  "all_600_saved_bots_preserved": true,
+  "quests_disabled": true,
+  "server_or_client_install_required": false,
+  "native_event_order_and_cooldowns_preserved": true,
+  "live_windows_validation": false,
+  "tests": {
+    "total": 1537,
+    "new_regressions": 16,
+    "seconds": 118.039,
+    "passed": true,
+    "600_real_ciphered_sockets_five_shared_readers_suspended": true,
+    "1200_inbound_events_and_600_outbound_commands": true,
+    "300_frames_with_concurrent_actor_and_group_reads": true,
+    "partial_frame_and_ping_order": true,
+    "full_queue_not_silently_discarded": true,
+    "read_lock_never_waits": true,
+    "nonblocking_mode_guard": true,
+    "native_world_applied_only_by_actor": true,
+    "action_deadline_rebase_once_to_actual_write": true,
+    "native_position_and_xp_clock_not_changed": true,
+    "legacy_delayed_queue_and_overflow_tests_retained_with_explicit_flush_suppression": true
+  }
+}

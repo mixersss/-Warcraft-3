@@ -151,7 +151,9 @@ class Wire:
     def write_frame(self,packet):
         sink=self.frame_sink
         if sink is not None:
-            return sink.enqueue(packet)
+            receipt=sink.enqueue(packet)
+            sink.flush()
+            return receipt
         self.sock.settimeout(10)
         try:self.sock.sendall(packet)
         except socket.timeout as exc:
