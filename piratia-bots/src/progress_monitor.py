@@ -104,8 +104,9 @@ class ProgressMonitor:
         started=policy.search_started
         deadline=policy.search_deadline
         travel=getattr(policy,'hunt_travel',None)
-        if travel and getattr(travel,'mine_approach',lambda:False)() and travel.approach_clock:
-            goal=policy.nav.nearest(travel.plan['position'],3)
+        approach=(getattr(travel,'plan',None) or {}).get('position') if travel else None
+        if travel and approach and getattr(travel,'mine_approach',lambda:False)() and travel.approach_clock:
+            goal=policy.nav.nearest(approach,3)
             started=travel.target_started
             deadline=travel.approach_clock[1]
         route_key=(w.map,tuple(goal)) if goal else None

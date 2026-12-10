@@ -14,17 +14,22 @@ import time
 MAX_SOCKETS=128
 MAX_OUT_BYTES=256*1024
 MAX_OUT_FRAMES=256
-WRITE_DEADLINE=2.0
+WRITE_DEADLINE=10.0 # Actual socket backpressure without progress, not queue age.
+CLOSE_DEADLINE=2.0
+REGISTER_TIMEOUT=10.0
 
 
 class Transport:
     def __init__(self,pump,group):
         self.pump=pump;self.wire=pump.client.wire;self.group=group
+        self.clock=time.monotonic
         self.out=deque();self.current=None;self.offset=0;self.queued_bytes=0
         self.previous_timeout=self.wire.sock.gettimeout();self.mask=selectors.EVENT_READ
-        self.closed=threading.Event();self.ready=threading.Event();self.closing=None
+        self.closed=threading.Event();self.ready=threading.Event();self.closing=None;self.registration_wait=0
         self.writes=0;self.bytes_written=0;self.peak_queued_bytes=0;self.maximum_write_delay=0
         self.unpublished=None;self.last_service=None;self.maximum_service_gap=0
+        self.write_blocked_since=None;self.write_would_block=0
+        self.scheduled_late_writes=0;self.failure_reason=None
 
     def enqueue(self,packet):
         # Called inside Wire.send_lock, including pings and keepalive frames.
@@ -33,7 +38,7 @@ class Transport:
         if self.queued_bytes+len(packet)>MAX_OUT_BYTES or len(self.out)>=MAX_OUT_FRAMES:
             self.pump.error=ConnectionError('Native outbound queue overflow; reconnect without losing cipher order')
             raise self.pump.error
-        self.out.append((time.monotonic(),bytes(packet)));self.queued_bytes+=len(packet)
+        self.out.append((self.clock(),bytes(packet)));self.queued_bytes+=len(packet)
         self.peak_queued_bytes=max(self.peak_queued_bytes,self.queued_bytes)
 
     def summary(self):
@@ -45,7 +50,11 @@ class Transport:
                 'maximum_service_gap_seconds':round(self.maximum_service_gap,6),
                 'unpublished_packets':int(self.unpublished is not None),
                 'read_paused_for_consumer':self.unpublished is not None,
+                'socket_write_would_block':self.write_would_block,
+                'scheduled_late_frame_writes':self.scheduled_late_writes,
+                'failure_reason':self.failure_reason,
                 'reader_thread_count':len(self.group.pool.groups),'world_updates_applied_here':False,
+                'registration_wait_seconds':round(self.registration_wait,6),
                 'registered':self.ready.is_set() and not self.closed.is_set()}
 
     def close(self):
@@ -69,6 +78,11 @@ class IOGroup:
         if t.closed.is_set():return
         if error is not None:
             t.pump.error=error
+            t.failure_reason=('socket_write_stalled' if 'socket write made no progress' in str(error)
+                              else 'inbound_queue_limit' if 'inbound' in str(error)
+                              else 'outbound_queue_limit' if 'outbound queue overflow' in str(error)
+                              else 'peer_closed' if 'Server closed connection' in str(error)
+                              else 'transport_error')
             # A partial/stateful frame cannot be skipped on a live stream.
             try:t.wire.sock.shutdown(socket.SHUT_RDWR)
             except OSError:pass
@@ -91,7 +105,7 @@ class IOGroup:
                     self.selector.register(t.wire.sock,selectors.EVENT_READ,t)
                     self.channels[id(t)]=t;t.ready.set()
                 except Exception as error:self.finish(t,error)
-            elif not t.closed.is_set() and t.closing is None:t.closing=time.monotonic()+WRITE_DEADLINE
+            elif not t.closed.is_set() and t.closing is None:t.closing=time.monotonic()+CLOSE_DEADLINE
 
     def write(self,t):
         # Never park all sockets behind one actor's send lock or slow peer.
@@ -102,14 +116,21 @@ class IOGroup:
                     if not t.out:return
                     t.current=t.out.popleft();t.offset=0
                 stamp,packet=t.current
-                if time.monotonic()-stamp>WRITE_DEADLINE:raise ConnectionError('Native write deadline exceeded')
                 try:sent=t.wire.sock.send(memoryview(packet)[t.offset:])
-                except (BlockingIOError,InterruptedError):return
+                except BlockingIOError:
+                    now=t.clock();t.write_would_block+=1
+                    if t.write_blocked_since is None:t.write_blocked_since=now
+                    if now-t.write_blocked_since>=WRITE_DEADLINE:raise ConnectionError('Native socket write made no progress')
+                    return
+                except InterruptedError:return
                 if not sent:raise ConnectionError('Native socket stopped accepting writes')
+                t.write_blocked_since=None
                 t.offset+=sent;t.bytes_written+=sent
                 if t.offset<len(packet):return
                 t.queued_bytes-=len(packet);t.writes+=1
-                t.maximum_write_delay=max(t.maximum_write_delay,time.monotonic()-stamp)
+                delay=t.clock()-stamp
+                t.maximum_write_delay=max(t.maximum_write_delay,delay)
+                if delay>2:t.scheduled_late_writes+=1
                 t.current=None;t.offset=0
         finally:t.wire.send_lock.release()
 
@@ -139,7 +160,8 @@ class IOGroup:
             try:t.wire.heartbeat()
             finally:t.wire.send_lock.release()
         oldest=t.current or (t.out[0] if t.out else None)
-        if oldest and now-oldest[0]>WRITE_DEADLINE:raise ConnectionError('Native outbound queue deadline exceeded')
+        if t.write_blocked_since is not None and now-t.write_blocked_since>=WRITE_DEADLINE:
+            raise ConnectionError('Native socket write made no progress')
         # Stop reading this socket while its consumer lock is busy. Keep the
         # already-decrypted packet and bounded Wire buffer; TCP backpressure
         # must replace unbounded buffering or a permanently readable busy loop.
@@ -190,9 +212,10 @@ class IOPool:
             if group is None:group=IOGroup(self);self.groups.append(group)
             group.reserved+=1
         t=Transport(pump,group);pump.transport=t;pump.thread=group.thread
-        pump.client.wire.frame_sink=t;group.control.put(('add',t))
-        if not t.ready.wait(3):
+        pump.client.wire.frame_sink=t;started=time.monotonic();group.control.put(('add',t))
+        if not t.ready.wait(REGISTER_TIMEOUT):
             t.close();raise ConnectionError('Native I/O registration timed out')
+        t.registration_wait=time.monotonic()-started
         if pump.error:raise pump.error
         return t
 

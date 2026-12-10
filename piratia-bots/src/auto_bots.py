@@ -22,7 +22,7 @@ from headless import Client, Report, ServerError
 from escape_plan import RecoveryResync
 
 ROOT = Path(__file__).resolve().parents[1]
-BOT_VERSION = 'AutoAccountsAlpha119'
+BOT_VERSION = 'AutoAccountsAlpha120'
 LOGIN_STAGGER_SECONDS = 1.0
 
 
@@ -188,6 +188,9 @@ def _run_bot_once(index, bot, port, seconds, stop, report_dir, mode='idle', navi
     finally:
         pump=getattr(client,'_network_pump',None) if client else None
         if pump is not None:pump.close()
+        failed_transport=getattr(pump,'transport',None)
+        failure_reason=getattr(failed_transport,'failure_reason',None)
+        if type(failure_reason) is str:report.result['network_transport_failure']=failure_reason
         if client and report.result.get('exit_reason')!='network_error':
             try:
                 client.logout()
@@ -223,7 +226,7 @@ def run_bot(index, bot, port, seconds, stop, report_dir, mode='idle', navigation
             return False
         if result.get('entered_world') and result.get('session_elapsed_seconds',0)>=120:attempt=0
         if attempt>=3 and seconds!=0:return False
-        history.append({k:result[k] for k in ('stage','exit_reason','error_type','server_error_code','session_elapsed_seconds','error_locations','network_errno','last_receive','last_send','connection_health','recent_events','gate_ping_answers','game_ping_answers') if k in result})
+        history.append({k:result[k] for k in ('stage','exit_reason','error_type','server_error_code','session_elapsed_seconds','error_locations','network_errno','network_transport_failure','last_receive','last_send','connection_health','recent_events','gate_ping_answers','game_ping_answers') if k in result})
         history[-1]['recovery_number']=recoveries+1
         history=history[-20:]
         delay=(120+index%30) if result.get('server_error_code')==1104 else ((5,15,30)[attempt]+index%5 if attempt<3 else 120+index%15)

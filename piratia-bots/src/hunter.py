@@ -2325,7 +2325,8 @@ def hunt(client, seconds, stop, report, navigation, tell=print, bot_name='', cha
                      adventure_mode,role_store,fleet,bot_index,tactic,pump,mark)
     finally:
         if boot['phase']!='ready':mark('initialization_interrupted')
-        if pump:pump.close()
+        if pump:
+            pump.close();report.result['network_pump']=pump.summary()
 
 
 def _hunt(client, seconds, stop, report, navigation, tell, bot_name, chat_budget,
@@ -2838,9 +2839,10 @@ def _hunt(client, seconds, stop, report, navigation, tell, bot_name, chat_budget
         while time.monotonic() < deadline and not stop.is_set():
             try:
                 source=network_pump or client.wire
-                poll_deadline=min(deadline,time.monotonic()+.5)
-                if next_think:poll_deadline=min(poll_deadline,next_think)
-                if decision_wake.pending:poll_deadline=min(poll_deadline,decision_wake.next_wake)
+                delivering=bool(network_pump and network_pump.delivery_pending())
+                poll_deadline=min(deadline,time.monotonic()+(.05 if delivering else .5))
+                if next_think and not delivering:poll_deadline=min(poll_deadline,next_think)
+                if decision_wake.pending and not delivering:poll_deadline=min(poll_deadline,decision_wake.next_wake)
                 release=policy.acknowledged_attack_release()
                 if release is not None and release>time.monotonic():
                     poll_deadline=min(poll_deadline,release)
@@ -2867,14 +2869,17 @@ def _hunt(client, seconds, stop, report, navigation, tell, bot_name, chat_budget
             if network_pump and network_pump.backlogged(now):
                 network_pump.catchup_skips+=1
                 continue # Apply authoritative packets before deciding from stale state.
+            delivering=bool(network_pump and network_pump.delivery_pending())
+            if delivering:
+                think_stats['outbound_decisions_deferred']=think_stats.get('outbound_decisions_deferred',0)+1
             combat_wake=False
             signals=(world.combat_revision,world.stop_revision)
             release=policy.acknowledged_attack_release()
-            if signals!=combat_seen or release is not None and now>=release:
+            if not delivering and (signals!=combat_seen or release is not None and now>=release):
                 combat_seen=signals
                 combat_wake=policy.wake_for_combat(now)
-            own_wake=decision_wake.observe(world,now)
-            if combat_wake or own_wake or now>=next_think:
+            own_wake=decision_wake.observe(world,now) if not delivering else False
+            if not delivering and (combat_wake or own_wake or now>=next_think):
                 think_started=now
                 if last_think_started is None:
                     think_stats['first_decision_after_world_seconds']=now-initialization_started
@@ -2951,6 +2956,9 @@ def _hunt(client, seconds, stop, report, navigation, tell, bot_name, chat_budget
     finally:
         if network_pump:
             network_pump.close();report.result['network_pump']=network_pump.summary()
+        if 'think_stats' in locals():
+            report.result['decision_loop']=dict(think_stats)
+            report.result['decision_loop']['policy_phases']=policy.decision_work.summary() if hasattr(policy,'decision_work') else {}
         policy.learning.save(time.monotonic(),force=True)
         if policy.market and policy.market.catalog.prices:policy.market.catalog.prices.save(force=True)
         report.result['hunt'] = policy.summary()

@@ -46,7 +46,8 @@ class HuntTravel:
  def busy(self):return bool(self.context or self.pending)
  def mine_approach(self):
   plan=self.plan
-  return bool(plan and not self.purchase_goals() and (plan.get('onward_hunt') or
+  return bool(plan and plan.get('kind')!='ticket' and plan.get('position')
+              and not self.purchase_goals() and (plan.get('onward_hunt') or
               (plan['kind']=='event' and plan['to_map']=='eastgoaf' and 'Mine' in plan.get('name','')
                and not plan.get('mine_exit'))))
  def count(self,identity):return sum(i.count for i in self.world.bag.values() if i.identity==identity and i.valid)

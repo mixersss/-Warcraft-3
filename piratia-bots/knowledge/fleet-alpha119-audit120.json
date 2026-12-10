@@ -1,0 +1,143 @@
+{
+  "source": "600 owner-provided Alpha119 reports; all123 runtime files matched published119",
+  "raw_owner_reports_or_accounts_published": false,
+  "population_snapshot": {
+    "requested": 600,
+    "connected": 116,
+    "peak_connected": 204
+  },
+  "reconnect_attempts": {
+    "count": 600,
+    "median": 115.0,
+    "p90": 124,
+    "max": 128,
+    "sum": 67825
+  },
+  "latest_attempt_progress_not_total_run_progress": {
+    "positive_gross": 26,
+    "positive_net": 26,
+    "negative_net": 2,
+    "level_gained": 3,
+    "level_lost": 0,
+    "no_xp_600": 0,
+    "no_xp_1800": 0,
+    "native_revive_requests": 2,
+    "empty_selected_models": 41,
+    "no_attack_requests": 484,
+    "pet_owned": 502,
+    "pet_full_growth_no_fruit": 76,
+    "pet_urgent_hunger": 13,
+    "stall_active": 0
+  },
+  "latest_attempt_metrics": {
+    "hunt.hunting_learning.session_seconds": {
+      "count": 580,
+      "median": 17.479,
+      "p90": 62.705,
+      "max": 182.975,
+      "sum": 15008.938
+    },
+    "hunt.hunting_learning.seconds_without_xp": {
+      "count": 580,
+      "median": 16.619,
+      "p90": 61.254,
+      "max": 182.975,
+      "sum": 14095.192
+    },
+    "hunt.hunting_learning.session_xp_gained": {
+      "count": 580,
+      "median": 0.0,
+      "p90": 0,
+      "max": 1167314,
+      "sum": 3020350
+    },
+    "hunt.hunting_learning.session_xp_lost": {
+      "count": 580,
+      "median": 0.0,
+      "p90": 0,
+      "max": 27936,
+      "sum": 43983
+    },
+    "hunt.hunting_learning.session_xp_net": {
+      "count": 580,
+      "median": 0.0,
+      "p90": 0,
+      "max": 1167314,
+      "sum": 2976367
+    },
+    "decision_loop.maximum_decision_gap_seconds": {
+      "count": 332,
+      "median": 1.59,
+      "p90": 1.919,
+      "max": 2.328,
+      "sum": 523.104
+    },
+    "decision_loop.policy_max_seconds": {
+      "count": 580,
+      "median": 0.007,
+      "p90": 0.054,
+      "max": 1.142,
+      "sum": 19.049
+    },
+    "decision_loop.snapshot_wall_seconds": {
+      "count": 332,
+      "median": 0.006,
+      "p90": 0.017,
+      "max": 0.09,
+      "sum": 3.115
+    },
+    "network_pump.maximum_event_age_seconds": {
+      "count": 580,
+      "median": 0.151,
+      "p90": 0.703,
+      "max": 2.34,
+      "sum": 175.828
+    },
+    "network_pump.oldest_queued_event_age_seconds": {
+      "count": 580,
+      "median": 0.0,
+      "p90": 0,
+      "max": 0.014,
+      "sum": 0.014
+    }
+  },
+  "current_failure_locations119": {
+    "queued_age_write_check": 329,
+    "queued_age_maintain_check": 134,
+    "registration_timeout": 5,
+    "missing_ticket_position_KeyError": 1,
+    "server_enter_map_code4": 15
+  },
+  "replay_of_published119_versus_fix": {
+    "published119": {
+      "healthy_connection_closed_after_queue_age_2s": true,
+      "error": "Native outbound queue deadline exceeded"
+    },
+    "corrected120": {
+      "healthy_connection_closed_after_queue_age_2s": false,
+      "error": null,
+      "queued_action_delivered_after_delay": true
+    },
+    "actual_game_server_or_owner_accounts_used": false
+  },
+  "server_enter_map_code4": {
+    "sdk_name": "ERR_MC_NOTARRIVE",
+    "actual_map_names_available_in_input": false,
+    "requires_current_server_routing_logs": true,
+    "claimed_fixed": false
+  },
+  "changes": {
+    "queue_age_alone_disconnects": false,
+    "write_stall_clock_requires_actual_would_block": true,
+    "successful_write_resets_stall_clock": true,
+    "real_write_stall_seconds": 10,
+    "registration_wait_seconds": 10,
+    "ai_decisions_pause_while_frames_are_unwritten": true,
+    "world_updates_continue_during_delivery": true,
+    "ticket_does_not_require_physical_approach_position": true,
+    "runtime_limit": 600,
+    "native_xp_or_items_fabricated": false,
+    "server_client_tables_prices_rates_changed": false
+  },
+  "live120_continuous_sessions_or_xp_validation": false
+}

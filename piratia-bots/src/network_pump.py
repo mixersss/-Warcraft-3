@@ -82,6 +82,9 @@ class NetworkPump:
             except OSError:pass
             self.thread.join(.3)
         self.client.wire.background_reader_active=False
+    def delivery_pending(self):
+        t=self.transport
+        return bool(t and not t.closed.is_set() and t.queued_bytes>0)
     def backlogged(self,now=None):
         now=time.monotonic() if now is None else now
         with self.queue.mutex:

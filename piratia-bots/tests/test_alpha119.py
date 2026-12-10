@@ -193,10 +193,11 @@ class PartialWrite119Tests(unittest.TestCase):
   t.wire.send_lock.acquire()
   try:pool.submit(IOGroup.write,None,t).result(timeout=1);self.assertEqual(len(t.out),1)
   finally:t.wire.send_lock.release();pool.shutdown(wait=True)
- def test_expired_frame_fails_before_emitting_any_partial_bytes(self):
-  send=Mock(return_value=4);t=self.transport(send);t.out.append((time.monotonic()-WRITE_DEADLINE-1,frame(17)))
-  with self.assertRaises(ConnectionError):IOGroup.write(None,t)
-  send.assert_not_called()
+ def test_old_queued_frame_is_written_if_socket_is_writable(self):
+  send=Mock(return_value=4);t=self.transport(send);packet=frame(17)
+  t.out.append((time.monotonic()-WRITE_DEADLINE-1,packet));t.queued_bytes=len(packet)
+  IOGroup.write(None,t);send.assert_called_once();self.assertEqual(t.writes,1)
+  self.assertEqual(t.queued_bytes,0)
  def test_zero_byte_write_is_a_broken_stream(self):
   t=self.transport(lambda packet:0);t.enqueue(frame(17))
   with self.assertRaises(ConnectionError):IOGroup.write(None,t)

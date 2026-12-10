@@ -72,6 +72,9 @@ class Wire:
         self.last_receive_at=self.last_send
         self.send_lock=threading.RLock();self.background_reader_active=False
         self.frame_sink=None
+        if getattr(sock,'family',None) in (socket.AF_INET,socket.AF_INET6):
+            try:sock.setsockopt(socket.IPPROTO_TCP,socket.TCP_NODELAY,1)
+            except OSError:pass
 
     def frame(self, deadline):
         while True:
