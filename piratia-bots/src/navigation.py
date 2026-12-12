@@ -1,5 +1,6 @@
 """Bounded A* over numerical ground grids derived from owner map resources."""
 import base64
+from actor_scheduler import ActorLocal
 import heapq
 import threading
 import time
@@ -19,7 +20,7 @@ from pathlib import Path
 class Navigation:
     def __init__(self, path):
         data = json.loads(Path(path).read_text(encoding='utf-8'))
-        self.local = threading.local()
+        self.local = ActorLocal()
         self.map = data.get('map','garner')
         self.geometry_revision=data.get('geometry_revision','legacy-blk')
         self.connected_bits=(zlib.decompress(base64.b64decode(data['connected_ground_zlib']))
@@ -111,7 +112,7 @@ class Navigation:
         """
         x,y=cell
         if not (0<=x<self.width and 0<=y<self.height and self.cells[y*self.width+x]==1):return False
-        if not hasattr(self,'local'):self.local=threading.local()
+        if not hasattr(self,'local'):self.local=ActorLocal()
         local=self.local
         self.expire_obstacles(now)
         rows=getattr(local,'obstacles',{});rows[cell]=now+seconds
@@ -242,7 +243,7 @@ class Navigation:
 
     def segment(self,start,end):
         """Native routes contain turns, not every A* grid cell (maximum 32)."""
-        if not hasattr(self,'local'):self.local=threading.local()
+        if not hasattr(self,'local'):self.local=ActorLocal()
         self.local.route_estimate=None
         if self.cell(start)!=self.cell(end):
             endpoint=self.position(self.cell(end))
@@ -317,7 +318,7 @@ class Navigation:
         return result
 
     def enable_incremental(self):
-        self.incremental=True;self.local=threading.local()
+        self.incremental=True;self.local=ActorLocal()
         self.completed=OrderedDict();self.corridors=OrderedDict();self.cache_lock=threading.Lock()
 
     def begin_turn(self,expansions=512):

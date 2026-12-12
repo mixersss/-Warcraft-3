@@ -39,18 +39,19 @@ class Transport:
         self.scheduled_late_writes=0;self.failure_reason=None
         self.receipts=deque();self.maximum_decode_seconds=0;self.decode_yields=0
         self.read_lock=threading.Lock();self.direct_flushes=0;self.fallback_reads=0
+        self.local_ready=False;self.attached_at=time.monotonic()
 
     def flush(self):
         # Wire owns the per-connection RLock here. Never wait for the shared
         # selector to send an already-encrypted command to a writable socket.
-        if not self.ready.is_set() or self.closed.is_set():return
+        if not (self.local_ready or self.ready.is_set()) or self.closed.is_set():return
         try:self.group.write(self);self.direct_flushes+=1
         except Exception as error:
             self.pump.error=error
             raise
 
     def service_if_late(self,now):
-        if self.closed.is_set() or not self.ready.is_set() or self.pump.stopping.is_set():return False
+        if self.closed.is_set() or not (self.local_ready or self.ready.is_set()) or self.pump.stopping.is_set():return False
         if self.last_service is not None and now-self.last_service<READER_FALLBACK_AFTER:return False
         self.fallback_reads+=1
         try:
@@ -94,6 +95,7 @@ class Transport:
                 'failure_reason':self.failure_reason,
                 'reader_thread_count':len(self.group.pool.groups),'world_updates_applied_here':False,
                 'registration_wait_seconds':round(self.registration_wait,6),
+                'actor_io_ready':self.local_ready and not self.closed.is_set(),
                 'registered':self.ready.is_set() and not self.closed.is_set()}
 
     def close(self):
@@ -124,6 +126,7 @@ class IOGroup:
         finally:t.wire.send_lock.release();t.read_lock.release()
 
     def finish_locked(self,t,error=None):
+        if t.closed.is_set():return
         if error is not None:
             t.pump.error=error
             t.failure_reason=('socket_write_stalled' if 'socket write made no progress' in str(error)
@@ -140,19 +143,32 @@ class IOGroup:
         t.wire.frame_sink=None;t.wire.background_reader_active=False
         try:t.wire.sock.settimeout(t.previous_timeout)
         except OSError:pass
-        with self.pool.lock:self.reserved-=1
+        # A reader must not wait behind another connection's pool allocation.
+        self.pool.releases.put(self)
         t.closed.set();t.ready.set()
 
     def commands(self):
-        while True:
+        for _ in range(256):
             try:kind,t=self.control.get_nowait()
             except queue.Empty:return
             if kind=='add':
                 try:
+                    if t.closed.is_set():continue
+                    if t.pump.stopping.is_set():self.finish(t);continue
                     t.wire.sock.setblocking(False)
+                    try:old=self.selector.get_key(t.wire.sock).data
+                    except KeyError:old=None
+                    if old is not None and old is not t:
+                        if old.closed.is_set():
+                            self.selector.unregister(t.wire.sock);self.channels.pop(id(old),None)
+                        elif old.wire.sock.fileno()<0 or old.pump.stopping.is_set():
+                            self.finish(old)
+                            if not old.closed.is_set():self.control.put(('add',t));continue
+                        else:raise ConnectionError('Native socket already belongs to a live transport')
                     self.selector.register(t.wire.sock,selectors.EVENT_READ,t)
-                    self.channels[id(t)]=t;t.ready.set()
+                    self.channels[id(t)]=t;t.registration_wait=time.monotonic()-t.attached_at;t.ready.set()
                 except Exception as error:self.finish(t,error)
+            elif kind=='discard':self.finish(t,t.pump.error)
             elif not t.closed.is_set() and t.closing is None:t.closing=time.monotonic()+CLOSE_DEADLINE
 
     def write(self,t):
@@ -311,17 +327,24 @@ class IOGroup:
 
 
 class IOPool:
-    def __init__(self):self.lock=threading.Lock();self.groups=[]
+    def __init__(self):self.lock=threading.Lock();self.groups=[];self.releases=queue.SimpleQueue()
     def attach(self,pump):
         with self.lock:
+            while True:
+                try:released=self.releases.get_nowait()
+                except queue.Empty:break
+                released.reserved-=1
             group=next((g for g in self.groups if g.reserved<MAX_SOCKETS),None)
             if group is None:group=IOGroup(self);self.groups.append(group)
             group.reserved+=1
         t=Transport(pump,group);pump.transport=t;pump.thread=group.thread
-        pump.client.wire.frame_sink=t;started=time.monotonic();group.control.put(('add',t))
-        if not t.ready.wait(REGISTER_TIMEOUT):
-            t.close();raise ConnectionError('Native I/O registration timed out')
-        t.registration_wait=time.monotonic()-started
+        # Native actor I/O is usable before the optional shared selector catches
+        # up. A delayed registration must not abort an already-entered client.
+        try:t.wire.sock.setblocking(False)
+        except Exception as error:
+            pump.error=error;group.control.put(('discard',t));raise
+        t.local_ready=True;pump.client.wire.frame_sink=t
+        group.control.put(('add',t))
         if pump.error:raise pump.error
         return t
 

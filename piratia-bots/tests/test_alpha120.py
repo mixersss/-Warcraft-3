@@ -73,7 +73,9 @@ class TCP120Tests(unittest.TestCase):
   r=Report();c=Client(a,r);c.wire.header_size=2;b.settimeout(4)
   self.addCleanup(a.close);self.addCleanup(b.close);return c,b
  def pump(self,c):
-  p=start_pump(c);self.addCleanup(p.close);return p
+  p=start_pump(c);self.addCleanup(p.close)
+  self.wait(lambda:p.transport.ready.is_set())
+  return p
  def wait(self,condition):
   deadline=time.monotonic()+4
   while not condition():
@@ -117,8 +119,9 @@ class TCP120Tests(unittest.TestCase):
   try:
    with patch.object(IOGroup,'commands',busy):
     result=workers.submit(pool.attach,p);self.assertTrue(entered.wait(2))
-    time.sleep(3.2);self.assertFalse(result.done());release.set()
-    t=result.result(timeout=3);self.assertTrue(t.ready.is_set());self.assertIsNone(p.error)
+    t=result.result(timeout=1);self.assertFalse(t.ready.is_set());self.assertTrue(t.local_ready)
+    c.wire.send(6,b'before-selector');self.assertEqual(test_alpha119.read_exact(s,19),test_alpha119.frame(6,b'before-selector'))
+    time.sleep(3.2);release.set();self.wait(lambda:t.ready.is_set());self.assertIsNone(p.error)
     self.assertGreater(t.registration_wait,3)
    c.wire.send(6,b'owned');size=int.from_bytes(test_alpha119.read_exact(s,2),'big')
    while size==2:size=int.from_bytes(test_alpha119.read_exact(s,2),'big')

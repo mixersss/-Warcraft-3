@@ -2377,6 +2377,28 @@ def hunt(client, seconds, stop, report, navigation, tell=print, bot_name='', cha
 
 def _hunt(client, seconds, stop, report, navigation, tell, bot_name, chat_budget,
           adventure_mode, role_store, fleet, bot_index, tactic, network_pump, bootstrap_phase):
+    steps=_hunt_steps(client,seconds,stop,report,navigation,tell,bot_name,chat_budget,
+                      adventure_mode,role_store,fleet,bot_index,tactic,network_pump,bootstrap_phase)
+    from network_pump import NetworkPump
+    if isinstance(network_pump,NetworkPump) and network_pump.transport is not None:
+        from actor_scheduler import execute
+        return execute(steps,network_pump,stop,report)
+    # Non-native fixtures and standalone clients keep the synchronous driver.
+    source=network_pump or client.wire
+    try:deadline=next(steps)
+    except StopIteration as result:return result.value
+    while True:
+        try:packet=source.receive(deadline)
+        except BaseException as exc:
+            try:deadline=steps.throw(exc)
+            except StopIteration as result:return result.value
+        else:
+            try:deadline=steps.send(packet)
+            except StopIteration as result:return result.value
+
+
+def _hunt_steps(client, seconds, stop, report, navigation, tell, bot_name, chat_budget,
+                adventure_mode, role_store, fleet, bot_index, tactic, network_pump, bootstrap_phase):
     initialization_started=time.monotonic()
     report.stage('reading_world')
     from equipment import ItemCatalog,Equipment
@@ -2892,7 +2914,7 @@ def _hunt(client, seconds, stop, report, navigation, tell, bot_name, chat_budget
                 release=policy.acknowledged_attack_release()
                 if release is not None and release>time.monotonic():
                     poll_deadline=min(poll_deadline,release)
-                command,payload=source.receive(poll_deadline)
+                command,payload=yield poll_deadline
                 # Drain a bounded burst before expensive decisions; preserve ordering.
                 drain_started=time.thread_time()
                 drain_wall_started=time.monotonic();drained=1
@@ -2908,13 +2930,14 @@ def _hunt(client, seconds, stop, report, navigation, tell, bot_name, chat_budget
                 think_stats['network_drain_cpu_seconds']=think_stats.get('network_drain_cpu_seconds',0)+time.thread_time()-drain_started
             except TimeoutError:
                 pass
+            if stop.is_set():break
             now=time.monotonic()
             if (not network_pump or network_pump.queue.empty()) and connection_watchdog.expired(now,client.wire,sum(policy.sent_action_counts.values())):
                 report.result['connection_watchdog']=connection_watchdog.summary()
                 raise ConnectionError(connection_watchdog.reason)
             if network_pump and network_pump.backlogged(now):
                 network_pump.catchup_skips+=1
-                continue # Apply authoritative packets before deciding from stale state.
+                continue # Next loop yields before the next bounded native burst.
             delivering=bool(network_pump and network_pump.delivery_pending())
             if delivering:
                 think_stats['outbound_decisions_deferred']=think_stats.get('outbound_decisions_deferred',0)+1

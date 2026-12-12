@@ -1,0 +1,45 @@
+{
+  "monster_definitions": 608,
+  "ground_monster_definitions": 465,
+  "marine_monsters_excluded": 143,
+  "ground_types_with_qualified_source_locations": 320,
+  "ground_types_without_qualified_location": 145,
+  "known_spawn_maps": 24,
+  "gear_definitions": 1673,
+  "source_locations_are_not_live_targets": true,
+  "unknown_or_conditional_locations_are_not_invented": true,
+  "coverage_by_monster_level": {
+    "1-19": {
+      "known_ground": 80,
+      "qualified_source_location": 56
+    },
+    "20-39": {
+      "known_ground": 83,
+      "qualified_source_location": 75
+    },
+    "40-49": {
+      "known_ground": 45,
+      "qualified_source_location": 33
+    },
+    "50-59": {
+      "known_ground": 46,
+      "qualified_source_location": 33
+    },
+    "60-69": {
+      "known_ground": 50,
+      "qualified_source_location": 41
+    },
+    "70-79": {
+      "known_ground": 67,
+      "qualified_source_location": 41
+    },
+    "80-99": {
+      "known_ground": 46,
+      "qualified_source_location": 21
+    },
+    "100-300": {
+      "known_ground": 28,
+      "qualified_source_location": 15
+    }
+  }
+}

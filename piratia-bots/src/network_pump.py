@@ -11,7 +11,7 @@ class NetworkPump:
         self.lock=threading.Lock();self.bytes=0;self.peak_bytes=0;self.frames=0;self.pings=0
         self.error=None;self.stopping=threading.Event();self.thread=None;self.max_age=0
         self.catchup_skips=0
-        self.transport=None
+        self.transport=None;self.actor_wake=None;self.actor_status=None
     def start(self):
         self.client.wire.background_reader_active=True
         from classic_wire import Wire
@@ -38,12 +38,15 @@ class NetworkPump:
                 try:
                     if self.bytes+len(payload)>self.max_bytes:raise ConnectionError('Native inbound byte limit exceeded')
                     if q.maxsize and q._qsize()>=q.maxsize:raise ConnectionError('Native inbound packet limit exceeded')
+                    was_empty=q._qsize()==0
                     self.bytes+=len(payload);self.peak_bytes=max(self.peak_bytes,self.bytes)
                     q._put((command,payload,time.monotonic() if received_at is None else received_at))
                     q.unfinished_tasks+=1;q.not_empty.notify()
                 finally:self.lock.release()
             finally:q.mutex.release()
-            self.frames+=1;return True
+            self.frames+=1
+            if was_empty and self.actor_wake:self.actor_wake()
+            return True
         if not self.lock.acquire(blocking=not nonblocking):return False
         try:
             if self.bytes+len(payload)>self.max_bytes:raise ConnectionError('Очередь сетевых событий переполнена; повторный вход для синхронизации')
@@ -51,7 +54,9 @@ class NetworkPump:
         finally:self.lock.release()
         try:self.queue.put_nowait((command,payload,time.monotonic() if received_at is None else received_at))
         except queue.Full:raise ConnectionError('Слишком много необработанных сетевых событий; повторная синхронизация')
-        self.frames+=1;return True
+        self.frames+=1
+        if self.actor_wake:self.actor_wake()
+        return True
     def run(self):
         try:
             while not self.stopping.is_set():
@@ -102,7 +107,7 @@ class NetworkPump:
         now=time.monotonic()
         with self.queue.mutex:
             oldest=self.queue.queue[0][2] if self.queue.queue else now
-        return {'enabled':True,'transport':self.transport.summary() if self.transport else {'mode':'dedicated_reader'},'catchup_decisions_skipped':self.catchup_skips,'received_frames':self.frames,'ping_answers':self.pings,'queued_events':self.queue.qsize(),
+        return {'enabled':True,'actor_scheduler':self.actor_status() if self.actor_status else None,'transport':self.transport.summary() if self.transport else {'mode':'dedicated_reader'},'catchup_decisions_skipped':self.catchup_skips,'received_frames':self.frames,'ping_answers':self.pings,'queued_events':self.queue.qsize(),
                 'queued_bytes':self.bytes,'peak_queued_bytes':self.peak_bytes,'maximum_event_age_seconds':round(self.max_age,3),
                 'oldest_queued_event_age_seconds':round(max(0,now-oldest),3),
                 'error_type':type(self.error).__name__ if self.error else None,'world_modified_only_by_ai_thread':True}
