@@ -43,6 +43,7 @@ class Town:
         self.progression_visit=False
         self.local_maintenance=None;self.next_maintenance=0
         self.trip_purchase=False
+        self.hunt_local_only=False
         from service_budget import ServiceBudget
         self.service_budget=ServiceBudget()
         self.optional_purchase=False
@@ -360,6 +361,8 @@ class Town:
         self.next_supply_check=now+60
         w=self.world;own=w.own;cash=own.values.get(8,0);free=(w.bag_capacity or 0)-len(w.bag)
         if not w.bag_ready or w.bag_disabled or free<2:return None
+        attack_blocked=self.combat_supply_required()
+        healing=self.healing_supply_goal()
         food=sum(i.count for i in w.bag.values() if i.identity==1847)
         # Missing apples must not prohibit discovery of the only usable staff
         # in another city. Without that staff a caster cannot earn more food.
@@ -374,14 +377,17 @@ class Town:
         required=self.required_purchases() if not self.optional_allowed(now) else None
         trip_items={i for i,n,r in self.hunt_travel.purchase_goals()} if self.hunt_travel and self.hunt_travel.plan else set()
         repeated={}
+        if healing:repeated[healing[0]]=min(20,healing[1])
         for feature in (self.crafting,self.xp_boosters,self.hunt_travel):
             if feature:
                 for identity,count,_ in feature.purchase_goals():
                     if count>0:repeated[identity]=min(20,count)
         for map_name in ('garner','magicsea','darkblue'):
+            if self.hunt_local_only and map_name!=w.map:continue
             fee=0;approach=0
             if map_name!=w.map:
                 edges=[(n,e) for n in (portals or {}).get('nodes',[]) if n['map']==w.map
+                       and self.supplier_on_current_land(policy,n['position'],now)
                        for e in n['routes'] if e['map']==map_name]
                 if not edges:continue
                 node,edge=min(edges,key=lambda ne:math.dist(own.position,ne[0]['position']))
@@ -394,6 +400,8 @@ class Town:
             combat_items=set(self.combat_items)
             for shop in self.npcs.shops(map_name):
                 if self.failed_suppliers.get(self.supplier_key(shop),0)>now:continue
+                if self.hunt_local_only and math.dist(own.position,shop['position'])>4500:continue
+                if map_name==w.map and not self.supplier_on_current_land(policy,shop['position'],now):continue
                 for identity in shop['offers']:
                     if required is not None and identity not in required:continue
                     if identity in owned and identity not in combat_items and identity not in repeated:continue
@@ -430,8 +438,17 @@ class Town:
                     job=own.values.get(4)
                     caster_blocked=(job in (5,13,14) and (not w.skills.get(99,{}).get('level') or self.gear.types.get(own.equipment.get(9))!=9)
                                     or self.urgent_coral())
-                    if caster_blocked and identity in combat_items:priority=-2
+                    if (caster_blocked or attack_blocked) and identity in combat_items:priority=-2
                     if identity in trip_items:priority=-1
+                    # Do not let cheap generic ticket stock outrank the paid
+                    # development goal that brought this actor to the shops.
+                    # Native survival/coral and explicit journey supplies retain
+                    # priority; an ordinary future return ticket is lower.
+                    if identity==self.development.item():priority=min(priority,-1)
+                    if identity==self.emergency_ticket and identity not in trip_items:priority=max(priority,1)
+                    if (identity==2312 and self.petcare and getattr(self.petcare,'urgent_hunger',lambda:False)()
+                            or healing and identity==healing[0] and
+                            (own.values.get(1,0)<own.values.get(31,1)*.85 or getattr(policy,'mana_resting',False))):priority=-3
                     travel=approach+math.dist(arrival,shop['position'])
                     score=gain/max(1,price)/(1+travel/12000)
                     options.append(((priority,-score,travel,price,shop['key'],identity),
@@ -440,6 +457,19 @@ class Town:
         self.critical_items() # Remote shop scans must not overwrite current-map essentials.
         if not options:return None
         self.knowledge_plans+=1;return min(options,key=lambda row:row[0])[1]
+
+    def supplier_on_current_land(self,policy,point,now):
+        nav=getattr(policy,'nav',None);component=getattr(nav,'land_component',None)
+        nearest=getattr(nav,'nearest',None)
+        if not component or not nearest:return True
+        own=component(policy.position(now))
+        if not own:return False
+        # Match the actual NPC approach radius. A visible/source NPC may stand
+        # on a blocked center tile; any checked nearby approach on our land is OK.
+        for dx,dy in ((-150,0),(150,0),(0,-150),(0,150),(-100,-100),(100,-100),(-100,100),(100,100),(0,0)):
+            goal=nearest((point[0]+dx,point[1]+dy),1)
+            if goal and math.dist(goal,point)<=220 and component(goal)==own:return True
+        return False
 
     def nearby_fairy_fruit(self,policy,now):
         fruit=getattr(self.petcare,'ripe_fruit',lambda:None)()
@@ -656,6 +686,11 @@ class Town:
             self.next_shop=min(self.next_shop,now);self.next_supply_check=min(self.next_supply_check,now)
         self.ticket_goal_signature=goals
         if now<self.next_shop:return False
+        committed=self.supply_plan['shop'] if self.supply_plan else self.target_shop
+        if (self.hunt_local_only and committed and
+                (self.supply_plan and self.supply_plan['map']!=w.map
+                 or math.dist(policy.position(now),committed['position'])>4500)):
+            self.finish(now,0);return False
         if self.supply_plan and now-self.supply_plan['started']>300:self.finish(now,180);return False
         if not self.supply_plan and not self.wanted and not medical and not (self.local_fruit_item or self.local_boost_item):
             self.supply_plan=self.plan_supplies(now,policy)
@@ -677,7 +712,9 @@ class Town:
             self.wanted=self.choose_want()
             if not self.wanted:self.next_shop=now+120;return False
             shops=[s for s in self.life.services['shops'].get(w.map,[]) if self.wanted[0] in s['offers']
-                   and self.failed_suppliers.get(self.supplier_key(s),0)<=now]
+                   and self.failed_suppliers.get(self.supplier_key(s),0)<=now
+                   and (not self.hunt_local_only or math.dist(policy.position(now),s['position'])<=4500)
+                   and self.supplier_on_current_land(policy,s['position'],now)]
             if not shops:self.finish(now,300);return False
             self.target_shop=min(shops,key=lambda s:math.dist(policy.position(now),s['position']))
         self.trip_purchase=self.wanted[0] in trip_items

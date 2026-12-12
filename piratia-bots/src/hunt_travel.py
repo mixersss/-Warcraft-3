@@ -193,6 +193,18 @@ class HuntTravel:
    local_limit=12000 if free<=0 else 35000
    if not any(math.dist(policy.position(now),s['position'])<local_limit and self.same_land(policy,s['position']) for s in shops):return True
   town=getattr(policy,'town',None);supply=getattr(town,'supply_plan',None)
+  # Filtering unreachable shops must lead to a real return trip, rather than
+  # stranding an actor on an island with no source-backed food supplier.
+  if town and hasattr(town,'supplier_on_current_land'):
+   urgent=[]
+   heal=town.healing_supply_goal()
+   if heal and (w.own.values.get(1,0)<w.own.values.get(31,1)*.85 or getattr(policy,'mana_resting',False)):
+    urgent.append(heal[0])
+   pet=getattr(policy,'petcare',None)
+   if pet and pet.needs_food_visit():urgent.append(2312)
+   for identity in urgent:
+    shops=self.life.services.get('shops',{}).get(w.map,[])
+    if not any(identity in shop['offers'] and town.supplier_on_current_land(policy,shop['position'],now) for shop in shops):return True
   if supply and not getattr(policy,'supply_funding_goal',0) and (not settling or town.combat_supply_required()):
    if supply['item'] not in {i for i,_,_ in self.purchase_goals()} and (supply['map']!=w.map or not self.same_land(policy,supply['shop']['position'])):return True
   if settling:return False

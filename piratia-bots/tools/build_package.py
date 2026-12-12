@@ -5,8 +5,8 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT.parent / 'releases' / 'piratia' / 'auto-bots-123'
-NAME = 'Piratia-Auto-Bots-Alpha123'
+OUT = ROOT.parent / 'releases' / 'piratia' / 'auto-bots-124'
+NAME = 'Piratia-Auto-Bots-Alpha124'
 
 
 def main():
@@ -38,6 +38,7 @@ def main():
     sources += [ROOT/'knowledge/ALPHA121.md',ROOT/'knowledge/fleet-alpha120-audit121.json']
     sources += [ROOT/'knowledge/ALPHA122.md',ROOT/'knowledge/fleet-alpha121-audit122.json']
     sources += [ROOT/'knowledge/ALPHA123.md',ROOT/'knowledge/LEVELING-ANALYSIS123.md',ROOT/'knowledge/fleet-alpha122-audit123.json',ROOT/'knowledge/mob-gear-coverage123.json']
+    sources += [ROOT/'knowledge/ALPHA124.md',ROOT/'knowledge/LEVELING-ANALYSIS124.md',ROOT/'knowledge/fleet-alpha123-audit124.json']
     sources += [ROOT/'knowledge/ALPHA119.md',ROOT/'knowledge/fleet-alpha118-audit119.json']
     sources += [ROOT/'knowledge/ALPHA118.md',ROOT/'knowledge/fleet-alpha117-audit118.json']
     sources += [ROOT/'knowledge/ALPHA100.md',ROOT/'knowledge/ALPHA101.md',ROOT/'knowledge/ALPHA102.md',ROOT/'knowledge/ALPHA103.md',ROOT/'knowledge/ALPHA104.md',ROOT/'knowledge/ALPHA105.md',ROOT/'knowledge/fleet-alpha104-audit105.json',ROOT/'knowledge/ALPHA106.md',ROOT/'knowledge/fleet-alpha105-audit106.json',ROOT/'knowledge/ALPHA107.md',ROOT/'knowledge/ALPHA108.md',ROOT/'knowledge/ALPHA109.md',ROOT/'knowledge/ALPHA110.md',ROOT/'knowledge/ALPHA111.md',ROOT/'knowledge/ALPHA112.md',ROOT/'knowledge/ALPHA113.md',ROOT/'knowledge/ALPHA114.md',ROOT/'knowledge/ALPHA115.md',ROOT/'knowledge/ALPHA116.md',ROOT/'knowledge/ALPHA117.md',ROOT/'knowledge/fleet-alpha116-audit117.json',ROOT/'knowledge/LEVELING-AUDIT115.md',ROOT/'knowledge/LEVELING-AUDIT115.json',ROOT/'knowledge/fleet-alpha114-audit115.json',ROOT/'knowledge/fleet-alpha112-audit113.json',ROOT/'knowledge/fleet-alpha110-audit111.json',ROOT/'knowledge/fleet-alpha109-audit110.json',ROOT/'knowledge/fleet-alpha108-audit109.json',ROOT/'knowledge/fleet-alpha107-audit108.json',ROOT/'knowledge/LOGIN-AUDIT01.md']
@@ -518,8 +519,9 @@ def main():
     manifest.update(alpha121={'bot_tests':1521,'new_regressions':20,'native_ray_point_coordinates':True,'cleric_confirmed_shield_states':[37,83],'early_paid_shield_prerequisites':True,'write_before_inbound_bursts':True,'decode_frame_quantum':8,'decode_wall_quantum_seconds':.001,'group_read_wall_quantum_seconds':.004,'portal_deadline_after_physical_write':True,'queued_transition_max_delivery_wait_seconds':30,'runtime_limit':600,'quests_remain_disabled':True,'server_patch_changed':False,'live_windows_verified':False},status='Alpha121: native ground-targeted Conch Ray, confirmed cleric shields, fair outbound service and delivery-aware portal/ticket deadlines.')
     manifest.update(alpha122={'bot_tests':1537,'new_regressions':16,'direct_nonblocking_command_flush':True,'actor_receive_fallback_after_seconds':.1,'single_reader_lock_per_connection':True,'600_connections_with_all_five_readers_paused_tested':True,'native_partial_frames_and_cipher_order_preserved':True,'action_deadlines_rebased_once_to_write_time':True,'native_position_and_xp_clock_unchanged':True,'runtime_limit':600,'quests_remain_disabled':True,'server_patch_changed':False,'live_windows_verified':False},status='Alpha122: actors send commands and service delayed native input independently of a paused shared reader; action clocks use actual delivery.')
     manifest.update(alpha123={'bot_tests':1554,'new_regressions':17,'actor_ai_workers':8,'all600_actor_states_preserved':True,'navigation_context_follows_actor':True,'one_world_mutator_per_actor':True,'selector_registration_does_not_gate_native_actor_io':True,'reader_cleanup_never_waits_pool_allocation_lock':True,'stale_closed_descriptor_reconciled_without_touching_live_owner':True,'runtime_limit':600,'quests_remain_disabled':True,'server_patch_changed':False,'live_windows_verified':False},status='Alpha123: bounded cooperative actor turns, actor-local navigation, asynchronous selector attachment, and source-backed leveling audit.')
+    manifest.update(alpha124={'bot_tests':1582,'new_regressions':28,'healthy_committed_camp_defers_distant_optional_supply':True,'nearby_errand_callback_restricts_all_supplier_choices':True,'funded_development_outranks_generic_return_stock':True,'required_trip_tickets_preserved':True,'supplier_requires_same_land_approach':True,'urgent_recovery_food_restock_includes_owned_partial_stack':True,'unreachable_urgent_food_requests_real_return':True,'native_payments_and_dialogues_preserved':True,'runtime_limit':600,'quests_remain_disabled':True,'server_patch_changed':False,'live_windows_verified':False},status='Alpha124: preserve productive camp journeys, rank paid development over spare tickets, and reject overwater supplier approaches without blocking essential native supplies.')
     (OUT / 'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
-    (OUT / 'README.md').write_bytes((ROOT / 'knowledge/ALPHA123.md').read_bytes())
+    (OUT / 'README.md').write_bytes((ROOT / 'knowledge/ALPHA124.md').read_bytes())
     print(artifact)
     print(manifest['sha256'])
 

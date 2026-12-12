@@ -1,0 +1,268 @@
+{
+  "source": "owner-provided Alpha123 complete archive",
+  "scope": "partial startup snapshot, not all600 and not a whole-night comparison",
+  "runtime_files_matching_published123": 124,
+  "runtime_mismatches": 0,
+  "requested": 600,
+  "submitted": 326,
+  "connected": 312,
+  "launch_elapsed_seconds": 325.1,
+  "owner_shop_knowledge_loaded_at_runtime": true,
+  "owner_shop_overlay_omitted_from_uploaded_archive": true,
+  "reports": 311,
+  "stages": {
+    "hunting": 305,
+    "entering_map": 6
+  },
+  "states": {
+    "покупки у городского торговца": 46,
+    "маршрут отправлен": 99,
+    "восстанавливает HP сидя": 4,
+    "обход препятствия; повторный поиск цели": 16,
+    "выбирает известный лагерь": 78,
+    "действие с предметом отправлено": 5,
+    "повторная проверка цели после остановки": 2,
+    "торгует в городском ларьке": 2,
+    "None": 6,
+    "нет свободного проверенного маршрута; повторный поиск": 7,
+    "продаёт лишние обычные трофеи торговцу": 1,
+    "Переход к точке прокачки: Island Teleporter - Silvius": 2,
+    "относит ценности в банк": 1,
+    "планирует безопасный маршрут; продолжает принимать сеть": 1,
+    "продолжает бой: ожидает следующий серверный удар": 1,
+    "подбор нужного лута; результат подтверждает сервер": 2,
+    "встаёт после восстановления": 1,
+    "Переход к точке прокачки: Icespire Haven": 1,
+    "атака отправлена; ожидает результат": 2,
+    "отступление и восстановление": 1,
+    "Переход к точке прокачки: Argent Teleporter - Jovial": 2,
+    "Переход к точке прокачки: Silver Mine 1 to Silver Mine 2": 1,
+    "идёт на городское место торговли": 2,
+    "ожидание достоверных данных карты": 1,
+    "восстанавливает SP для боевых навыков": 1,
+    "смотрит городские ларьки": 14,
+    "выходит из исключённой клетки по проверенным физическим ячейкам": 2,
+    "ожидание торговли": 1,
+    "присаживается для восстановления": 1,
+    "подход к выбранному мобу": 1,
+    "Переход к точке прокачки: Argent City": 1,
+    "ожидает подтверждение операции торговца": 3,
+    "сокращает путь через Thundoria Teleporter - Sarah": 1,
+    "применяет Fairy Possession; ждёт серверное состояние": 1,
+    "observe": 1
+  },
+  "maps": {
+    "garner": 285,
+    "darkblue": 19,
+    "None": 6,
+    "eastgoaf": 1
+  },
+  "metrics": {
+    "hunt.hunting_learning.session_seconds": {
+      "count": 305,
+      "median": 169.972,
+      "p90": 293.117,
+      "max": 323.375,
+      "sum": 50138.112
+    },
+    "hunt.hunting_learning.seconds_without_xp": {
+      "count": 305,
+      "median": 142.833,
+      "p90": 277.797,
+      "max": 323.074,
+      "sum": 45178.383
+    },
+    "hunt.hunting_learning.session_xp_gained": {
+      "count": 305,
+      "median": 0,
+      "p90": 41097,
+      "max": 1098900,
+      "sum": 10096811
+    },
+    "hunt.hunting_learning.session_xp_lost": {
+      "count": 305,
+      "median": 0,
+      "p90": 0,
+      "max": 34592,
+      "sum": 121563
+    },
+    "hunt.hunting_learning.session_xp_net": {
+      "count": 305,
+      "median": 0,
+      "p90": 41097,
+      "max": 1098900,
+      "sum": 9975248
+    },
+    "decision_loop.maximum_decision_gap_seconds": {
+      "count": 299,
+      "median": 2.568,
+      "p90": 3.267,
+      "max": 4.546,
+      "sum": 797.052
+    },
+    "decision_loop.policy_max_seconds": {
+      "count": 304,
+      "median": 0.197,
+      "p90": 0.428,
+      "max": 0.543,
+      "sum": 70.861
+    },
+    "decision_loop.snapshot_wall_seconds": {
+      "count": 299,
+      "median": 0.037,
+      "p90": 0.24,
+      "max": 1.018,
+      "sum": 26.602
+    },
+    "network_pump.maximum_event_age_seconds": {
+      "count": 305,
+      "median": 2.099,
+      "p90": 3.761,
+      "max": 7.68,
+      "sum": 756.925
+    },
+    "network_pump.oldest_queued_event_age_seconds": {
+      "count": 305,
+      "median": 0,
+      "p90": 0.003,
+      "max": 1.619,
+      "sum": 11.729
+    },
+    "hunt.world.gold": {
+      "count": 305,
+      "median": 3725121,
+      "p90": 5966156,
+      "max": 11533865,
+      "sum": 1152375784
+    },
+    "hunt.attack_requests": {
+      "count": 305,
+      "median": 0,
+      "p90": 4,
+      "max": 50,
+      "sum": 678
+    },
+    "hunt.observed_deaths_with_own_hit": {
+      "count": 305,
+      "median": 0,
+      "p90": 1,
+      "max": 13,
+      "sum": 148
+    },
+    "hunt.revive_requests": {
+      "count": 305,
+      "median": 0,
+      "p90": 0,
+      "max": 1,
+      "sum": 5
+    },
+    "hunt.path_recoveries": {
+      "count": 305,
+      "median": 1,
+      "p90": 8,
+      "max": 12,
+      "sum": 805
+    },
+    "hunting_travel.confirmed_arrivals": {
+      "count": 305,
+      "median": 0,
+      "p90": 1,
+      "max": 3,
+      "sum": 53
+    },
+    "hunting_travel.timeouts": {
+      "count": 305,
+      "median": 0,
+      "p90": 0,
+      "max": 3,
+      "sum": 38
+    },
+    "vendor.confirmed_sales": {
+      "count": 305,
+      "median": 0,
+      "p90": 0,
+      "max": 8,
+      "sum": 31
+    },
+    "town.confirmed_purchases": {
+      "count": 305,
+      "median": 0,
+      "p90": 2,
+      "max": 5,
+      "sum": 166
+    },
+    "repair.confirmed_repairs": {
+      "count": 305,
+      "median": 0,
+      "p90": 0,
+      "max": 1,
+      "sum": 7
+    },
+    "petcare.confirmed_feeds": {
+      "count": 305,
+      "median": 0,
+      "p90": 1,
+      "max": 4,
+      "sum": 116
+    },
+    "petcare.growth_successes": {
+      "count": 305,
+      "median": 0,
+      "p90": 0,
+      "max": 1,
+      "sum": 8
+    },
+    "petcare.timeouts": {
+      "count": 305,
+      "median": 0,
+      "p90": 1,
+      "max": 3,
+      "sum": 52
+    },
+    "xp_boosters.confirmed": {
+      "count": 305,
+      "median": 0,
+      "p90": 0,
+      "max": 1,
+      "sum": 9
+    },
+    "skills.confirmed_learns_or_upgrades": {
+      "count": 305,
+      "median": 0,
+      "p90": 0,
+      "max": 1,
+      "sum": 2
+    },
+    "reconnect_attempts": {
+      "count": 311,
+      "median": 0,
+      "p90": 0,
+      "max": 0,
+      "sum": 0
+    }
+  },
+  "progress": {
+    "positive_gross": 39,
+    "positive_net": 38,
+    "negative_net": 2,
+    "level_gained": 5,
+    "level_lost": 0,
+    "no_xp_600": 0,
+    "no_xp_1800": 0,
+    "native_revive_requests": 5,
+    "empty_selected_models": 20,
+    "no_attack_requests": 197,
+    "pet_owned": 245,
+    "pet_full_growth_no_fruit": 190,
+    "pet_urgent_hunger": 20,
+    "stall_active": 2
+  },
+  "observed_total_reconnect_attempts": 0,
+  "server_enter_map_code4_reports": 6,
+  "interpretation": {
+    "route_sent_and_choose_camp_are_not_proof_of_standing_still": true,
+    "native_timeouts_are_not_proof_of_physical_collision": true,
+    "no_live_alpha124_xp_claim": true
+  },
+  "privacy": "Only derived fleet counts/percentiles. No account data, raw reports, character identities or private scripts."
+}

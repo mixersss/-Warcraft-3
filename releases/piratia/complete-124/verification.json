@@ -1,0 +1,31 @@
+{
+  "artifact": "Piratia-Alpha124-Complete.zip",
+  "sha256": "5cd2b1268f1bc98d25c461a35fb7e93fd63fa366d5abf9351d1712e339f82f01",
+  "zip_crc_passed": true,
+  "runtime_files_matching_source": 124,
+  "prior_runtime_files_unchanged": 120,
+  "new_runtime_module": null,
+  "server_payload_files_unchanged": 113,
+  "asset_files_unchanged": 65,
+  "private_data_included": false,
+  "all_600_saved_bots_preserved": true,
+  "quests_disabled": true,
+  "server_or_client_install_required": false,
+  "native_event_order_and_cooldowns_preserved": true,
+  "live_windows_validation": false,
+  "tests": {
+    "total": 1582,
+    "new_regressions": 28,
+    "seconds": 126.762,
+    "passed": true,
+    "seven_old123_incorrect_behavior_scenarios_reproduced": true,
+    "committed_camp_and_recent_native_xp_defer_distant_optional_errands": true,
+    "explicit_required_trip_and_native_payment_preserved": true,
+    "callback_scope_restricts_all_supplier_choices": true,
+    "same_map_disconnected_land_and_blocked_npc_center_checked": true,
+    "partial_owned_recovery_food_restock": true,
+    "urgent_remote_fairy_food_or_healing_requests_native_return": true,
+    "prior_600_actor_and_local_ciphered_socket_tests_retained": true,
+    "server_enter_map_code4_not_claimed_fixed": true
+  }
+}

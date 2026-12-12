@@ -1086,6 +1086,35 @@ class Hunter:
                          and getattr(feature,'nearby_fairy_fruit',lambda *args:None)(self,now))
         local_boost=bool(key=='town' and feature and not self.target
                          and not self.mandatory_work() and getattr(feature,'nearby_xp_boost',lambda *args:None)(self,now))
+        # A funded improvement is useful, but it is not permission to abandon
+        # a healthy journey to a camp for a distant supplier on every tick.
+        development_ready=bool(key=='town' and feature and getattr(feature,'development_ready',lambda:False)() is True)
+        development_item=(getattr(getattr(feature,'development',None),'item',lambda:None)() if development_ready else None)
+        nearby_development=bool(development_ready and development_item and
+            getattr(feature,'nearby_supplier',lambda *args:False)(self,development_item,now) is True)
+        progress=self.learning.last_progress_at
+        earned_chain=bool(key=='town' and self.learning.session_gain>0 and progress is not None and now-progress<120
+                          and self.combat_allowed(self.position(now)))
+        working_attack=bool(key=='town' and (self.world.default_skill in NORMAL_ATTACKS or (self.combat_skills and
+                        self.combat_skills.select(now,ignore_cooldown=True))))
+        free=(self.world.bag_capacity or 0)-len(self.world.bag) if self.world.bag_capacity else 48
+        protected_hunt=bool(self.fast_progression and working_attack and free>4
+                            and (self.camp_route_active(now) or earned_chain))
+        allowed_development=development_ready and (not protected_hunt or nearby_development)
+        trip=getattr(feature,'hunt_travel',None) if key=='town' and protected_hunt else None
+        goals=trip.purchase_goals() if trip else ()
+        required_trip=bool(trip and trip.plan and not trip.plan.get('returning') and goals)
+        near_trip=bool(goals and any(getattr(feature,'nearby_supplier',lambda *args:False)(self,i,now) is True for i,_,_ in goals))
+        urgent_visit=bool(key=='town' and feature and (feature.context or feature.pending
+                         or getattr(feature,'combat_supply_required',lambda:False)() or self.mana_resting
+                         or required_trip and not near_trip
+                         or self.petcare and getattr(self.petcare,'urgent_hunger',lambda:False)()
+                         or self.world.own.values.get(HP,0)<self.world.own.values.get(MAX_HP,1)*.85))
+        if (key=='town' and feature and protected_hunt
+                and not (urgent_visit or required_trip or near_trip or local_fruit or local_boost
+                         or local_maintenance or nearby_development)):
+            self.camp_errands_deferred=getattr(self,'camp_errands_deferred',0)+1
+            return False
         if self.group_hunt and self.group_hunt.active() and not self.mandatory_work():
             # A confirmed XP session finishes before optional city errands.
             # Full bags still use unlimited ordinary vendor sales; food can be
@@ -1097,7 +1126,7 @@ class Hunter:
         if (key=='town' and feature and (self.hunt_before_errands(now)
                 or (self.hunt_travel and self.hunt_travel.settling_site(now,self)))
                 and not (feature.context or feature.pending or feature.combat_supply_required() or local_fruit or local_boost or local_maintenance
-                         or getattr(feature,'development_ready',lambda:False)() is True
+                         or allowed_development
                          or (self.petcare and self.petcare.urgent_hunger())
                          or (self.hunt_travel and self.hunt_travel.plan
                              and not self.hunt_travel.plan.get('returning')
@@ -1116,7 +1145,7 @@ class Hunter:
             if isinstance(point,(tuple,list)) and len(point)==2 and distance(self.position(now),point)>1500:return False
         business=bool(self.economy and self.economy.business(self.world,now) and not self.mandatory_work())
         essential_combat=local_fruit or local_boost or local_maintenance or bool(
-            key=='town' and feature and getattr(feature,'development_ready',lambda:False)() is True)
+            key=='town' and feature and development_ready)
         travel_work=False
         if key=='town' and feature and hasattr(feature,'critical_items'):
             critical=feature.critical_items()
@@ -1165,12 +1194,16 @@ class Hunter:
         optional=key in ('vendor','market','town','story','repair')
         nearby=optional and self.local_combat_ready(now)
         scope=self.nav.background_work(nearby or self.search_goal is not None) if optional and hasattr(self.nav,'background_work') else nullcontext()
+        old_local_only=getattr(feature,'hunt_local_only',False)
+        if key=='town':feature.hunt_local_only=protected_hunt and not urgent_visit
         try:
             with scope:used=callback()
         except RoutePending:
             if key not in ('vendor','market','town','story','repair'):raise
             self.background_task=key
             return False  # Keep the planning job, but allow a visible fight/direct move.
+        finally:
+            if key=='town':feature.hunt_local_only=old_local_only
         if not used and point and self.coordination:self.coordination.leave_visit(self.owner)
         wanted=getattr(feature,'wanted',None) if key=='town' and used else None
         required_supply=(wanted and wanted[0] in getattr(feature,'combat_items',())
@@ -2342,7 +2375,7 @@ class Hunter:
 
     def summary(self):
         return {'delivery_timer_rebases':self.delivery_timer_rebases,'escape_plan':self.escape_plan.summary() if self.escape_plan else {},'economy':self.economy.summary(self.world,self.clock) if self.economy else {},'farm_reason':self.farm_reason(),'npc_knowledge':self.npc_knowledge.summary(self.world.map,self.world.own.position) if self.npc_knowledge else {},'combat_skills':self.combat_skills.summary() if self.combat_skills else {},'combat_safety':{'zone_revision':getattr(self.nav,'combat_zone_revision','unknown'),'protected_fights_stopped':self.protected_fights_stopped,'protected_target_checks':self.protected_target_checks,'last_protected_target':self.last_protected_target,'immune_fights_released':self.immune_fights_released,'own_position_allows_combat':self.combat_allowed(self.world.own.position) if self.world.own else None},'portal_shortcut':self.shortcut.summary() if self.shortcut else {},'offmesh_recovery':{'reason':self.offmesh_reason,'route':list(self.offmesh_route),'retry_in_seconds':max(0,self.offmesh_next-self.clock),'rejected_steps':len(self.offmesh_blocked)},'mob_knowledge':self.mob_knowledge.summary(self.world.map,self.world.own.position,self.world.own.values.get(LV,1)) if self.mob_knowledge else {},'tactic':self.tactic,'activity':self.activity.summary(),'stuck_return':self.stuck_return.summary(),'offmesh_recovery_requests':self.offmesh_requests,'schedule':self.tactic_schedule.summary() if self.tactic_schedule else None,'state': self.mode,'state_seconds':max(0,self.clock-self.mode_since),
-                'camp_selection_cache_hits':getattr(self,'camp_cache_hits',0),'empty_camps_shared':getattr(self,'empty_camp_observations',0),'background_planning_task':self.background_task,'quest_combat_priority':self.quest_combat_ready,'movement_obstacles':{'unexpected_stops':self.blocked_move_stops,'accepted_routes_without_native_progress':self.native_move_stalls,'last_step':self.last_blocked_step},'retreat':{'active':self.resting,'goal_cm':self.retreat_goal,'replans_after_stop':self.retreat_replans},'inventory_blocker':self.inventory_blocker,'farm_plan':{'target':self.target_explanation(),'character_level':self.world.own.values.get(LV),'models':sorted(self.planned_models()),'replans':self.farm_plan_changes},
+                'camp_errands_deferred':getattr(self,'camp_errands_deferred',0),'camp_selection_cache_hits':getattr(self,'camp_cache_hits',0),'empty_camps_shared':getattr(self,'empty_camp_observations',0),'background_planning_task':self.background_task,'quest_combat_priority':self.quest_combat_ready,'movement_obstacles':{'unexpected_stops':self.blocked_move_stops,'accepted_routes_without_native_progress':self.native_move_stalls,'last_step':self.last_blocked_step},'retreat':{'active':self.resting,'goal_cm':self.retreat_goal,'replans_after_stop':self.retreat_replans},'inventory_blocker':self.inventory_blocker,'farm_plan':{'target':self.target_explanation(),'character_level':self.world.own.values.get(LV),'models':sorted(self.planned_models()),'replans':self.farm_plan_changes},
                 'hunting_learning':self.learning.summary(),'hunting_coordinates':self.hunting_coordinates(),
                 'action_wait':{'pending':bool(self.pending_action),'kind':self.pending_action[0][8] if self.pending_action else None,
                                'seconds':round(max(0,self.clock-self.pending_action[1]+.15),2) if self.pending_action else 0,
