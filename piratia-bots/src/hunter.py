@@ -59,6 +59,7 @@ class Hunter:
         self.action_queued_at=None;self.observed_delivery_receipt=None;self.delivery_timer_rebases=0
         self.last_sent_kind=None;self.last_attack_target=None
         self.active_fight_waits=0
+        self.cast_followups=0;self.last_cast_followup_seconds=None;self.max_cast_followup_seconds=0
         self.rejected_target_releases=0
         self.motion_anchor=None;self.motion_progress_at=None
         self.move_endpoint=None;self.move_packet=None
@@ -264,6 +265,17 @@ class Hunter:
         base=NORMAL_ATTACKS.get(self.world.default_skill,min(100,self.world.own.values.get(ATTACK_DISTANCE,100)))
         return max(40,base+self.world.own.radius+target.radius-20)
 
+    def cooldown_weapon_attack(self,target,now):
+        """Use a real equipped weapon while waiting, without chasing in melee."""
+        own=self.world.own
+        weapon=own.equipment.get(9)
+        details=own.equipment_details.get(9,{})
+        return bool(self.world.default_skill in NORMAL_ATTACKS and weapon
+                    and details.get('identity')==weapon and details.get('valid') is True
+                    and details.get('endurance',0)>0
+                    and own.values.get(HP,0)>own.values.get(MAX_HP,1)*.55
+                    and distance(self.position(now),self.world.position(now,target.identity))<=self.attack_reach(target))
+
     def combat_allowed(self,position):
         rule=getattr(self.nav,'combat_allowed',None)
         return bool(rule(position)) if rule else True
@@ -457,6 +469,13 @@ class Hunter:
 
     def send_action(self,body):
         native_body=body
+        if (body[8]==2 and self.last_sent_kind==2 and self.combat_skills
+                and self.combat_skills.rules.get(self.last_attack_skill,{}).get('role')=='damage'
+                and self.action_stopped() and self.world.skill_observed_at is not None
+                and self.last_attack_target==struct.unpack('>II',body[-8:])):
+            gap=max(0,self.clock-self.world.skill_observed_at)
+            self.cast_followups+=1;self.last_cast_followup_seconds=gap
+            self.max_cast_followup_seconds=max(self.max_cast_followup_seconds,gap)
         if body[8]==2 and self.combat_skills:
             skill,identity,handle=struct.unpack('>III',body[-12:])
             rule=self.combat_skills.rules.get(skill,{})
@@ -1441,7 +1460,8 @@ class Hunter:
             if not (defence or ready):return False
         else:
             target=self.world.entities.get(self.target)
-            if target and target.alive and not attacker:return False
+            ended=(self.last_sent_kind==2 and self.action_stopped())
+            if target and target.alive and not attacker and not ended:return False
         self.next_combat_wake=now+.1
         self.next_action=min(now,self.next_action)
         self.combat_wakes+=1
@@ -2191,7 +2211,13 @@ class Hunter:
                 self.change('продолжает бой: ожидает следующий серверный удар')
                 self.next_action=now+.25
                 return
-            reach = self.combat_skills.reach(ranged or spell,target) if (ranged or spell) else self.attack_reach(target)
+            # A cooling-down slash does not give the ordinary sword swing its
+            # 800cm range. Casters wait at spell range; weapon users approach
+            # within the range of the action they can actually send now.
+            waiting_spell=(not spell and ranged and own.values.get(4) in (4,5,13,14,16)
+                           and not self.cooldown_weapon_attack(target,now))
+            range_skill=spell or (ranged if waiting_spell else None)
+            reach=self.combat_skills.reach(range_skill,target) if range_skill else self.attack_reach(target)
             if (not self.combat_allowed(self.position(now)) or
                     distance(self.position(now),self.world.position(now,target.identity)) > reach):
                 self.change('подход к выбранному мобу')
@@ -2212,7 +2238,7 @@ class Hunter:
                     self.move_goal=None;self.world.motion.pop(own.identity,None)
                     if failed['reason']==1 and now-self.last_attack_stop>2:
                         self.action_open=True;self.last_attack_stop=now
-            if not spell and ranged and own.values.get(4) in (4,5,13,14,16):
+            if waiting_spell:
                 self.change('боевой навык перезаряжается');self.next_action=now+.25;return
             if not spell and not self.world.default_skill:
                 self.change('ожидание обычной атаки от сервера')
@@ -2393,7 +2419,7 @@ class Hunter:
 
     def summary(self):
         return {'delivery_timer_rebases':self.delivery_timer_rebases,'escape_plan':self.escape_plan.summary() if self.escape_plan else {},'economy':self.economy.summary(self.world,self.clock) if self.economy else {},'farm_reason':self.farm_reason(),'npc_knowledge':self.npc_knowledge.summary(self.world.map,self.world.own.position) if self.npc_knowledge else {},'combat_skills':self.combat_skills.summary() if self.combat_skills else {},'combat_safety':{'zone_revision':getattr(self.nav,'combat_zone_revision','unknown'),'protected_fights_stopped':self.protected_fights_stopped,'protected_target_checks':self.protected_target_checks,'last_protected_target':self.last_protected_target,'immune_fights_released':self.immune_fights_released,'own_position_allows_combat':self.combat_allowed(self.world.own.position) if self.world.own else None},'portal_shortcut':self.shortcut.summary() if self.shortcut else {},'offmesh_recovery':{'reason':self.offmesh_reason,'route':list(self.offmesh_route),'retry_in_seconds':max(0,self.offmesh_next-self.clock),'rejected_steps':len(self.offmesh_blocked)},'mob_knowledge':self.mob_knowledge.summary(self.world.map,self.world.own.position,self.world.own.values.get(LV,1)) if self.mob_knowledge else {},'tactic':self.tactic,'activity':self.activity.summary(),'stuck_return':self.stuck_return.summary(),'offmesh_recovery_requests':self.offmesh_requests,'schedule':self.tactic_schedule.summary() if self.tactic_schedule else None,'state': self.mode,'state_seconds':max(0,self.clock-self.mode_since),
-                'action_stop_reasons':dict(self.action_stop_reasons),'movement_ack_waits':getattr(self,'movement_ack_waits',0),'camp_errands_deferred':getattr(self,'camp_errands_deferred',0),'camp_selection_cache_hits':getattr(self,'camp_cache_hits',0),'empty_camps_shared':getattr(self,'empty_camp_observations',0),'background_planning_task':self.background_task,'quest_combat_priority':self.quest_combat_ready,'movement_obstacles':{'unexpected_stops':self.blocked_move_stops,'accepted_routes_without_native_progress':self.native_move_stalls,'last_step':self.last_blocked_step},'retreat':{'active':self.resting,'goal_cm':self.retreat_goal,'replans_after_stop':self.retreat_replans},'inventory_blocker':self.inventory_blocker,'farm_plan':{'target':self.target_explanation(),'character_level':self.world.own.values.get(LV),'models':sorted(self.planned_models()),'replans':self.farm_plan_changes},
+                'combat_reaction':{'confirmed_cast_followups':self.cast_followups,'last_cast_finish_to_next_request_seconds':self.last_cast_followup_seconds,'maximum_cast_finish_to_next_request_seconds':self.max_cast_followup_seconds,'clock_origin':'own source stop decoded, not server hit time'},'action_stop_reasons':dict(self.action_stop_reasons),'movement_ack_waits':getattr(self,'movement_ack_waits',0),'camp_errands_deferred':getattr(self,'camp_errands_deferred',0),'camp_selection_cache_hits':getattr(self,'camp_cache_hits',0),'empty_camps_shared':getattr(self,'empty_camp_observations',0),'background_planning_task':self.background_task,'quest_combat_priority':self.quest_combat_ready,'movement_obstacles':{'unexpected_stops':self.blocked_move_stops,'accepted_routes_without_native_progress':self.native_move_stalls,'last_step':self.last_blocked_step},'retreat':{'active':self.resting,'goal_cm':self.retreat_goal,'replans_after_stop':self.retreat_replans},'inventory_blocker':self.inventory_blocker,'farm_plan':{'target':self.target_explanation(),'character_level':self.world.own.values.get(LV),'models':sorted(self.planned_models()),'replans':self.farm_plan_changes},
                 'hunting_learning':self.learning.summary(),'hunting_coordinates':self.hunting_coordinates(),
                 'movement_ack':{'requested_packet':self.move_packet,'native_packet':self.world.move_packet_number,
                                 'native_state':self.world.move_state,'waiting':self.awaiting_move_ack(self.clock)},

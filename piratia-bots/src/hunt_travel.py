@@ -240,6 +240,18 @@ class HuntTravel:
   level=w.own.values.get(0,1)
   arrival_camps=getattr(self.regions,'hunting_extended_arrival_camps',self.regions.hunting_arrival_camps)
   origin=policy.position(now);rates={}
+  directory=getattr(self.regions,'directory',None)
+  peers=directory.peers(self.name,now) if directory else {}
+  def competitors(map_name,points):
+   count=0
+   for row in peers.values():
+    present=(row.get('map')==map_name and row.get('position')
+             and any(math.dist(row['position'],point)<=2500 for _,point in points))
+    planned=row.get('hunt_destination')
+    incoming=(planned and planned['until']>now and planned['map']==map_name
+              and any(math.dist(planned['point'],point)<=2500 for _,point in points))
+    count+=bool(present or incoming)
+   return count
   def rate(model):
    if model not in rates:rates[model]=self.rate(model,policy,now)
    return rates[model]
@@ -275,6 +287,7 @@ class HuntTravel:
     score=rate(model)
     if not score:continue
     score*=600/(600+approach+points[0][0]/250+route['fare']/400)
+    score/=1+competitors(route['to_map'],points)/3
     jitter=int.from_bytes(hashlib.sha256(f'{self.name}:{model}:{int(now//900)}'.encode()).digest()[:2],'big')/65535
     if (resume and model==resume['model'] and route['to_map']==resume['to_map']
         and math.dist(route['arrival_cm'],resume['arrival_cm'])<10000):
@@ -318,6 +331,9 @@ class HuntTravel:
                       'landing_camps':r['landing_camps']} for _,r,m in choices]
   selected=int.from_bytes(hashlib.sha256(f'{self.name}:{level}:{w.map}:camp'.encode()).digest()[:2],'big')
   _,route,model=choices[selected%len(choices)]
+  if directory:
+   directory.annotate(self.name,hunt_destination={'map':route['to_map'],
+       'point':route['landing_camps'][0][1][0],'until':now+180})
   self.preferred_model=model
   return dict(route,model=model,returning=returning,walking_alternative=bool(alternative_to))
  def abort(self,now,reason):

@@ -1,0 +1,28 @@
+{
+  "source_version": "AutoAccountsAlpha128",
+  "report_count": 1,
+  "session_seconds": 317.71544979998725,
+  "level_start": 53,
+  "level_end": 54,
+  "native_xp_gain": 520366,
+  "native_xp_loss": 0,
+  "own_hit_target_deaths": 5,
+  "attack_requests": 54,
+  "cast_requests": 28,
+  "native_skill81_interval_ms": 5000,
+  "current_buffered_bytes": 0,
+  "current_queued_events": 0,
+  "maximum_event_age_seconds": 3.404,
+  "maximum_actor_ready_wait_seconds": 4.691924,
+  "maximum_decision_gap_seconds": 6.838361600006465,
+  "no_timestamped_per_action_trace": true,
+  "exact_cause_of_every_ten_second_pause_proven": false,
+  "chill_is_magicsea_not_glacier": true,
+  "chill_known_ground_species_levels": [
+    55,
+    57,
+    57,
+    58
+  ],
+  "raw_reports_and_character_identities_included": false
+}

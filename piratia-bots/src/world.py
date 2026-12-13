@@ -166,6 +166,7 @@ class World:
         self.failed_actions = 0
         self.last_failed_action=None
         self.failed_action_counts={};self.default_skill_updates=0;self.stop_revision=0;self.stop_packet_number=None;self.skill_action_state=None
+        self.skill_observed_at=None
         self.decode_info = {}
         self.item_types = item_types or {}
         self.bag = {}
@@ -453,6 +454,7 @@ class World:
                 if identity==self.own_id and values:self.combat_attribute_updates+=1
                 if identity==self.own_id:
                     self.skill_action_state=state
+                    self.skill_observed_at=time.monotonic()
                     self.skill_packet_number=packet_id
                     self.skill_revision+=1
                     if state:
