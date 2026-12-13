@@ -1,0 +1,246 @@
+{
+  "reports": 600,
+  "versions": {
+    "AutoAccountsAlpha124": 600
+  },
+  "stages": {
+    "interrupted": 575,
+    "hunting": 9,
+    "entering_map": 15,
+    "cancelled": 1
+  },
+  "states": {
+    "маршрут отправлен": 175,
+    "обход препятствия; повторный поиск цели": 139,
+    "действие с предметом отправлено": 1,
+    "выбирает известный лагерь": 155,
+    "встаёт перед продолжением дел": 5,
+    "отступление и восстановление": 4,
+    "None": 16,
+    "восстанавливает HP сидя": 2,
+    "нет свободного проверенного маршрута; повторный поиск": 12,
+    "покупки у городского торговца": 54,
+    "продаёт лишние обычные трофеи торговцу": 14,
+    "Переход к точке прокачки: Island Teleporter - Silvius": 1,
+    "относит ценности в банк": 1,
+    "ожидает подтверждение операции торговца": 1,
+    "выходит из исключённой клетки по проверенным физическим ячейкам": 5,
+    "смотрит городские ларьки": 2,
+    "observe": 2,
+    "нет выхода по физической сетке; повторная проверка через 5 секунд; нет собственного билета для возврата": 2,
+    "ожидание достоверных данных карты": 2,
+    "готовит магию: нужен изученный боевой навык и подходящее снаряжение": 3,
+    "ищет покупку в другом городе: Grocery - Amos": 1,
+    "атака отправлена; ожидает результат": 1,
+    "подходит и атакует одной командой": 1,
+    "Получает первое боевое заклинание своего класса": 1
+  },
+  "maps": {
+    "garner": 581,
+    "darkblue": 2,
+    "None": 16,
+    "eastgoaf": 1
+  },
+  "metrics": {
+    "hunt.hunting_learning.session_seconds": {
+      "count": 584,
+      "median": 559.2,
+      "p90": 816.888,
+      "max": 884.024,
+      "sum": 322901.617
+    },
+    "hunt.hunting_learning.seconds_without_xp": {
+      "count": 584,
+      "median": 541.334,
+      "p90": 785.164,
+      "max": 876.439,
+      "sum": 311207.32
+    },
+    "hunt.hunting_learning.session_xp_gained": {
+      "count": 584,
+      "median": 0.0,
+      "p90": 0,
+      "max": 992610,
+      "sum": 12343868
+    },
+    "hunt.hunting_learning.session_xp_lost": {
+      "count": 584,
+      "median": 0.0,
+      "p90": 0,
+      "max": 55872,
+      "sum": 325137
+    },
+    "hunt.hunting_learning.session_xp_net": {
+      "count": 584,
+      "median": 0.0,
+      "p90": 0,
+      "max": 970148,
+      "sum": 12018731
+    },
+    "decision_loop.maximum_decision_gap_seconds": {
+      "count": 582,
+      "median": 19.391,
+      "p90": 42.292,
+      "max": 69.259,
+      "sum": 13291.276
+    },
+    "decision_loop.policy_max_seconds": {
+      "count": 582,
+      "median": 0.287,
+      "p90": 1.353,
+      "max": 1.806,
+      "sum": 306.914
+    },
+    "decision_loop.snapshot_wall_seconds": {
+      "count": 582,
+      "median": 0.112,
+      "p90": 0.271,
+      "max": 3.387,
+      "sum": 102.156
+    },
+    "network_pump.maximum_event_age_seconds": {
+      "count": 584,
+      "median": 40.441,
+      "p90": 75.864,
+      "max": 83.383,
+      "sum": 25600.576
+    },
+    "network_pump.oldest_queued_event_age_seconds": {
+      "count": 584,
+      "median": 0.385,
+      "p90": 37.885,
+      "max": 83.356,
+      "sum": 6379.786
+    },
+    "hunt.world.gold": {
+      "count": 584,
+      "median": 2670423.0,
+      "p90": 5631144,
+      "max": 11500265,
+      "sum": 1646412161
+    },
+    "hunt.attack_requests": {
+      "count": 584,
+      "median": 0.0,
+      "p90": 3,
+      "max": 76,
+      "sum": 924
+    },
+    "hunt.observed_deaths_with_own_hit": {
+      "count": 584,
+      "median": 0.0,
+      "p90": 0,
+      "max": 19,
+      "sum": 181
+    },
+    "hunt.revive_requests": {
+      "count": 584,
+      "median": 0.0,
+      "p90": 0,
+      "max": 4,
+      "sum": 25
+    },
+    "hunt.path_recoveries": {
+      "count": 584,
+      "median": 25.5,
+      "p90": 44,
+      "max": 55,
+      "sum": 15022
+    },
+    "hunting_travel.confirmed_arrivals": {
+      "count": 582,
+      "median": 0.0,
+      "p90": 0,
+      "max": 2,
+      "sum": 70
+    },
+    "hunting_travel.timeouts": {
+      "count": 582,
+      "median": 0.0,
+      "p90": 0,
+      "max": 3,
+      "sum": 65
+    },
+    "vendor.confirmed_sales": {
+      "count": 584,
+      "median": 0.0,
+      "p90": 0,
+      "max": 4,
+      "sum": 51
+    },
+    "town.confirmed_purchases": {
+      "count": 584,
+      "median": 0.0,
+      "p90": 2,
+      "max": 5,
+      "sum": 277
+    },
+    "repair.confirmed_repairs": {
+      "count": 584,
+      "median": 0.0,
+      "p90": 0,
+      "max": 2,
+      "sum": 8
+    },
+    "petcare.confirmed_feeds": {
+      "count": 584,
+      "median": 0.0,
+      "p90": 0,
+      "max": 6,
+      "sum": 129
+    },
+    "petcare.growth_successes": {
+      "count": 584,
+      "median": 0.0,
+      "p90": 0,
+      "max": 1,
+      "sum": 3
+    },
+    "petcare.timeouts": {
+      "count": 584,
+      "median": 0.0,
+      "p90": 0,
+      "max": 6,
+      "sum": 179
+    },
+    "xp_boosters.confirmed": {
+      "count": 582,
+      "median": 0.0,
+      "p90": 0,
+      "max": 0,
+      "sum": 0
+    },
+    "skills.confirmed_learns_or_upgrades": {
+      "count": 584,
+      "median": 0.0,
+      "p90": 0,
+      "max": 4,
+      "sum": 15
+    },
+    "reconnect_attempts": {
+      "count": 600,
+      "median": 0.0,
+      "p90": 0,
+      "max": 2,
+      "sum": 58
+    }
+  },
+  "progress": {
+    "positive_gross": 43,
+    "positive_net": 41,
+    "negative_net": 7,
+    "level_gained": 9,
+    "level_lost": 0,
+    "no_xp_600": 235,
+    "no_xp_1800": 0,
+    "native_revive_requests": 13,
+    "empty_selected_models": 37,
+    "no_attack_requests": 499,
+    "pet_owned": 474,
+    "pet_full_growth_no_fruit": 240,
+    "pet_urgent_hunger": 265,
+    "stall_active": 0
+  },
+  "scope": "Owner124 session median559s; stopped snapshots are not simultaneous network crashes",
+  "privacy": "Derived aggregates only; no identities or raw reports"
+}

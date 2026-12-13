@@ -239,3 +239,6 @@ Piratia Alpha123: local AGENTS/knowledge/ALPHA123.md andLEVELING-ANALYSIS123.md.
 
 
 Piratia Alpha124: localAGENTS/knowledgeALPHA124 andLEVELING-ANALYSIS124. Healthycommittedcamp/recentearnedXP yields onlyfor realurgent/nativework ornearbyrestrictederrands; paidgoal abovegenericspareticket, explicittrip preserved. Rejectotherlandsupplier/portalapproach; partialownedhealingfoodrestock, realreturnforunreachableurgentcare. Preserve600DATA/noquests/all123features/serverclientassetsrates.28newchecks/sevenold123behavioralreproductions; owner123snapshotshortstartupnot600longrun. LiveWindowsXPstillunmeasured;6map4separate/noSQLteleports/rawownerdata.
+
+
+Alpha125: owner124600reports/499noattacks/15022recoveries; readywait28s. Reproduced broadcast wake reschedules overdue actor and loses place; retain existing overdue schedule,600states/eightworkers. Native offhand comparison/purchase and unfix-to-explicit-bag-slot->nativebagconfirmation->autoemptyhand->equipconfirmation; fullbag/timeouts/changeditems protected, no drops/grants. Gloves/boots goals include actualverifiedshopoffers. Ordinaryemptyhand transition alreadycorrect, do not claim otherwise.9new/1591full expected; nativeWindowsXPstillunmeasured/15map4separate. Preserve600DATA/noquests/all124features/serverclientassets/rates; onlyaggregateowner diagnostics published. SeeALPHA125.md.

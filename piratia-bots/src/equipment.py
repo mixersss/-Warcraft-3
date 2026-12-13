@@ -172,6 +172,17 @@ class ItemCatalog:
             gain=max(1,gain) # A class weapon enables ranged attacks/spells even if a novice sword scores higher.
         return (gain,[chosen]) if gain>0 else None
 
+    def offhand_upgrade(self,own,identity,free_slots=None,item=None):
+        """One handed crusader sword through native empty-hand auto equip."""
+        if own.values.get(4)!=9 or not self.compatible(own,identity,item):return None
+        meta=self.effective(identity,item)
+        if meta['kind']!=1 or meta['links']!=[9,6] or meta.get('requires_links'):return None
+        if any(self.types.get(own.equipment.get(k))!=1 for k in (6,9)):return None
+        if free_slots is not None and free_slots<1:return None
+        old=self.loadout_score(own,{6:own.equipment[6]})
+        new=self.loadout_score(own,{6:identity},{6:item} if item else None)
+        return (new-old,[6]) if old is not None and new is not None and new>old else None
+
     def pair_upgrade(self,world,blacklist,now):
         """A bounded two-step comparison can cross a temporarily weaker first sword.
 
@@ -212,6 +223,7 @@ class ItemCatalog:
 class Equipment:
     def __init__(self,world,catalog,send,tell=lambda text:None):
         self.world,self.catalog,self.send,self.tell=world,catalog,send,tell
+        self.offhand_op=None;self.offhand_retry=0
         self.pending=None;self.pending_refill=None;self.pending_restore=None;self.blockers=[];self.settling=False
         self.next_action=0
         self.progression_first=False;self.next_optional=0;self.pending_bag=None
@@ -245,6 +257,42 @@ class Equipment:
                 return False
         return kind in weapon
 
+    def offhand_tick(self,now,policy,safe):
+        from crafting import unfix
+        from weapon_recovery import fingerprint
+        w=self.world;own=w.own;op=self.offhand_op
+        if op:
+            if now>=op['deadline'] or not own.alive:
+                self.offhand_op=None;self.offhand_retry=now+120;return False
+            if getattr(policy,'pending_action',None):policy.flush_action(now);return True
+            old=w.bag.get(op['empty']);new=w.bag.get(op['source'])
+            if not old or fingerprint(old)!=op['old'] or own.equipment.get(6):return True
+            if (not new or fingerprint(new)!=op['new'] or not new.valid
+                    or own.equipment.get(9)!=op['primary']):
+                self.offhand_op=None;self.offhand_retry=now+120;return False
+            from hunter import action_header
+            policy.emit(action_header(own.identity,policy.sequence,11)+struct.pack('>hh',op['source'],-1))
+            self.requests+=1;self.pending=(new.identity,[6],now+20)
+            self.pending_bag=(op['source'],new);self.offhand_op=None
+            return True
+        if not safe or now<self.offhand_retry or not w.bag_ready or w.bag_disabled:return False
+        free=max(0,(w.bag_capacity or 0)-len(w.bag))
+        options=[]
+        for slot,item in w.bag.items():
+            if not item.valid or item.max_endurance>0 and item.endurance<=0 or self.blacklist.get(item.identity,0)>now:continue
+            gain=self.catalog.offhand_upgrade(own,item.identity,free,item)
+            ordinary=self.catalog.upgrade(own,item.identity,free,item)
+            if gain and (not ordinary or gain[0]>ordinary[0]):options.append((gain[0],slot,item))
+        if not options:return False
+        _,slot,item=max(options,key=lambda row:(row[0],row[1]))
+        detail=own.equipment_details.get(6,{})
+        if detail.get('identity')!=own.equipment.get(6):return False
+        empty=next(i for i in range(w.bag_capacity) if i not in w.bag)
+        self.offhand_op={'empty':empty,'source':slot,'old':fingerprint(detail),
+                         'new':fingerprint(item),'primary':own.equipment[9],'deadline':now+20}
+        policy.emit(unfix(own.identity,policy.sequence,6,empty));self.requests+=1
+        return True
+
     def tick(self,now,policy,safe=True):
         own=self.world.own
         from coral_supplies import required_links
@@ -263,6 +311,7 @@ class Equipment:
             elif now>deadline:
                 self.failed+=1;self.blacklist[identity]=now+300;self.pending=None
             return self.pending is not None or self.settling
+        if self.offhand_tick(now,policy,safe):return True
         if not safe or not self.world.bag_ready or self.world.bag_disabled:return False
         if now<self.next_action:return self.settling
         self.settling=False

@@ -23,6 +23,7 @@ class Job:
         self.steps=steps;self.source=source;self.stop=stop
         self.context=contextvars.Context();self.future=concurrent.futures.Future()
         self.started=False;self.running=False;self.deadline=0;self.revision=0
+        self.scheduled_at=None
         self.woken=False;self.turns=0;self.maximum_turn=0;self.maximum_ready_wait=0
 
 
@@ -35,6 +36,7 @@ class ActorScheduler:
         for thread in self.threads:thread.start()
 
     def schedule(self,job,when):
+        job.scheduled_at=when
         job.revision+=1;self.serial+=1
         heapq.heappush(self.heap,(when,self.serial,job.revision,job))
         # Wakes replace deadlines. Discard stale generations before they grow
@@ -70,7 +72,7 @@ class ActorScheduler:
                     self.pending.pop(job,None)
                     if job not in self.jobs:continue
                     if job.running:job.woken=True
-                    else:self.schedule(job,now)
+                    elif job.scheduled_at is None or job.scheduled_at>now:self.schedule(job,now)
                 if now>=self.next_stop_check:
                     self.next_stop_check=now+.05
                     for job in self.jobs:
@@ -81,7 +83,7 @@ class ActorScheduler:
                     if candidate not in self.jobs or revision!=candidate.revision or candidate.running:
                         heapq.heappop(self.heap);continue
                     if due>now:break
-                    heapq.heappop(self.heap);job=candidate;job.running=True
+                    heapq.heappop(self.heap);job=candidate;job.running=True;job.scheduled_at=None
                     job.maximum_ready_wait=max(job.maximum_ready_wait,now-due)
                     self.active+=1;self.peak_active=max(self.peak_active,self.active);break
                 if job is None:

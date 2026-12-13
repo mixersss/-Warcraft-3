@@ -1,0 +1,17 @@
+{
+  "artifact": "Piratia-Alpha125-Complete.zip",
+  "sha256": "40cbfc5da7e97eb7668d8e9a5552afe69d67869ea7fb0a33213d9fd699e661f3",
+  "bytes": 6696667,
+  "tests": 1591,
+  "new_tests": 9,
+  "seconds": 125.554,
+  "prior_runtime_unchanged": 120,
+  "asset_files_unchanged": 65,
+  "server_payload_files_unchanged": 113,
+  "private_data_included": false,
+  "all600_saved_accounts_preserved": true,
+  "old124_ready_wake_regression_reproduced": true,
+  "native_second_sword_confirmation_tested": true,
+  "server_client_install_required": false,
+  "live_windows_xp_per_hour_measured": false
+}

@@ -132,10 +132,16 @@ class Town:
         signature=(id(data),id(self.life.prices),id(self.gear),free,owned,loadout_signature(w.own))
         if signature!=self.equipment_choices_key:
             choices=[]
-            for key,row in data['items'].items():
+            candidates=dict(data['items'])
+            for shops in getattr(self.life,'services',{}).get('shops',{}).values():
+                for shop in shops:
+                    for identity in shop['offers']:
+                        meta=getattr(self.gear,'gear',{}).get(identity,{})
+                        if meta.get('links') in ([3],[4]):candidates.setdefault(str(identity),{'level':meta['level']})
+            for key,row in candidates.items():
                 identity=int(key)
                 if identity in owned or not self.gear.compatible(w.own,identity):continue
-                upgrade=self.gear.upgrade(w.own,identity,free)
+                upgrade=self.gear.upgrade(w.own,identity,free) or getattr(self.gear,'offhand_upgrade',lambda *a:None)(w.own,identity,free)
                 price=self.life.prices.get(identity,0)
                 if upgrade and price>0:choices.append((row['level'],price,-upgrade[0],identity))
             self.equipment_choices=tuple(choices);self.equipment_choices_key=signature
@@ -420,7 +426,7 @@ class Town:
                             or identity==2312 and self.petcare and self.petcare.needs_food_visit())
                     if self.progression_visit and not urgent:continue
                     if not critical and price>cash//4:continue
-                    upgrade=self.gear.upgrade(own,identity,free)
+                    upgrade=self.gear.upgrade(own,identity,free) or getattr(self.gear,'offhand_upgrade',lambda *a:None)(own,identity,free)
                     if not critical and not upgrade:continue
                     if not critical:
                         change=self.gear.transition(own,identity,free)
