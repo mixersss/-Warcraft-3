@@ -83,6 +83,8 @@ class Transport:
                 'maximum_service_gap_seconds':round(self.maximum_service_gap,6),
                 'unpublished_packets':int(self.unpublished is not None),
                 'read_paused_for_consumer':self.unpublished is not None,
+                'buffered_inbound_bytes':len(self.wire.buffer),
+                'expected_inbound_frame_bytes':int.from_bytes(self.wire.buffer[:2],'big') if len(self.wire.buffer)>=2 else None,
                 'socket_write_would_block':self.write_would_block,
                 'scheduled_late_frame_writes':self.scheduled_late_writes,
                 'maximum_decode_slice_seconds':round(self.maximum_decode_seconds,6),

@@ -1,0 +1,35 @@
+{
+  "source": "three owner-provided Alpha126 actor reports",
+  "scope": "two last sessions longer than7minutes, one52second session; not a whole fleet census",
+  "reports": 3,
+  "level_range": [
+    46,
+    48
+  ],
+  "zero_attack_requests": 3,
+  "zero_session_xp": 3,
+  "older_two": {
+    "session_seconds": [
+      458.602,
+      443.97
+    ],
+    "last_requested_movement_packets": [
+      33,
+      36
+    ],
+    "last_observed_movement_packets": [
+      11,
+      12
+    ],
+    "seconds_without_received_bytes": [
+      193.73,
+      73.56
+    ],
+    "confirmed_hunting_arrivals": 0
+  },
+  "optional_revive_book_before_first_xp_observed": true,
+  "actual_incomplete_frame_in_owner_stream_not_proven": true,
+  "old126_watchdog_incomplete_byte_blocks_recovery_after3600s_reproduced": true,
+  "new_stale_incomplete_frame_recovery_at130s_tested": true,
+  "privacy": "Derived observations only. No account data, raw reports or character identities."
+}

@@ -2743,6 +2743,7 @@ def _hunt_steps(client, seconds, stop, report, navigation, tell, bot_name, chat_
                                           'seconds_since_sent_frame':round(max(0,now-client.wire.last_send),2),
                                           'gate_ping_answers':report.result.get('gate_ping_answers',0),
                                           'game_ping_answers':report.result.get('game_ping_answers',0)}
+        report.result['connection_watchdog']=connection_watchdog.summary()
         report.result['route_planning']=policy.nav.planning_stats()
         if policy.group_hunt:report.result['hunt_party']=policy.group_hunt.summary()
         report.result['sitting']=policy.sitting.summary()

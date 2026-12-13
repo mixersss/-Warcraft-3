@@ -1,0 +1,23 @@
+{
+  "artifact": "Piratia-Alpha127-Complete.zip",
+  "sha256": "805753e31ab8641e5c1fef542cf5f8760c3d190fba85de41b1119a0f50bfc397",
+  "bytes": 6712594,
+  "tests": 1613,
+  "new_tests": 14,
+  "seconds": 119.697,
+  "prior_runtime_unchanged": 119,
+  "asset_files_unchanged": 65,
+  "server_payload_files_unchanged": 113,
+  "private_data_included": false,
+  "all600_saved_accounts_preserved": true,
+  "old126_stale_partial_buffer_blocks_recovery_reproduced": true,
+  "stale_incomplete_frame_timeout_tested": true,
+  "raw_bytes_retained": true,
+  "recent_partial_progress_full_frame_and_idle_listener_protected": true,
+  "real_local_socket_fragment_tested": true,
+  "optional_remote_supplies_require_real_session_xp": true,
+  "missing_primary_weapon_required_ticket_urgent_food_and_fairy_food_exempt": true,
+  "prior125_second_sword_checks_retained": true,
+  "server_client_install_required": false,
+  "live_windows_xp_per_hour_measured": false
+}

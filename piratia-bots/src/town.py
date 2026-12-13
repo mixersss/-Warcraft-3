@@ -421,6 +421,15 @@ class Town:
                     if price<=0 or price+purchase_reserve+food_reserve>cash:continue
                     if self.petcare and identity not in PET_IDS|{1847,227,2312,4602,4603,4604}|trip_items and identity not in self.combat_items and price>max(0,cash-reserve-self.petcare.savings()):continue
                     critical=identity in essentials
+                    # Owning enough gold for Revival or a secondary upgrade is
+                    # not a reason to leave the hunting map before earning XP.
+                    # This applies before a camp has been committed as well.
+                    if map_name!=w.map and getattr(policy,'fast_progression',False) is True:
+                        earned=getattr(getattr(policy,'learning',None),'session_gain',0)>0
+                        survival=(healing and identity==healing[0] and
+                                  (own.values.get(1,0)<own.values.get(31,1)*.85 or getattr(policy,'mana_resting',False)))
+                        pet_food=(identity==2312 and self.petcare and self.petcare.needs_food_visit())
+                        if not (earned or identity in combat_items or identity in trip_items or survival or pet_food):continue
                     urgent=(identity in combat_items or identity==self.emergency_ticket or identity in trip_items
                             or identity==self.development.item()
                             or self.local_maintenance and identity==self.local_maintenance[0]
