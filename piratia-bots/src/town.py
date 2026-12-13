@@ -44,6 +44,7 @@ class Town:
         self.local_maintenance=None;self.next_maintenance=0
         self.trip_purchase=False
         self.hunt_local_only=False
+        self.missing_shop_npc_since=None
         from service_budget import ServiceBudget
         self.service_budget=ServiceBudget()
         self.optional_purchase=False
@@ -444,8 +445,8 @@ class Town:
                     job=own.values.get(4)
                     caster_blocked=(job in (5,13,14) and (not w.skills.get(99,{}).get('level') or self.gear.types.get(own.equipment.get(9))!=9)
                                     or self.urgent_coral())
-                    if (caster_blocked or attack_blocked) and identity in combat_items:priority=-2
-                    if identity in trip_items:priority=-1
+                    if (caster_blocked or attack_blocked) and identity in combat_items:priority=-3
+                    if identity in trip_items:priority=-2
                     # Do not let cheap generic ticket stock outrank the paid
                     # development goal that brought this actor to the shops.
                     # Native survival/coral and explicit journey supplies retain
@@ -454,7 +455,7 @@ class Town:
                     if identity==self.emergency_ticket and identity not in trip_items:priority=max(priority,1)
                     if (identity==2312 and self.petcare and getattr(self.petcare,'urgent_hunger',lambda:False)()
                             or healing and identity==healing[0] and
-                            (own.values.get(1,0)<own.values.get(31,1)*.85 or getattr(policy,'mana_resting',False))):priority=-3
+                            (own.values.get(1,0)<own.values.get(31,1)*.85 or getattr(policy,'mana_resting',False))):priority=-4
                     travel=approach+math.dist(arrival,shop['position'])
                     score=gain/max(1,price)/(1+travel/12000)
                     options.append(((priority,-score,travel,price,shop['key'],identity),
@@ -586,6 +587,7 @@ class Town:
             self.failed_suppliers[self.supplier_key(failed)]=now+300
             if len(self.failed_suppliers)>128:self.failed_suppliers.pop(next(iter(self.failed_suppliers)))
         self.supply_plan=None
+        self.missing_shop_npc_since=None
         self.trip_purchase=False
         self.visit_started=None;self.visit_deadline=0;self.visit_key=None
         self.approach_progress=None
@@ -753,6 +755,15 @@ class Town:
                 and returner.tick(now,policy,destination=w.map) is True):
             self.reason=returner.reason;return True
         npc=npc_near(w,point)
+        if not npc and math.dist(w.own.position,point)<=220:
+            if self.missing_shop_npc_since is None:self.missing_shop_npc_since=now
+            if now-self.missing_shop_npc_since>=8:
+                self.finish(now,300)
+                self.reason='Торговец не появился у проверенной точки; откладывает этот магазин и продолжает охоту'
+                return False
+            self.reason='у точки магазина; ждёт появления НПС от сервера'
+            return True
+        self.missing_shop_npc_since=None
         if npc and math.dist(policy.position(now),npc.position)<=220:
             policy.send(301,talk_request(npc.identity));self.context=npc.identity,'talk',now+8;return True
         centre=npc.position if npc else point

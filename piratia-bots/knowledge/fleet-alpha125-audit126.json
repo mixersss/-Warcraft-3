@@ -1,0 +1,261 @@
+{
+  "reports": 391,
+  "versions": {
+    "AutoAccountsAlpha125": 391
+  },
+  "stages": {
+    "interrupted": 384,
+    "entering_map": 6,
+    "cancelled": 1
+  },
+  "states": {
+    "торгует в городском ларьке": 2,
+    "применяет боевой навык 81": 1,
+    "выбирает известный лагерь": 69,
+    "маршрут отправлен": 142,
+    "обход препятствия; повторный поиск цели": 35,
+    "встаёт после восстановления": 3,
+    "продолжает бой: ожидает следующий серверный удар": 3,
+    "восстановление: покупает еду": 1,
+    "встаёт перед продолжением дел": 1,
+    "None": 7,
+    "нет свободного проверенного маршрута; повторный поиск": 5,
+    "надевает подходящую экипировку": 5,
+    "ищет покупку в другом городе: Tailor - Granny Nila": 1,
+    "покупки у городского торговца": 44,
+    "восстанавливает HP сидя": 2,
+    "ищет покупку в другом городе: Tailor - Hannah": 2,
+    "ищет покупку в другом городе: Grocery - Amos": 2,
+    "атака отправлена; ожидает результат": 2,
+    "Переход к точке прокачки: Argent Teleporter - Jovial": 2,
+    "подбор нужного лута; результат подтверждает сервер": 1,
+    "смотрит городские ларьки": 15,
+    "Переход к точке прокачки: Island Teleporter - Silvius": 3,
+    "подход к выбранному мобу": 1,
+    "действие с предметом отправлено": 2,
+    "ожидание достоверных данных карты": 4,
+    "переход в Icicle City": 2,
+    "нет выхода по физической сетке; повторная проверка через 5 секунд; нет двойного подтверждения билета и прибытия": 1,
+    "ожидание торговли": 3,
+    "идёт на городское место торговли": 3,
+    "нет выхода по физической сетке; повторная проверка через 5 секунд": 6,
+    "идёт чинить классовое оружие и изношенную экипировку": 1,
+    "готовит городской ларёк": 1,
+    "переход в Shaitan City": 4,
+    "ожидает подтверждение операции торговца": 1,
+    "выходит из исключённой клетки по проверенным физическим ячейкам": 4,
+    "относит ценности в банк": 1,
+    "нет выхода по физической сетке; повторная проверка через 5 секунд; нет собственного билета для возврата": 1,
+    "надевает рабочую экипировку перед выходом с кромки": 2,
+    "observe": 6
+  },
+  "maps": {
+    "garner": 375,
+    "darkblue": 8,
+    "None": 7,
+    "eastgoaf": 1
+  },
+  "metrics": {
+    "hunt.hunting_learning.session_seconds": {
+      "count": 384,
+      "median": 191.98,
+      "p90": 348.291,
+      "max": 388.886,
+      "sum": 73720.442
+    },
+    "hunt.hunting_learning.seconds_without_xp": {
+      "count": 384,
+      "median": 167.283,
+      "p90": 321.09,
+      "max": 387.967,
+      "sum": 65782.735
+    },
+    "hunt.hunting_learning.session_xp_gained": {
+      "count": 384,
+      "median": 0.0,
+      "p90": 328,
+      "max": 1551922,
+      "sum": 15228903
+    },
+    "hunt.hunting_learning.session_xp_lost": {
+      "count": 384,
+      "median": 0.0,
+      "p90": 0,
+      "max": 38433,
+      "sum": 299453
+    },
+    "hunt.hunting_learning.session_xp_net": {
+      "count": 384,
+      "median": 0.0,
+      "p90": 0,
+      "max": 1551922,
+      "sum": 14929450
+    },
+    "decision_loop.maximum_decision_gap_seconds": {
+      "count": 376,
+      "median": 5.128,
+      "p90": 9.807,
+      "max": 19.125,
+      "sum": 2355.086
+    },
+    "decision_loop.policy_max_seconds": {
+      "count": 378,
+      "median": 0.206,
+      "p90": 0.591,
+      "max": 1.009,
+      "sum": 107.967
+    },
+    "decision_loop.snapshot_wall_seconds": {
+      "count": 378,
+      "median": 0.043,
+      "p90": 0.19,
+      "max": 1.69,
+      "sum": 37.057
+    },
+    "network_pump.maximum_event_age_seconds": {
+      "count": 384,
+      "median": 10.048,
+      "p90": 18.119,
+      "max": 19.913,
+      "sum": 4118.8
+    },
+    "network_pump.oldest_queued_event_age_seconds": {
+      "count": 384,
+      "median": 0.168,
+      "p90": 6.171,
+      "max": 17.481,
+      "sum": 614.122
+    },
+    "hunt.world.gold": {
+      "count": 384,
+      "median": 3645765.0,
+      "p90": 5952434,
+      "max": 11998265,
+      "sum": 1451784217
+    },
+    "hunt.attack_requests": {
+      "count": 384,
+      "median": 0.0,
+      "p90": 2,
+      "max": 73,
+      "sum": 882
+    },
+    "hunt.observed_deaths_with_own_hit": {
+      "count": 384,
+      "median": 0.0,
+      "p90": 0,
+      "max": 15,
+      "sum": 174
+    },
+    "hunt.revive_requests": {
+      "count": 384,
+      "median": 0.0,
+      "p90": 0,
+      "max": 1,
+      "sum": 11
+    },
+    "hunt.path_recoveries": {
+      "count": 384,
+      "median": 4.0,
+      "p90": 13,
+      "max": 18,
+      "sum": 1957
+    },
+    "hunting_travel.confirmed_arrivals": {
+      "count": 378,
+      "median": 0.0,
+      "p90": 1,
+      "max": 2,
+      "sum": 64
+    },
+    "hunting_travel.timeouts": {
+      "count": 378,
+      "median": 0.0,
+      "p90": 1,
+      "max": 2,
+      "sum": 51
+    },
+    "vendor.confirmed_sales": {
+      "count": 384,
+      "median": 0.0,
+      "p90": 1,
+      "max": 10,
+      "sum": 96
+    },
+    "town.confirmed_purchases": {
+      "count": 384,
+      "median": 0.0,
+      "p90": 2,
+      "max": 4,
+      "sum": 228
+    },
+    "repair.confirmed_repairs": {
+      "count": 384,
+      "median": 0.0,
+      "p90": 0,
+      "max": 2,
+      "sum": 5
+    },
+    "petcare.confirmed_feeds": {
+      "count": 384,
+      "median": 0.0,
+      "p90": 1,
+      "max": 4,
+      "sum": 86
+    },
+    "petcare.growth_successes": {
+      "count": 384,
+      "median": 0.0,
+      "p90": 0,
+      "max": 1,
+      "sum": 8
+    },
+    "petcare.timeouts": {
+      "count": 384,
+      "median": 0.0,
+      "p90": 1,
+      "max": 3,
+      "sum": 76
+    },
+    "xp_boosters.confirmed": {
+      "count": 378,
+      "median": 0.0,
+      "p90": 0,
+      "max": 1,
+      "sum": 4
+    },
+    "skills.confirmed_learns_or_upgrades": {
+      "count": 384,
+      "median": 0.0,
+      "p90": 0,
+      "max": 1,
+      "sum": 10
+    },
+    "reconnect_attempts": {
+      "count": 391,
+      "median": 0,
+      "p90": 0,
+      "max": 1,
+      "sum": 1
+    }
+  },
+  "progress": {
+    "positive_gross": 40,
+    "positive_net": 38,
+    "negative_net": 3,
+    "level_gained": 11,
+    "level_lost": 0,
+    "no_xp_600": 0,
+    "no_xp_1800": 0,
+    "native_revive_requests": 11,
+    "empty_selected_models": 26,
+    "no_attack_requests": 306,
+    "pet_owned": 314,
+    "pet_full_growth_no_fruit": 205,
+    "pet_urgent_hunger": 88,
+    "stall_active": 2
+  },
+  "runtime_files_matching_published125": 124,
+  "scope": "Interrupted early launch; last-session median191.980s not a whole-night600actor trial",
+  "privacy": "Only derived aggregate counts and percentiles, no raw reports or identities"
+}

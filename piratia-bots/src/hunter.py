@@ -4,6 +4,7 @@ import struct
 import time
 import random
 import json
+import sys
 from pathlib import Path
 NORMAL_ATTACKS={int(k):v["range_cm"] for k,v in json.loads((Path(__file__).resolve().parents[1]/"assets/normal-attacks.json").read_text())["skills"].items()}
 from classic_wire import sequence
@@ -51,6 +52,7 @@ class Hunter:
         self.sequence, self.fight = 1, 0
         self.attack_failure_seen=0;self.last_attack_stop=-1e9;self.attack_move_revision=-1
         self.end_action_requests=0
+        self.action_stop_reasons={}
         self.action_open=False
         self.pending_action=None;self.clock=time.monotonic();self.queued_actions=self.flushed_actions=0
         self.last_sent_sequence=None;self.sent_action_counts={};self.last_delivery_receipt=None
@@ -445,6 +447,11 @@ class Hunter:
                     identity,deadline=spells.buff_pending;spells.buff_pending=identity,deadline+delay
 
     def stop_action(self):
+        frame=sys._getframe(1)
+        if frame.f_code.co_name=='emit':frame=frame.f_back
+        reason=type(frame.f_locals.get('self')).__name__+'.'+frame.f_code.co_name
+        if len(self.action_stop_reasons)<64 or reason in self.action_stop_reasons:
+            self.action_stop_reasons[reason]=self.action_stop_reasons.get(reason,0)+1
         if self.last_sent_kind==1:self.cancelled_move_packet=self.move_packet
         self.send(7,b'');self.end_action_requests+=1;self.action_open=False
 
@@ -638,9 +645,17 @@ class Hunter:
         # its fight starts. Only SKILL_SRC termination ends that whole action.
         return kind is None or (self.last_sent_kind==1 and kind==1) or (self.last_sent_kind==2 and kind==3)
 
+    def awaiting_move_ack(self,now):
+        return bool(self.action_open and self.last_sent_kind==1 and self.move_map==self.world.map
+                    and self.move_packet is not None and self.cancelled_move_packet!=self.move_packet
+                    and self.world.move_packet_number!=self.move_packet
+                    and (self.world.move_packet_number is not None or self.world.move_revision==self.move_revision)
+                    and now-self.move_sent<30)
+
     def observe_movement(self,now):
         """Respect real stops before the requested end; do not blacklist our EndAction."""
         w=self.world
+        if self.awaiting_move_ack(now):return
         if not self.sent_move_points or self.move_map!=w.map or self.last_sent_kind!=1:return
         origin=self.position(now)
         if w.move_revision!=self.move_stop_seen:
@@ -742,6 +757,9 @@ class Hunter:
         own = self.world.own
         origin = self.position(now)
         same_goal = self.move_goal and distance(self.move_goal,goal)<200
+        if same_goal and self.awaiting_move_ack(now):
+            self.movement_ack_waits=getattr(self,'movement_ack_waits',0)+1
+            return True
         if now-self.move_sent<.65:
             return True
         if same_goal:
@@ -2375,8 +2393,10 @@ class Hunter:
 
     def summary(self):
         return {'delivery_timer_rebases':self.delivery_timer_rebases,'escape_plan':self.escape_plan.summary() if self.escape_plan else {},'economy':self.economy.summary(self.world,self.clock) if self.economy else {},'farm_reason':self.farm_reason(),'npc_knowledge':self.npc_knowledge.summary(self.world.map,self.world.own.position) if self.npc_knowledge else {},'combat_skills':self.combat_skills.summary() if self.combat_skills else {},'combat_safety':{'zone_revision':getattr(self.nav,'combat_zone_revision','unknown'),'protected_fights_stopped':self.protected_fights_stopped,'protected_target_checks':self.protected_target_checks,'last_protected_target':self.last_protected_target,'immune_fights_released':self.immune_fights_released,'own_position_allows_combat':self.combat_allowed(self.world.own.position) if self.world.own else None},'portal_shortcut':self.shortcut.summary() if self.shortcut else {},'offmesh_recovery':{'reason':self.offmesh_reason,'route':list(self.offmesh_route),'retry_in_seconds':max(0,self.offmesh_next-self.clock),'rejected_steps':len(self.offmesh_blocked)},'mob_knowledge':self.mob_knowledge.summary(self.world.map,self.world.own.position,self.world.own.values.get(LV,1)) if self.mob_knowledge else {},'tactic':self.tactic,'activity':self.activity.summary(),'stuck_return':self.stuck_return.summary(),'offmesh_recovery_requests':self.offmesh_requests,'schedule':self.tactic_schedule.summary() if self.tactic_schedule else None,'state': self.mode,'state_seconds':max(0,self.clock-self.mode_since),
-                'camp_errands_deferred':getattr(self,'camp_errands_deferred',0),'camp_selection_cache_hits':getattr(self,'camp_cache_hits',0),'empty_camps_shared':getattr(self,'empty_camp_observations',0),'background_planning_task':self.background_task,'quest_combat_priority':self.quest_combat_ready,'movement_obstacles':{'unexpected_stops':self.blocked_move_stops,'accepted_routes_without_native_progress':self.native_move_stalls,'last_step':self.last_blocked_step},'retreat':{'active':self.resting,'goal_cm':self.retreat_goal,'replans_after_stop':self.retreat_replans},'inventory_blocker':self.inventory_blocker,'farm_plan':{'target':self.target_explanation(),'character_level':self.world.own.values.get(LV),'models':sorted(self.planned_models()),'replans':self.farm_plan_changes},
+                'action_stop_reasons':dict(self.action_stop_reasons),'movement_ack_waits':getattr(self,'movement_ack_waits',0),'camp_errands_deferred':getattr(self,'camp_errands_deferred',0),'camp_selection_cache_hits':getattr(self,'camp_cache_hits',0),'empty_camps_shared':getattr(self,'empty_camp_observations',0),'background_planning_task':self.background_task,'quest_combat_priority':self.quest_combat_ready,'movement_obstacles':{'unexpected_stops':self.blocked_move_stops,'accepted_routes_without_native_progress':self.native_move_stalls,'last_step':self.last_blocked_step},'retreat':{'active':self.resting,'goal_cm':self.retreat_goal,'replans_after_stop':self.retreat_replans},'inventory_blocker':self.inventory_blocker,'farm_plan':{'target':self.target_explanation(),'character_level':self.world.own.values.get(LV),'models':sorted(self.planned_models()),'replans':self.farm_plan_changes},
                 'hunting_learning':self.learning.summary(),'hunting_coordinates':self.hunting_coordinates(),
+                'movement_ack':{'requested_packet':self.move_packet,'native_packet':self.world.move_packet_number,
+                                'native_state':self.world.move_state,'waiting':self.awaiting_move_ack(self.clock)},
                 'action_wait':{'pending':bool(self.pending_action),'kind':self.pending_action[0][8] if self.pending_action else None,
                                'seconds':round(max(0,self.clock-self.pending_action[1]+.15),2) if self.pending_action else 0,
                                'last_sent_kind':self.last_sent_kind,'stop_kind':self.world.stop_packet_kind,'matching_stop':self.action_stopped()},

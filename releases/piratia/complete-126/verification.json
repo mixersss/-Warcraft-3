@@ -1,0 +1,20 @@
+{
+  "artifact": "Piratia-Alpha126-Complete.zip",
+  "sha256": "b571944b07348a399aa3c6663ecb3426edc62292690d07f7c7d462eb4ef334e7",
+  "bytes": 6705802,
+  "tests": 1599,
+  "new_tests": 8,
+  "seconds": 130.425,
+  "prior_runtime_unchanged": 121,
+  "asset_files_unchanged": 65,
+  "server_payload_files_unchanged": 113,
+  "private_data_included": false,
+  "all600_saved_accounts_preserved": true,
+  "four_old125_behavioural_errors_reproduced": true,
+  "delayed_and_stale_native_move_ack_tested": true,
+  "missing_npc_no_oscillation_tested": true,
+  "required_ticket_before_gear_tested": true,
+  "prior125_second_sword_checks_retained": true,
+  "server_client_install_required": false,
+  "live_windows_xp_per_hour_measured": false
+}

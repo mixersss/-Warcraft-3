@@ -5,8 +5,8 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT.parent / 'releases' / 'piratia' / 'auto-bots-125'
-NAME = 'Piratia-Auto-Bots-Alpha125'
+OUT = ROOT.parent / 'releases' / 'piratia' / 'auto-bots-126'
+NAME = 'Piratia-Auto-Bots-Alpha126'
 
 
 def main():
@@ -38,6 +38,7 @@ def main():
     sources += [ROOT/'knowledge/ALPHA121.md',ROOT/'knowledge/fleet-alpha120-audit121.json']
     sources += [ROOT/'knowledge/ALPHA122.md',ROOT/'knowledge/fleet-alpha121-audit122.json']
     sources += [ROOT/'knowledge/ALPHA123.md',ROOT/'knowledge/LEVELING-ANALYSIS123.md',ROOT/'knowledge/fleet-alpha122-audit123.json',ROOT/'knowledge/mob-gear-coverage123.json']
+    sources += [ROOT/'knowledge/ALPHA126.md',ROOT/'knowledge/fleet-alpha125-audit126.json']
     sources += [ROOT/'knowledge/ALPHA125.md',ROOT/'knowledge/fleet-alpha124-audit125.json']
     sources += [ROOT/'knowledge/ALPHA124.md',ROOT/'knowledge/LEVELING-ANALYSIS124.md',ROOT/'knowledge/fleet-alpha123-audit124.json']
     sources += [ROOT/'knowledge/ALPHA119.md',ROOT/'knowledge/fleet-alpha118-audit119.json']
@@ -522,8 +523,9 @@ def main():
     manifest.update(alpha123={'bot_tests':1554,'new_regressions':17,'actor_ai_workers':8,'all600_actor_states_preserved':True,'navigation_context_follows_actor':True,'one_world_mutator_per_actor':True,'selector_registration_does_not_gate_native_actor_io':True,'reader_cleanup_never_waits_pool_allocation_lock':True,'stale_closed_descriptor_reconciled_without_touching_live_owner':True,'runtime_limit':600,'quests_remain_disabled':True,'server_patch_changed':False,'live_windows_verified':False},status='Alpha123: bounded cooperative actor turns, actor-local navigation, asynchronous selector attachment, and source-backed leveling audit.')
     manifest.update(alpha124={'bot_tests':1582,'new_regressions':28,'healthy_committed_camp_defers_distant_optional_supply':True,'nearby_errand_callback_restricts_all_supplier_choices':True,'funded_development_outranks_generic_return_stock':True,'required_trip_tickets_preserved':True,'supplier_requires_same_land_approach':True,'urgent_recovery_food_restock_includes_owned_partial_stack':True,'unreachable_urgent_food_requests_real_return':True,'native_payments_and_dialogues_preserved':True,'runtime_limit':600,'quests_remain_disabled':True,'server_patch_changed':False,'live_windows_verified':False},status='Alpha124: preserve productive camp journeys, rank paid development over spare tickets, and reject overwater supplier approaches without blocking essential native supplies.')
     manifest.update(alpha125={'bot_tests':1591,'new_regressions':9,'ready_wake_preserves_queue_position':True,'native_paid_second_sword_upgrade':True,'verified_glove_boot_offers_added_to_goals':True,'runtime_limit':600,'quests_remain_disabled':True,'server_patch_changed':False,'live_windows_verified':False},status='Alpha125: ready actor fairness, native second sword replacement and verified armour shopping goals.')
+    manifest.update(alpha126={'bot_tests':1599,'new_regressions':8,'matching_move_ack_wait_seconds':30,'stale_move_ack_does_not_restart_walk':True,'missing_shop_npc_wait_seconds':8,'missing_shop_backoff_seconds':300,'required_trip_ticket_above_funded_gear':True,'native_shortened_route_and_collision_checks_retained':True,'action_stop_reason_diagnostics':True,'runtime_limit':600,'quests_remain_disabled':True,'server_patch_changed':False,'live_windows_verified':False},status='Alpha126: match outstanding movement ACKs before repeating routes, bound absent-seller approach and finish required ticket procurement.')
     (OUT / 'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
-    (OUT / 'README.md').write_bytes((ROOT / 'knowledge/ALPHA125.md').read_bytes())
+    (OUT / 'README.md').write_bytes((ROOT / 'knowledge/ALPHA126.md').read_bytes())
     print(artifact)
     print(manifest['sha256'])
 
