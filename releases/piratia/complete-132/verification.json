@@ -1,0 +1,22 @@
+{
+  "artifact": "Piratia-Alpha132-Complete.zip",
+  "sha256": "e3d4a88dbc38d224a60245c36c5c514b493fdb873a48e3a0b2f8d00f431300db",
+  "bytes": 6759997,
+  "tests": 1675,
+  "new_tests": 17,
+  "seconds": 146.829,
+  "prior_runtime_unchanged": 118,
+  "asset_files_unchanged": 66,
+  "server_payload_files_unchanged": 113,
+  "private_data_included": false,
+  "all600_saved_accounts_preserved": true,
+  "old131_behavior_failures_reproduced": 3,
+  "two_sword_goal_and_real_quantity_two_purchase_tested": true,
+  "two_native_equips_and_active_combat_protection_tested": true,
+  "late_offhand_unfix_ack_and_missing_ack_timeout_tested": true,
+  "ticket_purchase_to_use_clock_transition_and_finite_deadlines_tested": true,
+  "source_fleet_analysis_version": 129,
+  "fresh_live131_run_provided": false,
+  "server_client_install_required": false,
+  "live_windows_xp_per_hour_measured": false
+}

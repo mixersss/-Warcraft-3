@@ -25,7 +25,9 @@ class ProgressionFunding:
         if not write_snapshot(self.path,data):self.save_errors+=1
 
     def owned(self):
-        return bool(self.goal and self.town.count(self.goal['item']))
+        if not self.goal:return False
+        target=getattr(self.town,'gear_stock_target',lambda i:1)(self.goal['item']) if self.goal['kind']=='gear' else 1
+        return self.town.count(self.goal['item'])>=target
 
     def item(self):
         return self.goal['item'] if self.goal and not self.owned() else None
@@ -34,7 +36,9 @@ class ProgressionFunding:
         identity=self.item()
         if identity is None:return 0
         # Keep a paid reserve for actual food/repair/travel handled by Town.
-        return self.town.life.prices.get(identity,0)+5000
+        target=getattr(self.town,'gear_stock_target',lambda i:1)(identity) if self.goal['kind']=='gear' else 1
+        missing=max(1,target-self.town.count(identity))
+        return self.town.life.prices.get(identity,0)*missing+5000
 
     def tick(self,now,learning):
         w=self.world;t=self.town
@@ -42,8 +46,13 @@ class ProgressionFunding:
         if self.goal:
             identity=self.goal['item'];kind=self.goal['kind']
             if kind=='gear':
-                done=identity in w.own.equipment.values()
-                obsolete=not self.owned() and not t.gear.upgrade(w.own,identity)
+                ordinary=t.gear.upgrade(w.own,identity)
+                offhand=getattr(t.gear,'offhand_upgrade',lambda *a:None)(w.own,identity)
+                pair=getattr(t.gear,'pair_purchase_gain',lambda *a:None)(w.own,identity)
+                dual=w.own.values.get(4)==9 and getattr(t.gear,'types',{}).get(identity)==1
+                done=(all(t.gear.types.get(w.own.equipment.get(k))==1 for k in (6,9))
+                      and not ordinary and not offhand) if dual else identity in w.own.equipment.values()
+                obsolete=not self.owned() and not (ordinary or offhand or pair)
             else:
                 skill=t.life.books.get(identity,{}).get('skill')
                 done=bool(skill and w.skills.get(skill,{}).get('level',0))

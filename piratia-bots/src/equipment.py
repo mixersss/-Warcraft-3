@@ -193,6 +193,17 @@ class ItemCatalog:
         new=self.loadout_score(own,{6:identity},{6:item} if item else None)
         return (new-old,[6]) if old is not None and new is not None and new>old else None
 
+    def pair_purchase_gain(self,own,identity):
+        """Price two real one-handers before replacing a two-handed crusader weapon."""
+        if own.values.get(4)!=9 or not self.compatible(own,identity):return None
+        meta=self.effective(identity)
+        if meta['kind']!=1 or meta['links']!=[9,6] or meta.get('requires_links'):return None
+        primary=own.equipment.get(9);current=self.effective(primary,own.equipment_details.get(9))
+        if not current or not {6,9}<=set(current.get('requires_links',())):return None
+        before=self.loadout_score(own,{k:own.equipment.get(k,0) for k in (6,9)})
+        after=self.loadout_score(own,{6:identity,9:identity})
+        return after-before if before is not None and after is not None and after>before else None
+
     def pair_upgrade(self,world,blacklist,now):
         """A bounded two-step comparison can cross a temporarily weaker first sword.
 
@@ -256,6 +267,8 @@ class Equipment:
             return link in own.required_coral_links and (self.catalog.types.get(own.equipment.get(link))!=29
                     or worn.get('energy',0)<need or worn.get('valid') is False)
         job=own.values.get(4)
+        if (job==9 and kind==1 and link==6 and not own.equipment.get(6)
+                and self.catalog.types.get(own.equipment.get(9))==1):return True
         if job in (1,8,9) and kind in (1,2) and link==9:
             current=own.equipment_details.get(9,{})
             return not own.equipment.get(9) or current.get('valid') is False or current.get('endurance',1)<=0
@@ -272,7 +285,10 @@ class Equipment:
         from weapon_recovery import fingerprint
         w=self.world;own=w.own;op=self.offhand_op
         if op:
-            if now>=op['deadline'] or not own.alive:
+            if not own.alive:
+                self.offhand_op=None;self.offhand_retry=now+120;return False
+            ready=bool(w.bag.get(op['empty']) and fingerprint(w.bag[op['empty']])==op['old'] and not own.equipment.get(6))
+            if now>=op['deadline'] and not ready:
                 self.offhand_op=None;self.offhand_retry=now+120;return False
             if getattr(policy,'pending_action',None):policy.flush_action(now);return True
             old=w.bag.get(op['empty']);new=w.bag.get(op['source'])
@@ -304,6 +320,7 @@ class Equipment:
         return True
 
     def tick(self,now,policy,safe=True):
+        self.last_tick=now
         own=self.world.own
         from coral_supplies import required_links
         own.required_coral_links=required_links(self.world)
@@ -381,6 +398,7 @@ class Equipment:
     def summary(self):
         return {'plan_scans':getattr(self,'plan_scans',0),'cached_plan_reuses':getattr(self,'cached_scans',0),'candidate_blockers':self.blockers[:24],'pending_item':self.pending[0] if self.pending else None,'requests':self.requests,'confirmed_equips':self.confirmed,
                 'weapon_recovery':self.weapon_recovery.summary(),
+                'offhand_transition':{'stage':'unequip' if self.offhand_op else 'equip' if self.pending and self.pending[1]==[6] else None,'retry_in_seconds':max(0,self.offhand_retry-getattr(self,'last_tick',0))},
                 'confirmation_timeouts':self.failed,'bag_received':self.world.bag_ready,
                 'inventory_paused':self.world.bag_disabled,
                 'equipped_items':dict(self.world.own.equipment),'equipped_item_details':dict(self.world.own.equipment_details)}

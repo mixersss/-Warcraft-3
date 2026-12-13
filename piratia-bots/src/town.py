@@ -79,6 +79,8 @@ class Town:
                 self.petcare.any_fairy() and self.petcare.count(2312)<getattr(self.petcare,'food_stock_target',lambda:6)()):result.add(2312)
         if self.emergency_ticket and not self.count(self.emergency_ticket):result.add(self.emergency_ticket)
         if self.development.item():result.add(self.development.item())
+        sword=self.crusader_sword_goal()
+        if sword:result.add(sword)
         fruit=getattr(self.petcare,'ripe_fruit',lambda:None)()
         if fruit and not self.count(fruit):result.add(fruit)
         return result
@@ -130,7 +132,8 @@ class Town:
         # per-actor result; cash changes only re-rank the same real candidates.
         # Do not rescore every item from every nested funding/shop predicate.
         from equipment import loadout_signature
-        signature=(id(data),id(self.life.prices),id(self.gear),free,owned,loadout_signature(w.own))
+        stock=tuple(sorted((i.identity,i.count) for i in w.bag.values()))
+        signature=(id(data),id(self.life.prices),id(self.gear),free,owned,stock,loadout_signature(w.own))
         if signature!=self.equipment_choices_key:
             choices=[]
             candidates=dict(data['items'])
@@ -141,9 +144,13 @@ class Town:
                         if meta.get('links') in ([3],[4]):candidates.setdefault(str(identity),{'level':meta['level']})
             for key,row in candidates.items():
                 identity=int(key)
-                if identity in owned or not self.gear.compatible(w.own,identity):continue
+                quantity=max(0,self.gear_stock_target(identity)-self.count(identity))
+                if not quantity or not self.gear.compatible(w.own,identity):continue
+                if self.gear_stock_target(identity)==2 and free<quantity+1:continue
                 upgrade=self.gear.upgrade(w.own,identity,free) or getattr(self.gear,'offhand_upgrade',lambda *a:None)(w.own,identity,free)
-                price=self.life.prices.get(identity,0)
+                pair=getattr(self.gear,'pair_purchase_gain',lambda *a:None)(w.own,identity)
+                if pair and free>=quantity+1:upgrade=upgrade or (pair,[9,6])
+                price=self.life.prices.get(identity,0)*quantity
                 if upgrade and price>0:choices.append((row['level'],price,-upgrade[0],identity))
             self.equipment_choices=tuple(choices);self.equipment_choices_key=signature
             self.equipment_goal_scans+=1
@@ -164,7 +171,18 @@ class Town:
         return min(choices)[3] if choices else None
     def equipment_savings(self):
         goal=self.equipment_goal()
-        return self.life.prices.get(goal,0) if goal else 0
+        return self.life.prices.get(goal,0)*max(0,self.gear_stock_target(goal)-self.count(goal)) if goal else 0
+
+    def gear_stock_target(self,identity):
+        if self.world.own.values.get(4)!=9:return 1
+        return 2 if getattr(self.gear,'pair_purchase_gain',lambda *a:None)(self.world.own,identity) else 1
+
+    def crusader_sword_goal(self):
+        if self.world.own.values.get(4)!=9:return None
+        identity=self.equipment_goal()
+        if (identity and getattr(self.gear,'types',{}).get(identity)==1 and self.world.own.values.get(8,0)>=
+                self.life.prices.get(identity,0)*max(0,self.gear_stock_target(identity)-self.count(identity))+5000):return identity
+        return None
     def healing_supply_goal(self):
         from recovery import HP_FOOD,SP_FOOD
         w=self.world
@@ -368,8 +386,12 @@ class Town:
         owned={i.identity for i in w.bag.values()}
         for shop in self.life.services['shops'].get(w.map,[]):
             for identity in shop['offers']:
-                if identity in owned or not self.gear.upgrade(w.own,identity,free):continue
-                if 0<self.life.prices.get(identity,0)<=self.spend_limit(identity):return identity,1
+                quantity=max(0,self.gear_stock_target(identity)-self.count(identity))
+                upgrade=(self.gear.upgrade(w.own,identity,free)
+                         or getattr(self.gear,'offhand_upgrade',lambda *a:None)(w.own,identity,free)
+                         or getattr(self.gear,'pair_purchase_gain',lambda *a:None)(w.own,identity))
+                if not quantity or not upgrade:continue
+                if 0<self.life.prices.get(identity,0)*quantity<=self.spend_limit(identity):return identity,quantity
         return None
     def plan_supplies(self,now,policy):
         """Use all known city sellers; a source record never bypasses live menus."""
@@ -393,6 +415,8 @@ class Town:
         required=self.required_purchases() if not self.optional_allowed(now) else None
         trip_items={i for i,n,r in self.hunt_travel.purchase_goals()} if self.hunt_travel and self.hunt_travel.plan else set()
         repeated={}
+        sword_goal=self.crusader_sword_goal()
+        if sword_goal:repeated[sword_goal]=max(1,self.gear_stock_target(sword_goal)-self.count(sword_goal))
         if healing:repeated[healing[0]]=min(20,healing[1])
         for feature in (self.crafting,self.xp_boosters,self.hunt_travel):
             if feature:
@@ -423,6 +447,7 @@ class Town:
                     if identity in owned and identity not in combat_items and identity not in repeated:continue
                     if coral_only and not (identity in combat_items and self.gear.types.get(identity)==29):continue
                     price=self.life.prices.get(identity,0)
+                    if self.gear_stock_target(identity)==2 and free<max(0,2-self.count(identity))+1:continue
                     from pet_care import PET_IDS
                     food_reserve=max(0,2-self.petcare.count(2312))*self.life.prices.get(2312,0) if self.petcare and identity in PET_IDS else 0
                     purchase_reserve=0 if map_name==w.map and identity in (817,867,635) and price==1 else reserve
@@ -446,7 +471,7 @@ class Town:
                                      and not w.skills.get(book['skill'],{}).get('level')
                                      and own.values.get(7,0)>=book.get('cost',1)
                                      and self.life.can_learn(w,book))
-                        if not (earned or identity in combat_items or identity in trip_items or survival or pet_food or safety_book):continue
+                        if not (earned or identity in combat_items or identity in trip_items or survival or pet_food or safety_book or identity==sword_goal):continue
                     urgent=(identity in combat_items or identity==self.emergency_ticket or identity in trip_items
                             or identity==self.development.item()
                             or self.local_maintenance and identity==self.local_maintenance[0]
@@ -678,6 +703,7 @@ class Town:
             self.critical_items()
             required=self.combat_items|trip_items|{self.emergency_ticket,1847}
             required.add(self.development.item())
+            required.add(self.crusader_sword_goal())
             if self.local_maintenance:required.add(self.local_maintenance[0])
             healing=self.healing_supply_goal()
             if healing:required.add(healing[0])

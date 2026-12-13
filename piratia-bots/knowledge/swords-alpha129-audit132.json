@@ -1,0 +1,21 @@
+{
+  "source_fleet_version": 129,
+  "fresh_run131_provided": false,
+  "crusaders": 65,
+  "pair774_22": 38,
+  "pair22_3": 13,
+  "pair22_12": 4,
+  "twohand14_with_marker": 10,
+  "source_item_levels": {
+    "774": 45,
+    "22": 45,
+    "14": 25
+  },
+  "source_item_types": {
+    "774": "one_handed_sword",
+    "22": "one_handed_sword",
+    "14": "two_handed_sword"
+  },
+  "three_published131_behavior_failures_reproduced": true,
+  "raw_reports_or_account_identities_published": false
+}

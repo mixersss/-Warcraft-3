@@ -543,6 +543,10 @@ class HuntTravel:
    if min(prices)<=0 or w.own.values.get(8,0)<sum(prices)+(fare+2000 if self.plan['kind']=='portal' else 100):
     self.abort(now,'Не хватает денег на билеты или переход');return False
    self.reason='Ожидает покупку билетов; доступна местная охота';return False
+  if self.purchase_clock and self.purchase_clock[0]==self.route_key(self.plan):
+   # Buying tickets has its own bounded clock. Do not spend the subsequent
+   # use/preparation window while walking to their seller.
+   self.target_started=now
   self.purchase_clock=None
   plan=self.plan;self.reason='Переход к точке прокачки: '+plan['name']
   if plan['kind']=='ticket':

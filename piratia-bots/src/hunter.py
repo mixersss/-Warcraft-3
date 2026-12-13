@@ -1125,8 +1125,11 @@ class Hunter:
                          and not self.mandatory_work() and getattr(feature,'nearby_xp_boost',lambda *args:None)(self,now))
         # A funded improvement is useful, but it is not permission to abandon
         # a healthy journey to a camp for a distant supplier on every tick.
-        development_ready=bool(key=='town' and feature and getattr(feature,'development_ready',lambda:False)() is True)
+        sword_goal=getattr(feature,'crusader_sword_goal',lambda:None)() if key=='town' and feature else None
+        sword_goal=sword_goal if isinstance(sword_goal,int) else None
+        development_ready=bool(key=='town' and feature and (getattr(feature,'development_ready',lambda:False)() is True or sword_goal))
         development_item=(getattr(getattr(feature,'development',None),'item',lambda:None)() if development_ready else None)
+        development_item=development_item or sword_goal
         nearby_development=bool(development_ready and development_item and
             getattr(feature,'nearby_supplier',lambda *args:False)(self,development_item,now) is True)
         progress=self.learning.last_progress_at
