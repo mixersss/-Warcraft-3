@@ -151,6 +151,15 @@ class Town:
         choices=self.equipment_choices
         if choices and w.own.values.get(0,0)>=40:
             affordable=[row for row in choices if row[1]<=max(0,w.own.values.get(8,0)-5000)]
+            # Replace novice gloves/boots before another expensive higher-tier
+            # accessory. Candidates still require real compatibility and gain.
+            basics=[]
+            for row in affordable:
+                links=getattr(self.gear,'gear',{}).get(row[3],{}).get('links',[])
+                if links not in ([3],[4]):continue
+                worn=getattr(self.gear,'gear',{}).get(w.own.equipment.get(links[0]),{})
+                if worn.get('level',0)<=10 and row[0]>=20:basics.append(row)
+            if basics:return min(basics,key=lambda row:(-row[0],row[2],row[1],row[3]))[3]
             return min(affordable or choices,key=lambda row:(-row[0],row[1],row[2],row[3]))[3]
         return min(choices)[3] if choices else None
     def equipment_savings(self):

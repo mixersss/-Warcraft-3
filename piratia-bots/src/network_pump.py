@@ -106,11 +106,20 @@ class NetworkPump:
     def buffered_input_ready(self):
         return bool(self.transport and not self.transport.closed.is_set() and
                     (self.transport.unpublished is not None or self.transport.buffered_frame_ready()))
+    def decision_backlogged(self,now=None):
+        # Ready young broadcasts warrant more draining, not an indefinite veto
+        # on attacks/heals. Old ordered input must still catch up before policy.
+        now=time.monotonic() if now is None else now
+        with self.queue.mutex:
+            if self.queue.queue and now-self.queue.queue[0][2]>=2:return True
+        t=self.transport
+        if t and t.unpublished and now-t.unpublished[2]>=2:return True
+        return bool(t and t.buffered_frame_ready() and now-t.input_stamp(now)>=2)
     def summary(self):
         now=time.monotonic()
         with self.queue.mutex:
             oldest=self.queue.queue[0][2] if self.queue.queue else now
-        return {'enabled':True,'actor_scheduler':self.actor_status() if self.actor_status else None,'transport':self.transport.summary() if self.transport else {'mode':'dedicated_reader'},'catchup_decisions_skipped':self.catchup_skips,'received_frames':self.frames,'ping_answers':self.pings,'queued_events':self.queue.qsize(),
+        return {'enabled':True,'actor_scheduler':self.actor_status() if self.actor_status else None,'transport':self.transport.summary() if self.transport else {'mode':'dedicated_reader'},'catchup_decisions_skipped':self.catchup_skips,'decision_input_backlogged':self.decision_backlogged(now),'received_frames':self.frames,'ping_answers':self.pings,'queued_events':self.queue.qsize(),
                 'queued_bytes':self.bytes,'peak_queued_bytes':self.peak_bytes,'maximum_event_age_seconds':round(self.max_age,3),
                 'oldest_queued_event_age_seconds':round(max(0,now-oldest),3),
                 'error_type':type(self.error).__name__ if self.error else None,'world_modified_only_by_ai_thread':True}

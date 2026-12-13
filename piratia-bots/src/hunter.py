@@ -3016,7 +3016,8 @@ def _hunt_steps(client, seconds, stop, report, navigation, tell, bot_name, chat_
             if (not network_pump or network_pump.queue.empty()) and connection_watchdog.expired(now,client.wire,sum(policy.sent_action_counts.values())):
                 report.result['connection_watchdog']=connection_watchdog.summary()
                 raise ConnectionError(connection_watchdog.reason)
-            if network_pump and network_pump.backlogged(now):
+            stale_input=getattr(type(network_pump),'decision_backlogged',None)
+            if network_pump and (stale_input(network_pump,now) if stale_input else network_pump.backlogged(now)):
                 network_pump.catchup_skips+=1
                 continue # Next loop yields before the next bounded native burst.
             delivering=bool(network_pump and network_pump.delivery_pending())

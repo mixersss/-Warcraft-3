@@ -2,6 +2,8 @@
 import json
 import struct
 from pathlib import Path
+SECONDARY_WEIGHTS={'dodge':2,'hit_rate':1,'critical_rate':1,'hp_recovery':1,'sp_recovery':1}
+SECONDARY_ATTRIBUTES={39:'dodge',40:'hit_rate',41:'critical_rate',43:'hp_recovery',44:'sp_recovery'}
 
 
 def loadout_signature(own):
@@ -20,6 +22,10 @@ class ItemCatalog:
         data=json.loads(Path(path).read_text(encoding='utf-8'))
         self.types={int(k):v for k,v in data['types'].items()}
         self.gear={int(k):v for k,v in data['gear'].items()}
+        secondary=Path(path).with_name('armour-secondary-stats130.json')
+        if secondary.exists():
+            for key,fields in json.loads(secondary.read_text())['items'].items():
+                if int(key) in self.gear:self.gear[int(key)].update(fields)
         mechanics=Path(path).with_name('mechanics.json')
         self.gems=json.loads(mechanics.read_text())['stones'] if mechanics.exists() else {}
         from owner_shops import gem_rules
@@ -112,6 +118,7 @@ class ItemCatalog:
                 peak=max(spec['weights'].values())
                 weights={names[k]:3*v/peak for k,v in spec['weights'].items()}
             total+=gear['score']+sum(gear.get(k,0)*v for k,v in weights.items())+gear.get('movement_speed',0)*.15+gear.get('movement_coefficient',0)*.072
+            total+=sum(gear.get(k,0)*v for k,v in SECONDARY_WEIGHTS.items())
             supplied=(item_overrides or {}).get(link)
             observed=getattr(own,'equipment_details',{}).get(link,{})
             attributes=(supplied.instance_attributes if supplied else observed.get('instance_attributes',()) if observed.get('identity')==identity else ())
@@ -121,6 +128,9 @@ class ItemCatalog:
                 elif key in (34,35,36,37,38):
                     field,factor={34:('min_attack',1),35:('max_attack',1),36:('defence',4),37:('max_hp',.05),38:('max_sp',.05)}[key]
                     total+=(value-gear.get(field,0))*factor
+                elif key in SECONDARY_ATTRIBUTES:
+                    field=SECONDARY_ATTRIBUTES[key]
+                    total+=(value-gear.get(field,0))*SECONDARY_WEIGHTS[field]
             parameters=instance.get('parameters',(0,0)) if isinstance(instance,dict) else getattr(instance,'parameters',(0,0))
             from mechanics import forge_parts
             for stone in forge_parts(parameters[0])['slots']:

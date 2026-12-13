@@ -1,0 +1,280 @@
+{
+  "reports": 598,
+  "versions": {
+    "AutoAccountsAlpha129": 598
+  },
+  "stages": {
+    "hunting": 598
+  },
+  "states": {
+    "выбирает известный лагерь": 170,
+    "персонаж погиб; обычное возвращение в город": 17,
+    "обход препятствия; повторный поиск цели": 36,
+    "маршрут отправлен": 36,
+    "продаёт лишние обычные трофеи торговцу": 24,
+    "забирает товар из банка": 8,
+    "торгует в городском ларьке": 31,
+    "идёт на городское место торговли": 17,
+    "атака отправлена; ожидает результат": 3,
+    "покупки у городского торговца": 85,
+    "нет выхода по физической сетке; повторная проверка через 5 секунд; нет собственного билета для возврата": 5,
+    "нет свободного проверенного маршрута; повторный поиск": 6,
+    "ожидает подтверждение операции торговца": 16,
+    "подбор нужного лута; результат подтверждает сервер": 7,
+    "восстанавливает HP сидя": 8,
+    "ожидание торговли": 6,
+    "планирует безопасный маршрут; продолжает принимать сеть": 4,
+    "подход к выбранному мобу": 4,
+    "Переход к точке прокачки: Thundoria Teleporter - Sarah": 6,
+    "ищет покупку в другом городе: Grocery - Amos": 11,
+    "отступление и восстановление": 6,
+    "применяет боевой навык 81": 7,
+    "ищет покупку в другом городе: Tailor - Moya": 1,
+    "действие с предметом отправлено": 9,
+    "кормит свою фею": 9,
+    "Переход к точке прокачки: Argent City": 3,
+    "повторный подход: нет подтверждённого урона": 3,
+    "идёт чинить классовое оружие и изношенную экипировку": 5,
+    "повторная проверка цели после остановки": 1,
+    "смотрит городские ларьки": 4,
+    "применяет Fairy Possession; ждёт серверное состояние": 4,
+    "применяет лечение": 1,
+    "подходит и атакует одной командой": 2,
+    "ищет покупку в другом городе: Tailor - Hannah": 4,
+    "Переход к точке прокачки: Argent Teleporter - Jovial": 9,
+    "развивает у феи только STA": 1,
+    "применяет боевой навык 216": 1,
+    "ищет покупку в другом городе: Grocer - Palpin": 2,
+    "Переход к точке прокачки: Shaitan Teleporter - May": 1,
+    "присаживается для восстановления": 5,
+    "применяет боевой навык 99": 2,
+    "встаёт после восстановления": 3,
+    "Переход к точке прокачки: Silver Mine 1 to Silver Mine 2": 1,
+    "Переход к точке прокачки: Island Teleporter - Silvius": 2,
+    "идёт к другому подходящему лагерю по готовому пути": 1,
+    "готовит магию: нужен изученный боевой навык и подходящее снаряжение": 4,
+    "ищет покупку в другом городе: Fairies and Food": 1,
+    "обычная атака": 1,
+    "переход в Icicle City": 2,
+    "применяет боевой навык 214": 1,
+    "переход в Shaitan City": 2
+  },
+  "maps": {
+    "garner": 550,
+    "magicsea": 19,
+    "darkblue": 24,
+    "eastgoaf": 5
+  },
+  "progress": {
+    "positive_gross": 363,
+    "positive_net": 342,
+    "negative_net": 114,
+    "level_gained": 96,
+    "level_lost": 0,
+    "no_xp_600": 429,
+    "no_xp_1800": 82,
+    "native_revive_requests": 304,
+    "empty_selected_models": 24,
+    "no_attack_requests": 102,
+    "pet_owned": 477,
+    "pet_full_growth_no_fruit": 393,
+    "pet_urgent_hunger": 91,
+    "stall_active": 31
+  },
+  "metrics": {
+    "hunt.hunting_learning.session_seconds": {
+      "count": 598,
+      "median": 1757.29,
+      "p90": 2007.962,
+      "max": 2081.912,
+      "sum": 1032452.16
+    },
+    "hunt.hunting_learning.seconds_without_xp": {
+      "count": 598,
+      "median": 1397.461,
+      "p90": 1844.603,
+      "max": 2081.912,
+      "sum": 675802.658
+    },
+    "hunt.hunting_learning.session_xp_gained": {
+      "count": 598,
+      "median": 17791.0,
+      "p90": 410695,
+      "max": 2860621,
+      "sum": 82218861
+    },
+    "hunt.hunting_learning.session_xp_lost": {
+      "count": 598,
+      "median": 149.0,
+      "p90": 34592,
+      "max": 1207449,
+      "sum": 7269191
+    },
+    "hunt.hunting_learning.session_xp_net": {
+      "count": 598,
+      "median": 12121.0,
+      "p90": 384529,
+      "max": 2860621,
+      "sum": 74949670
+    },
+    "decision_loop.maximum_decision_gap_seconds": {
+      "count": 598,
+      "median": 61.293,
+      "p90": 130.65,
+      "max": 432.819,
+      "sum": 43569.732
+    },
+    "decision_loop.policy_max_seconds": {
+      "count": 598,
+      "median": 0.516,
+      "p90": 1.092,
+      "max": 1.813,
+      "sum": 370.37
+    },
+    "decision_loop.snapshot_wall_seconds": {
+      "count": 598,
+      "median": 0.675,
+      "p90": 1.869,
+      "max": 6.28,
+      "sum": 552.301
+    },
+    "network_pump.maximum_event_age_seconds": {
+      "count": 598,
+      "median": 29.302,
+      "p90": 45.947,
+      "max": 81.39,
+      "sum": 18415.615
+    },
+    "network_pump.oldest_queued_event_age_seconds": {
+      "count": 598,
+      "median": 0.0,
+      "p90": 0.004,
+      "max": 1.464,
+      "sum": 4.43
+    },
+    "hunt.world.gold": {
+      "count": 598,
+      "median": 2653045.5,
+      "p90": 5583455,
+      "max": 11995124,
+      "sum": 1695438459
+    },
+    "hunt.attack_requests": {
+      "count": 598,
+      "median": 5.0,
+      "p90": 25,
+      "max": 106,
+      "sum": 6033
+    },
+    "hunt.observed_deaths_with_own_hit": {
+      "count": 598,
+      "median": 1.0,
+      "p90": 7,
+      "max": 34,
+      "sum": 1513
+    },
+    "hunt.revive_requests": {
+      "count": 598,
+      "median": 1.0,
+      "p90": 2,
+      "max": 4,
+      "sum": 429
+    },
+    "hunt.path_recoveries": {
+      "count": 598,
+      "median": 11.0,
+      "p90": 16,
+      "max": 30,
+      "sum": 6568
+    },
+    "hunting_travel.confirmed_arrivals": {
+      "count": 598,
+      "median": 1.0,
+      "p90": 3,
+      "max": 7,
+      "sum": 731
+    },
+    "hunting_travel.timeouts": {
+      "count": 598,
+      "median": 0.0,
+      "p90": 1,
+      "max": 6,
+      "sum": 196
+    },
+    "vendor.confirmed_sales": {
+      "count": 598,
+      "median": 0.0,
+      "p90": 3,
+      "max": 22,
+      "sum": 634
+    },
+    "town.confirmed_purchases": {
+      "count": 598,
+      "median": 2.0,
+      "p90": 5,
+      "max": 9,
+      "sum": 1451
+    },
+    "repair.confirmed_repairs": {
+      "count": 598,
+      "median": 0.0,
+      "p90": 0,
+      "max": 3,
+      "sum": 48
+    },
+    "petcare.confirmed_feeds": {
+      "count": 598,
+      "median": 1.0,
+      "p90": 5,
+      "max": 16,
+      "sum": 990
+    },
+    "petcare.growth_successes": {
+      "count": 598,
+      "median": 0.0,
+      "p90": 0,
+      "max": 2,
+      "sum": 53
+    },
+    "petcare.timeouts": {
+      "count": 598,
+      "median": 0.0,
+      "p90": 3,
+      "max": 8,
+      "sum": 436
+    },
+    "xp_boosters.confirmed": {
+      "count": 598,
+      "median": 0.0,
+      "p90": 0,
+      "max": 1,
+      "sum": 25
+    },
+    "skills.confirmed_learns_or_upgrades": {
+      "count": 598,
+      "median": 0.0,
+      "p90": 1,
+      "max": 13,
+      "sum": 278
+    },
+    "reconnect_attempts": {
+      "count": 598,
+      "median": 0.0,
+      "p90": 0,
+      "max": 2,
+      "sum": 35
+    }
+  },
+  "runtime_files_present_and_matching_published129": 122,
+  "population_connected": 600,
+  "population_requested": 600,
+  "cleric_count": 63,
+  "clerics_novice_feet641": 48,
+  "clerics_starter_feet4310": 14,
+  "sharpshooter_count": 67,
+  "sharpshooters_novice_feet641": 24,
+  "sharpshooters_starter_feet4310": 8,
+  "decision_gaps_over30_report_count": 501,
+  "catchup_decisions_skipped_report_count": 596,
+  "privacy": "Derived aggregates, no raw reports or identities"
+}

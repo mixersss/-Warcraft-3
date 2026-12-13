@@ -43,6 +43,24 @@ class Transport:
         self.read_lock=threading.Lock();self.direct_flushes=0;self.fallback_reads=0
         self.local_ready=False;self.attached_at=time.monotonic()
         self.actor_buffer_drains=0
+        self.inbound_segments=deque();self.inbound_tracked=0
+
+    def track_input(self,now):
+        # Account for bytes already present when attaching the native wire.
+        missing=len(self.wire.buffer)-self.inbound_tracked
+        if missing>0:
+            self.inbound_segments.append((missing,now));self.inbound_tracked+=missing
+
+    def consume_input(self,count):
+        self.inbound_tracked-=count
+        while count and self.inbound_segments:
+            size,stamp=self.inbound_segments.popleft()
+            used=min(size,count);count-=used
+            if used<size:self.inbound_segments.appendleft((size-used,stamp))
+
+    def input_stamp(self,now):
+        try:return self.inbound_segments[0][1]
+        except IndexError:return now
 
     def buffered_frame_ready(self):
         buffer=self.wire.buffer
@@ -107,6 +125,7 @@ class Transport:
                 'direct_nonblocking_flushes':self.direct_flushes,
                 'actor_read_fallbacks':self.fallback_reads,
                 'actor_buffer_drains':self.actor_buffer_drains,
+                'oldest_buffered_event_age_seconds':round(max(0,time.monotonic()-self.input_stamp(time.monotonic())),3) if self.wire.buffer else 0,
                 'socket_nonblocking':self.wire.sock.gettimeout()==0,
                 'reader_phase':getattr(self.group,'phase',None),
                 'reader_phase_age_seconds':round(max(0,time.monotonic()-getattr(self.group,'phase_at',time.monotonic())),6),
@@ -238,7 +257,9 @@ class IOGroup:
             try:data=t.wire.sock.recv(65536)
             except (BlockingIOError,InterruptedError):return False
             if not data:raise ConnectionError('Server closed connection')
-            t.wire.last_receive_at=time.monotonic();t.wire.buffer.extend(data)
+            now=time.monotonic();t.track_input(now)
+            t.wire.last_receive_at=now;t.wire.buffer.extend(data)
+            t.inbound_segments.append((len(data),now));t.inbound_tracked+=len(data)
             return self.decode_locked(t)
         finally:t.read_lock.release()
 
@@ -246,18 +267,20 @@ class IOGroup:
         # receive(now) only consumes complete already-buffered classic frames;
         # an incomplete frame times out before any socket read/select call.
         started=time.monotonic();cpu_started=time.thread_time()
+        t.track_input(started)
         try:
             if t.unpublished:
                 command,payload,stamp=t.unpublished
                 if not t.pump.publish(command,payload,nonblocking=True,received_at=stamp):return False
                 t.unpublished=None
             for _ in range(DECODE_FRAME_LIMIT):
+                stamp=t.input_stamp(time.monotonic());before=len(t.wire.buffer)
                 try:command,payload=t.wire.receive(time.monotonic())
                 except TimeoutError:return False
-                stamp=time.monotonic()
+                finally:t.consume_input(before-len(t.wire.buffer))
                 if not t.pump.publish(command,payload,nonblocking=True,received_at=stamp):
                     t.unpublished=(command,payload,stamp);return False
-                if time.thread_time()-cpu_started>=DECODE_CPU_QUANTUM or stamp-started>=DECODE_WALL_LIMIT:break
+                if time.thread_time()-cpu_started>=DECODE_CPU_QUANTUM or time.monotonic()-started>=DECODE_WALL_LIMIT:break
             t.decode_yields+=1
             return True
         finally:t.maximum_decode_seconds=max(t.maximum_decode_seconds,time.monotonic()-started)
