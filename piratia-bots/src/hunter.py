@@ -1982,27 +1982,6 @@ class Hunter:
                 self.drop_target();self.pause_camp(now);self.change(self.town.reason);return
         if not self.quest_combat_ready and not self.raising_travel_funds and self.helper and self.helper.tick(now,self):return
         loot_dialogue=market_dialogue or any(getattr(f,'context',None) for f in (self.travel,self.market) if f)
-        if self.hunt_travel and not self.transaction_busy():
-            mine_approach=getattr(self.hunt_travel,'mine_approach',lambda:False)
-            scope=self.nav.background_work(True) if hasattr(self.nav,'background_work') and not mine_approach() else nullcontext()
-            try:
-                with scope:
-                    travelling=self.hunt_travel.tick(now,self,safe,loot_dialogue)
-            except RoutePending:
-                self.background_task='hunt_travel'
-                if mine_approach():
-                    self.clear_zone()
-                    self.change('строит путь к выбранному входу в шахту')
-                    return
-                travelling=False
-            if travelling:
-                self.drop_target();self.clear_zone();self.change(self.hunt_travel.reason);return
-            if (self.hunt_travel.plan and not self.hunt_travel.plan.get('returning')
-                    and self.hunt_travel.purchase_goals()):
-                self.pause_camp(now)
-        if self.owner_services and not (self.target and self.world.entities.get(self.target) and self.world.entities[self.target].alive):
-            if self.owner_services.tick(now,self,safe,loot_dialogue or bool(self.town and self.town.context)):
-                self.drop_target();self.clear_zone();self.change(self.owner_services.reason);return
         if not defence and not loot_dialogue and not self.quest_combat_ready:
             if self.loot and not (self.target and self.world.entities.get(self.target) and self.world.entities[self.target].alive):
                 task = self.adventure.farm() if self.adventure else None
@@ -2041,6 +2020,24 @@ class Hunter:
                 if self.loot.tick(now,self,needed):
                     self.change('подбор нужного лута; результат подтверждает сервер')
                     return
+        if self.hunt_travel and not self.transaction_busy():
+            mine_approach=getattr(self.hunt_travel,'mine_approach',lambda:False)
+            scope=self.nav.background_work(True) if hasattr(self.nav,'background_work') and not mine_approach() else nullcontext()
+            try:
+                with scope:
+                    travelling=self.hunt_travel.tick(now,self,safe,loot_dialogue)
+            except RoutePending:
+                self.background_task='hunt_travel'
+                if mine_approach():
+                    self.clear_zone()
+                    self.change('строит путь к выбранному входу в шахту')
+                    return
+                travelling=False
+            if travelling:
+                self.drop_target();self.clear_zone();self.change(self.hunt_travel.reason);return
+        if self.owner_services and not (self.target and self.world.entities.get(self.target) and self.world.entities[self.target].alive):
+            if self.owner_services.tick(now,self,safe,loot_dialogue or bool(self.town and self.town.context)):
+                self.drop_target();self.clear_zone();self.change(self.owner_services.reason);return
         if not self.quest_combat_ready and self.travel and (not self.activity.hunting(now) or self.mandatory_work() or self.travel.starter_trip()) and not (self.helper and self.helper.active(now)) and self.travel.tick(now,self,safe,market_dialogue):
             self.drop_target();self.clear_zone();self.change(self.travel.reason);return
         if self.task('vendor',self.vendor,lambda:self.vendor.tick(now,self,safe,market_dialogue),now):

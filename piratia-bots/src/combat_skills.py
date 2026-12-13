@@ -15,7 +15,7 @@ class CombatSkills:
         self.rules={int(k):v for k,v in read_json(Path(assets)/'combat-skills.json')['skills'].items()}
         self.ready_at={};self.last_sent_at=0;self.requests=0;self.heals=0;self.last_skill=None;self.reason=''
         self.buff_pending=None;self.buff_retry={};self.buff_confirmed=0;self.buff_timeouts=0
-        self.requests_by_skill={}
+        self.requests_by_skill={};self.last_damage_skill=None
 
     def self_buff_valid(self,identity,target):
         return (self.rules.get(identity,{}).get('role')=='self_buff' and target is self.world.own
@@ -61,9 +61,10 @@ class CombatSkills:
             if rule['role']!=('heal' if healing else 'damage'):continue
             if self.usable(identity,now,ignore_cooldown):
                 priority=PRIORITY.index(identity) if identity in PRIORITY else len(PRIORITY)
-                choices.append((priority,identity))
+                choices.append((int(own.values.get(4)==16 and not healing and not ignore_cooldown
+                                    and identity==self.last_damage_skill),priority,identity))
         if choices:self.reason=''
-        return min(choices)[1] if choices else None
+        return min(choices)[-1] if choices else None
 
     def control(self,now):
         return 213 if self.world.own.values.get(1,0)<self.world.own.values.get(31,1)*.65 and self.usable(213,now) else None
@@ -102,6 +103,7 @@ class CombatSkills:
         self.ready_at[identity]=now+max(.5,skill.get('interval_ms',0)/1000)
         self.last_sent_at=now;self.last_skill=identity;self.requests+=1
         self.requests_by_skill[identity]=self.requests_by_skill.get(identity,0)+1
+        if self.rules[identity]['role']=='damage':self.last_damage_skill=identity
         if self.rules[identity]['role']=='heal':self.heals+=1
         if self.rules[identity]['role']=='self_buff':self.buff_pending=identity,now+5
 

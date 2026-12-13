@@ -1,0 +1,23 @@
+{
+  "artifact": "Piratia-Alpha133-Complete.zip",
+  "sha256": "37e9451e76f7d7d671bfe2c23363cf04c9ba336dbf06834151afa7c96f24da42",
+  "bytes": 6766136,
+  "tests": 1682,
+  "new_tests": 7,
+  "seconds": 151.688,
+  "prior_runtime_unchanged": 121,
+  "asset_files_unchanged": 66,
+  "server_payload_files_unchanged": 113,
+  "private_data_included": false,
+  "all600_saved_accounts_preserved": true,
+  "old132_behavior_failures_reproduced": 3,
+  "idle_ticket_wait_does_not_clear_local_camp_tested": true,
+  "voyager_lightning_not_starved_on_late_pulses_tested": true,
+  "native_credited_loot_before_new_trip_tested": true,
+  "source_fleet_analysis_version": 132,
+  "source_runtime_files_match": 122,
+  "network_processing_unchanged": true,
+  "all_network_latency_causes_resolved": false,
+  "server_client_install_required": false,
+  "live_windows_xp_per_hour_measured": false
+}

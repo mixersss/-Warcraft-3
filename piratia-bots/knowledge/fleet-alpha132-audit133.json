@@ -1,0 +1,239 @@
+{
+  "reports": 600,
+  "versions": {
+    "AutoAccountsAlpha132": 600
+  },
+  "stages": {
+    "interrupted": 600
+  },
+  "maps": {
+    "darkblue": 35,
+    "garner": 540,
+    "magicsea": 20,
+    "eastgoaf": 5
+  },
+  "progress": {
+    "positive_gross": 172,
+    "positive_net": 169,
+    "negative_net": 29,
+    "level_gained": 14,
+    "level_lost": 0,
+    "no_xp_600": 9,
+    "no_xp_1800": 0,
+    "native_revive_requests": 87,
+    "empty_selected_models": 27,
+    "no_attack_requests": 321,
+    "pet_owned": 474,
+    "pet_full_growth_no_fruit": 385,
+    "pet_urgent_hunger": 59,
+    "stall_active": 32
+  },
+  "metrics": {
+    "hunt.hunting_learning.session_seconds": {
+      "count": 600,
+      "median": 320.805,
+      "p90": 561.707,
+      "max": 625.838,
+      "sum": 191556.55
+    },
+    "hunt.hunting_learning.seconds_without_xp": {
+      "count": 600,
+      "median": 229.887,
+      "p90": 494.613,
+      "max": 619.808,
+      "sum": 149233.26
+    },
+    "hunt.hunting_learning.session_xp_gained": {
+      "count": 600,
+      "median": 0.0,
+      "p90": 198323,
+      "max": 2022424,
+      "sum": 38205032
+    },
+    "hunt.hunting_learning.session_xp_lost": {
+      "count": 600,
+      "median": 0.0,
+      "p90": 17974,
+      "max": 76866,
+      "sum": 1936084
+    },
+    "hunt.hunting_learning.session_xp_net": {
+      "count": 600,
+      "median": 0.0,
+      "p90": 180792,
+      "max": 2022424,
+      "sum": 36268948
+    },
+    "decision_loop.maximum_decision_gap_seconds": {
+      "count": 593,
+      "median": 13.323,
+      "p90": 25.386,
+      "max": 45.373,
+      "sum": 9069.118
+    },
+    "decision_loop.policy_max_seconds": {
+      "count": 596,
+      "median": 0.218,
+      "p90": 0.564,
+      "max": 1.774,
+      "sum": 172.596
+    },
+    "decision_loop.snapshot_wall_seconds": {
+      "count": 596,
+      "median": 0.08,
+      "p90": 0.617,
+      "max": 1.642,
+      "sum": 132.019
+    },
+    "network_pump.maximum_event_age_seconds": {
+      "count": 600,
+      "median": 15.125,
+      "p90": 30.804,
+      "max": 47.46,
+      "sum": 10603.529
+    },
+    "network_pump.oldest_queued_event_age_seconds": {
+      "count": 600,
+      "median": 0.0,
+      "p90": 11.179,
+      "max": 33.96,
+      "sum": 1611.382
+    },
+    "hunt.world.gold": {
+      "count": 600,
+      "median": 2675312.0,
+      "p90": 5825324,
+      "max": 11935940,
+      "sum": 1770243142
+    },
+    "hunt.attack_requests": {
+      "count": 600,
+      "median": 0.0,
+      "p90": 9,
+      "max": 66,
+      "sum": 1956
+    },
+    "hunt.observed_deaths_with_own_hit": {
+      "count": 600,
+      "median": 0.0,
+      "p90": 3,
+      "max": 19,
+      "sum": 542
+    },
+    "hunt.revive_requests": {
+      "count": 600,
+      "median": 0.0,
+      "p90": 1,
+      "max": 2,
+      "sum": 91
+    },
+    "hunt.path_recoveries": {
+      "count": 600,
+      "median": 1.0,
+      "p90": 3,
+      "max": 9,
+      "sum": 742
+    },
+    "hunting_travel.confirmed_arrivals": {
+      "count": 596,
+      "median": 0.0,
+      "p90": 1,
+      "max": 4,
+      "sum": 265
+    },
+    "hunting_travel.timeouts": {
+      "count": 596,
+      "median": 0.0,
+      "p90": 0,
+      "max": 2,
+      "sum": 44
+    },
+    "vendor.confirmed_sales": {
+      "count": 600,
+      "median": 0.0,
+      "p90": 2,
+      "max": 8,
+      "sum": 230
+    },
+    "town.confirmed_purchases": {
+      "count": 600,
+      "median": 0.0,
+      "p90": 3,
+      "max": 9,
+      "sum": 606
+    },
+    "repair.confirmed_repairs": {
+      "count": 600,
+      "median": 0.0,
+      "p90": 0,
+      "max": 2,
+      "sum": 24
+    },
+    "petcare.confirmed_feeds": {
+      "count": 600,
+      "median": 0.0,
+      "p90": 2,
+      "max": 7,
+      "sum": 355
+    },
+    "petcare.growth_successes": {
+      "count": 600,
+      "median": 0.0,
+      "p90": 0,
+      "max": 1,
+      "sum": 17
+    },
+    "petcare.timeouts": {
+      "count": 600,
+      "median": 0.0,
+      "p90": 1,
+      "max": 2,
+      "sum": 89
+    },
+    "xp_boosters.confirmed": {
+      "count": 596,
+      "median": 0.0,
+      "p90": 0,
+      "max": 1,
+      "sum": 14
+    },
+    "skills.confirmed_learns_or_upgrades": {
+      "count": 600,
+      "median": 0.0,
+      "p90": 0,
+      "max": 6,
+      "sum": 57
+    },
+    "reconnect_attempts": {
+      "count": 600,
+      "median": 0.0,
+      "p90": 0,
+      "max": 1,
+      "sum": 5
+    }
+  },
+  "travel_states": {
+    "Прибытие к новой точке подтверждено сервером": 127,
+    "Восстанавливает полные HP/SP для собственного билета": 10,
+    "": 236,
+    "Ожидает покупку билетов; доступна местная охота": 158,
+    "Переход не подтверждён; продолжает доступную охоту": 15,
+    "Переход к точке прокачки: Island Teleporter - Silvius": 7,
+    "Не удалось купить билеты вовремя; продолжает доступную охоту": 22,
+    "Переход к точке прокачки: Thundoria Teleporter - Sarah": 1,
+    "Переход к точке прокачки: Argent Teleporter - Jovial": 7,
+    "Условия поездки изменились; продолжает доступную охоту": 4,
+    "Переход к точке прокачки: Icespire Haven": 2,
+    "Вход сейчас недоступен; видимый нативный портал не найден; продолжает доступную охоту": 1,
+    "Подход к переходу не продвигается или истёк срок дороги; продолжает доступную охоту": 1,
+    "Переход к точке прокачки: Shaitan Teleporter - May": 1,
+    "Переход к точке прокачки: Abandon Mine 2": 1,
+    "Переход к точке прокачки: Silver Mine 1 to Silver Mine 2": 1,
+    "Переход к точке прокачки: Andes Forest Haven": 1,
+    "Переход к точке прокачки: Oasis Haven": 1,
+    "None": 4
+  },
+  "runtime_files_present": 122,
+  "runtime_files_matching_published132": 122,
+  "raw_reports_or_account_identities_published": false
+}
