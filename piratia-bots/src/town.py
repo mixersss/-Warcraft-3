@@ -438,7 +438,15 @@ class Town:
                         survival=(healing and identity==healing[0] and
                                   (own.values.get(1,0)<own.values.get(31,1)*.85 or getattr(policy,'mana_resting',False)))
                         pet_food=(identity==2312 and self.petcare and self.petcare.needs_food_visit())
-                        if not (earned or identity in combat_items or identity in trip_items or survival or pet_food):continue
+                        book=self.life.books.get(identity,{})
+                        # A paid survival-skill goal must not require winning
+                        # fights without that same missing heal/shield first.
+                        safety_book=(identity==self.development.item() and self.development_ready()
+                                     and book.get('skill') in (97,103,106)
+                                     and not w.skills.get(book['skill'],{}).get('level')
+                                     and own.values.get(7,0)>=book.get('cost',1)
+                                     and self.life.can_learn(w,book))
+                        if not (earned or identity in combat_items or identity in trip_items or survival or pet_food or safety_book):continue
                     urgent=(identity in combat_items or identity==self.emergency_ticket or identity in trip_items
                             or identity==self.development.item()
                             or self.local_maintenance and identity==self.local_maintenance[0]

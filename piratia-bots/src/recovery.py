@@ -13,6 +13,7 @@ class Recovery:
         self.requests=self.confirmed=self.timeouts=0
         self.used_items={};self.pending_identity=1847
         self.pending_attribute=1;self.pending_total=0
+        self.consumed_without_net_gain=0
 
     def tick(self,now,policy):
         own=self.world.own
@@ -23,6 +24,11 @@ class Recovery:
             consumed=sum(i.count for i in self.world.bag.values() if i.identity==self.pending_identity)<self.pending_total
             if consumed and own.values.get(self.pending_attribute,0)>hp:
                 self.confirmed+=1;self.pending=None
+            elif consumed and now>=self.next_use:
+                # Damage or SP expenditure can hide recovery in the net value.
+                # Keep the native-use interval, but do not punish an observed
+                # consumption with the unconfirmed-use 120 second backoff.
+                self.consumed_without_net_gain+=1;self.pending=None
             elif now>=deadline:
                 self.timeouts+=1;self.pending=None;self.next_use=now+120
             return False
@@ -51,4 +57,4 @@ class Recovery:
         return True
 
     def summary(self):
-        return {'apple_requests':self.used_items.get(1847,0),'food_requests':self.requests,'requested_items':dict(self.used_items),'confirmed_uses':self.confirmed,'timeouts':self.timeouts}
+        return {'apple_requests':self.used_items.get(1847,0),'food_requests':self.requests,'requested_items':dict(self.used_items),'confirmed_uses':self.confirmed,'timeouts':self.timeouts,'consumed_without_net_gain':self.consumed_without_net_gain}

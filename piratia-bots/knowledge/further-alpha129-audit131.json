@@ -1,0 +1,17 @@
+{
+  "source_version": "AutoAccountsAlpha129",
+  "reports": 598,
+  "fresh_run130_provided": false,
+  "herbalist_reports": 72,
+  "herbalists_without_heal": 58,
+  "without_heal_with_funded_goal": 54,
+  "without_heal_with_funded_goal_and_zero_session_xp": 23,
+  "recovery_timeout_reports": 266,
+  "recovery_timeouts": 377,
+  "all_recovery_timeouts_attributed_to_no_net_hp_bug": false,
+  "ticket_purchase_wait_last_state_reports": 158,
+  "ticket_purchase_failed_last_message_reports": 154,
+  "negative_session_net_xp_reports": 114,
+  "unpromoted_no_attack_isolated_ground_novices": 4,
+  "raw_reports_or_account_identities_published": false
+}
