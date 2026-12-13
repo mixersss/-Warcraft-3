@@ -16,17 +16,20 @@ class ProgressMonitor:
         self.movement_window_expired=False;self.protecting_native_walk=False
         self.completed_native_leg=False
         self.last_own_hit=None
+        self.transit_without_xp_since=None
 
     def native_walk_progress(self,now,policy,earned_progress=False):
         """Protect real accepted transit, without treating it as earned XP."""
         w=policy.world;own=w.own;point=own.position
         if self.native_move_map!=w.map:
             self.native_move_map=w.map;self.native_move_anchor=point;self.native_move_at=now
+            self.transit_without_xp_since=None
             self.move_request_stamp=self.move_series_since=None
             self.movement_window_started=None
         if math.dist(point,self.native_move_anchor)>=100:
             self.native_move_anchor=point;self.native_move_at=now
-        if earned_progress:self.movement_window_started=None
+        if earned_progress:
+            self.movement_window_started=None;self.transit_without_xp_since=None
         stamp=getattr(policy,'move_sent',None)
         if type(stamp) in (int,float) and stamp!=self.move_request_stamp:
             if self.move_request_stamp is None or stamp-self.move_request_stamp>30:
@@ -48,6 +51,10 @@ class ProgressMonitor:
         active=bool(w.move_state==0 and policy.action_open
             and now<policy.acknowledged_move_deadline()+1)
         if not (active or arrived):return False
+        if self.transit_without_xp_since is None:self.transit_without_xp_since=now
+        if now-self.transit_without_xp_since>=900:
+            self.movement_window_expired=True
+            return False
         if self.movement_window_started is None:
             length=math.dist(point,goal)
             estimate=getattr(getattr(policy.nav,'local',None),'route_estimate',None)
@@ -66,6 +73,8 @@ class ProgressMonitor:
 
     def fast_tick(self,now,policy):
         w=policy.world;own=w.own;target=w.entities.get(policy.target)
+        intent=getattr(policy,'hunt_intent',None)
+        if intent:intent.observe(w,now)
         earned=(own.values.get(0,1),own.values.get(15,0))
         earned_progress=self.earned_signature is None or earned>self.earned_signature
         if earned_progress:
@@ -140,12 +149,16 @@ class ProgressMonitor:
         if policy.resting and now-self.work_since<120:
             self.reason='восстанавливает HP/SP перед аварийной охотой';return
         self.recoveries+=1;self.next_recovery=now+60
+        self.transit_without_xp_since=None
         self.movement_window_started=None
         if hasattr(policy.nav,'needs_recovery') and policy.nav.needs_recovery(point):
             policy.offmesh_next=min(policy.offmesh_next,now)
             self.reason='аварийный план: выход на сушу, затем охота';return
         if policy.action_open and policy.last_sent_kind in (1,2):policy.stop_action()
-        if policy.search_goal:policy.goal_blacklist[policy.search_goal]=now+60
+        if policy.search_goal:
+            policy.goal_blacklist[policy.search_goal]=now+60
+            if intent and missing_xp and now-self.route_progress_at>=60:
+                intent.reject(w.map,policy.search_goal,now,'лагерь без XP и подтверждённого продвижения')
         policy.pending_action=None;policy.move_goal=None
         policy.drop_target(now,avoid=True);policy.clear_zone()
         if hasattr(policy.nav,'cancel_pending'):policy.nav.cancel_pending()

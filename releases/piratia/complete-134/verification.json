@@ -1,0 +1,28 @@
+{
+  "artifact": "Piratia-Alpha134-Complete.zip",
+  "sha256": "ba7594354f43d51fd107f49ff0338d35ded5befd08e3e765f8a957d82a64c285",
+  "bytes": 6775543,
+  "tests": 1691,
+  "new_tests": 9,
+  "seconds": 160.863,
+  "prior_runtime_unchanged": 121,
+  "runtime_files_added": [
+    "src/hunt_intent.py"
+  ],
+  "asset_files_unchanged": 66,
+  "server_payload_files_unchanged": 113,
+  "private_data_included": false,
+  "all600_saved_accounts_preserved": true,
+  "old133_behavior_failures_reproduced": 2,
+  "bounded_failed_patch_outcome_memory_tested": true,
+  "spatial_filter_avoids_full_history_scan_tested": true,
+  "actual_xp_rehabilitation_tested": true,
+  "sparse_move_ack_absolute_transit_bound_tested": true,
+  "original_long_native_routes_and_npc_pause_regressions_retained": true,
+  "source_fleet_analysis_version": 133,
+  "source_runtime_files_match": 122,
+  "network_processing_unchanged": true,
+  "all_network_latency_causes_resolved": false,
+  "server_client_install_required": false,
+  "live_windows_xp_per_hour_measured": false
+}

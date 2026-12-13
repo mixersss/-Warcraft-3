@@ -143,6 +143,8 @@ class Hunter:
         self.camp_arrival_until=0
         self.paid_camp_probe=None
         self.goal_blacklist={}
+        from hunt_intent import HuntIntent
+        self.hunt_intent=HuntIntent()
         self.tactic='quests'
         self.quest_phase='quests'
         self.tactic_schedule=None
@@ -972,7 +974,8 @@ class Hunter:
             cache[key]=tuple(p for p in goals if p and (not component or self.nav.land_component(p)==component))
             while len(cache)>4:cache.pop(next(iter(cache)))
         else:self.camp_cache_hits=getattr(self,'camp_cache_hits',0)+1
-        goals=[p for p in cache[key] if self.goal_blacklist.get(p,0)<=now]
+        goals=[p for p in cache[key] if self.goal_blacklist.get(p,0)<=now
+               and (not self.fast_progression or self.hunt_intent.available(self.world.map,p,now))]
         if self.fast_progression and self.coordination and hasattr(self.coordination,'available_camps'):
             filtered=self.coordination.available_camps(self.world.map,goals,now)
             if isinstance(filtered,list):goals=filtered
@@ -1978,6 +1981,7 @@ class Hunter:
         if business and not self.quest_combat_ready:
             if self.wants_story() and (self.economy.phase(self.world,now)=='history' or (self.market and self.market.needs_life_study()) or (self.professions and self.professions.needs_points())) and self.task('story',self.story,lambda:self.story.tick(now,self,safe,market_dialogue),now):
                 self.drop_target();self.clear_zone();self.change('получает очки жизненных навыков для ларька');return
+            self.decision_work.mark('business_town_supplies')
             if self.task('town',self.town,lambda:self.town.tick(now,self,safe,market_dialogue),now):
                 self.drop_target();self.pause_camp(now);self.change(self.town.reason);return
         if not self.quest_combat_ready and not self.raising_travel_funds and self.helper and self.helper.tick(now,self):return
@@ -2020,6 +2024,7 @@ class Hunter:
                 if self.loot.tick(now,self,needed):
                     self.change('подбор нужного лута; результат подтверждает сервер')
                     return
+        self.decision_work.mark('hunt_travel')
         if self.hunt_travel and not self.transaction_busy():
             mine_approach=getattr(self.hunt_travel,'mine_approach',lambda:False)
             scope=self.nav.background_work(True) if hasattr(self.nav,'background_work') and not mine_approach() else nullcontext()
@@ -2062,6 +2067,7 @@ class Hunter:
             self.drop_target();self.clear_zone();self.change(self.career.reason);return
         if self.wants_story() and self.task('story',self.story,lambda:self.story.tick(now,self,safe,dialogue_busy or bool(self.town and self.town.context) or bool(self.career and self.career.context)),now):
             self.drop_target();self.clear_zone();self.change('сюжетное задание: жизненные навыки');return
+        self.decision_work.mark('town_supplies')
         if self.task('town',self.town,lambda:self.town.tick(now,self,safe,dialogue_busy or bool(self.career and self.career.context) or bool(self.story and self.story.context)),now):
             self.drop_target();self.pause_camp(now);self.change(self.town.reason);return
         if self.crafting and (own.values.get(LV,1)<40 or self.crafting.busy) and self.crafting.tick(now,self,safe,market_dialogue):
@@ -2073,6 +2079,7 @@ class Hunter:
             self.clear_zone()
             self.change(self.adventure.reason)
             return
+        self.decision_work.mark('combat_target_selection')
         shared_models=self.quest_models()
         caster=own.values.get(4) in (4,5,13,14,16) and self.combat_skills
         needs_spell=bool(caster and not self.combat_skills.select(now,ignore_cooldown=True))
@@ -2257,6 +2264,7 @@ class Hunter:
             return
         if self.region and self.world.map!='garner' and own.values.get(LV,1)<=3:
             self.change('ожидание перехода в Аргент: старт на Forest Spirit');self.next_action=now+1;return
+        self.decision_work.mark('camp_route_selection')
         self.change('выбирает известный лагерь' if self.fast_progression else 'поиск свободного места фарма')
         # Combat, required drops and urgent maintenance have already run above.
         # Keep a valid productive destination briefly instead of rebuilding and
@@ -2418,7 +2426,7 @@ class Hunter:
         return adaptive
 
     def summary(self):
-        return {'delivery_timer_rebases':self.delivery_timer_rebases,'escape_plan':self.escape_plan.summary() if self.escape_plan else {},'economy':self.economy.summary(self.world,self.clock) if self.economy else {},'farm_reason':self.farm_reason(),'npc_knowledge':self.npc_knowledge.summary(self.world.map,self.world.own.position) if self.npc_knowledge else {},'combat_skills':self.combat_skills.summary() if self.combat_skills else {},'combat_safety':{'zone_revision':getattr(self.nav,'combat_zone_revision','unknown'),'protected_fights_stopped':self.protected_fights_stopped,'protected_target_checks':self.protected_target_checks,'last_protected_target':self.last_protected_target,'immune_fights_released':self.immune_fights_released,'own_position_allows_combat':self.combat_allowed(self.world.own.position) if self.world.own else None},'portal_shortcut':self.shortcut.summary() if self.shortcut else {},'offmesh_recovery':{'reason':self.offmesh_reason,'route':list(self.offmesh_route),'retry_in_seconds':max(0,self.offmesh_next-self.clock),'rejected_steps':len(self.offmesh_blocked)},'mob_knowledge':self.mob_knowledge.summary(self.world.map,self.world.own.position,self.world.own.values.get(LV,1)) if self.mob_knowledge else {},'tactic':self.tactic,'activity':self.activity.summary(),'stuck_return':self.stuck_return.summary(),'offmesh_recovery_requests':self.offmesh_requests,'schedule':self.tactic_schedule.summary() if self.tactic_schedule else None,'state': self.mode,'state_seconds':max(0,self.clock-self.mode_since),
+        return {'hunt_intent':self.hunt_intent.summary(),'delivery_timer_rebases':self.delivery_timer_rebases,'escape_plan':self.escape_plan.summary() if self.escape_plan else {},'economy':self.economy.summary(self.world,self.clock) if self.economy else {},'farm_reason':self.farm_reason(),'npc_knowledge':self.npc_knowledge.summary(self.world.map,self.world.own.position) if self.npc_knowledge else {},'combat_skills':self.combat_skills.summary() if self.combat_skills else {},'combat_safety':{'zone_revision':getattr(self.nav,'combat_zone_revision','unknown'),'protected_fights_stopped':self.protected_fights_stopped,'protected_target_checks':self.protected_target_checks,'last_protected_target':self.last_protected_target,'immune_fights_released':self.immune_fights_released,'own_position_allows_combat':self.combat_allowed(self.world.own.position) if self.world.own else None},'portal_shortcut':self.shortcut.summary() if self.shortcut else {},'offmesh_recovery':{'reason':self.offmesh_reason,'route':list(self.offmesh_route),'retry_in_seconds':max(0,self.offmesh_next-self.clock),'rejected_steps':len(self.offmesh_blocked)},'mob_knowledge':self.mob_knowledge.summary(self.world.map,self.world.own.position,self.world.own.values.get(LV,1)) if self.mob_knowledge else {},'tactic':self.tactic,'activity':self.activity.summary(),'stuck_return':self.stuck_return.summary(),'offmesh_recovery_requests':self.offmesh_requests,'schedule':self.tactic_schedule.summary() if self.tactic_schedule else None,'state': self.mode,'state_seconds':max(0,self.clock-self.mode_since),
                 'combat_reaction':{'confirmed_cast_followups':self.cast_followups,'last_cast_finish_to_next_request_seconds':self.last_cast_followup_seconds,'maximum_cast_finish_to_next_request_seconds':self.max_cast_followup_seconds,'clock_origin':'own source stop decoded, not server hit time'},'action_stop_reasons':dict(self.action_stop_reasons),'movement_ack_waits':getattr(self,'movement_ack_waits',0),'camp_errands_deferred':getattr(self,'camp_errands_deferred',0),'camp_selection_cache_hits':getattr(self,'camp_cache_hits',0),'empty_camps_shared':getattr(self,'empty_camp_observations',0),'background_planning_task':self.background_task,'quest_combat_priority':self.quest_combat_ready,'movement_obstacles':{'unexpected_stops':self.blocked_move_stops,'accepted_routes_without_native_progress':self.native_move_stalls,'last_step':self.last_blocked_step},'retreat':{'active':self.resting,'goal_cm':self.retreat_goal,'replans_after_stop':self.retreat_replans},'inventory_blocker':self.inventory_blocker,'farm_plan':{'target':self.target_explanation(),'character_level':self.world.own.values.get(LV),'models':sorted(self.planned_models()),'replans':self.farm_plan_changes},
                 'hunting_learning':self.learning.summary(),'hunting_coordinates':self.hunting_coordinates(),
                 'movement_ack':{'requested_packet':self.move_packet,'native_packet':self.world.move_packet_number,

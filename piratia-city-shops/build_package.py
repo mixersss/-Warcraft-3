@@ -1,12 +1,12 @@
-"""Package cumulative Alpha133 with complete combat attributes and fleet recovery."""
+"""Package cumulative Alpha134 with complete combat attributes and fleet recovery."""
 import hashlib,json,zipfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent;REPO=ROOT.parent
-OUT=REPO/'releases/piratia/complete-133';NAME='Piratia-Alpha133-Complete'
+OUT=REPO/'releases/piratia/complete-134';NAME='Piratia-Alpha134-Complete'
 
 def main():
  OUT.mkdir(parents=True,exist_ok=True);target=OUT/(NAME+'.zip');files={}
- with zipfile.ZipFile(REPO/'releases/piratia/auto-bots-133/Piratia-Auto-Bots-Alpha133.zip') as bots:
+ with zipfile.ZipFile(REPO/'releases/piratia/auto-bots-134/Piratia-Auto-Bots-Alpha134.zip') as bots:
   for name in bots.namelist():files[NAME+'/'+name.split('/',1)[1]]=bots.read(name)
  for relative in ('README.md','AGENTS.md','src/restore_shop_knowledge.py','RESTORE-BOT-SHOPS.cmd','knowledge/OWNER-EXECUTION.md','knowledge/SERVER-SHOPS-REQUEST.md','knowledge/ALPHA90.md','knowledge/ALPHA94-FIX01.md','knowledge/upgrade94-fix01-check.json'):
   raw=(REPO/'piratia-bots'/relative).read_bytes()
@@ -21,7 +21,7 @@ def main():
   files[NAME+'/'+command+'.cmd']=('@echo off\r\ncall "%~dp0server-shops\\'+inner+'.cmd"\r\n').encode()
  files[NAME+'/FIX-GEM-DESCRIPTIONS.cmd']=b'@echo off\r\ncall "%~dp0server-shops\\FIX-GEM-DESCRIPTIONS.cmd"\r\n'
  files[NAME+'/OPEN-ITEM-DATABASE.cmd']=b'@echo off\r\nstart "" "%~dp0server-shops\\native\\item-database.html"\r\n'
- files[NAME+'/START-HERE.md']=(REPO/'piratia-bots/knowledge/ALPHA133.md').read_bytes()
+ files[NAME+'/START-HERE.md']=(REPO/'piratia-bots/knowledge/ALPHA134.md').read_bytes()
  with zipfile.ZipFile(target,'w',zipfile.ZIP_DEFLATED,compresslevel=9) as archive:
   for name,raw in sorted(files.items()):
    info=zipfile.ZipInfo(name,date_time=(2026,11,15,0,0,0));info.compress_type=zipfile.ZIP_DEFLATED;archive.writestr(info,raw)
@@ -107,6 +107,7 @@ def main():
  manifest.update(cumulative_bots='Alpha131 includes all prior updates',bot_checks=1658,alpha131={'bot_tests': 1658, 'new_regressions': 11, 'paid_missing_heal_and_shield_goals_can_precede_session_xp': True, 'native_class_level_prerequisite_points_money_guards_retained': True, 'optional_cross_city_gear_gate_retained': True, 'consumed_food_no_net_gain_does_not_trigger120s_backoff': True, 'existing8s_use_interval_retained': True, 'no_fake_heal_confirmation': True, 'unconfirmed_consumption_retry_guard_retained': True, 'runtime_limit': 600, 'quests_remain_disabled': True, 'server_patch_changed': False, 'live_windows_verified': False})
  manifest.update(cumulative_bots='Alpha132 includes all prior updates',bot_checks=1675,alpha132={'bot_tests': 1675, 'new_regressions': 17, 'crusader_sword_goal_requires_both_hands': True, 'paid_twohand_to_pair_stock_target': 2, 'native_buy_quantity_and_bag_gold_confirmation_tested': True, 'native_two_step_pair_equip_confirmation_tested': True, 'active_fight_not_interrupted_for_pair_change': True, 'late_confirmed_unfix_checked_before_deadline_refusal': True, 'ticket_prepare_window_starts_after_purchase_transition_once': True, 'existing_ticket_deadlines_and_native_arrival_retained': True, 'runtime_limit': 600, 'quests_remain_disabled': True, 'server_patch_changed': False, 'live_windows_verified': False})
  manifest.update(cumulative_bots='Alpha133 includes all prior updates',bot_checks=1682,alpha133={'bot_tests': 1682, 'new_regressions': 7, 'waiting_ticket_keeps_local_camp': True, 'voyager_ready_damage_skills_do_not_starve_lightning': True, 'earned_loot_before_new_hunt_journey': True, 'native_cooldowns_coral_mana_and_inventory_confirmation_preserved': True, 'runtime_limit': 600, 'quests_remain_disabled': True, 'server_patch_changed': False, 'live_windows_verified': False})
- (OUT/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n');(OUT/'README.md').write_bytes((REPO/'piratia-bots/knowledge/ALPHA133.md').read_bytes())
+ manifest.update(cumulative_bots='Alpha134 includes all prior updates',bot_checks=1691,alpha134={'bot_tests': 1691, 'new_regressions': 9, 'per_actor_failed_camp_outcome_memory': True, 'patch_radius_cm': 1500, 'bounded_retry_seconds': [180, 360, 720, 900], 'maximum_failed_patches': 64, 'spatial_index_avoids_full_scan_per_candidate': True, 'real_xp_rehabilitates_nearby_patch': True, 'sparse_move_requests_cannot_renew_transit_forever': True, 'absolute_transit_without_xp_seconds': 900, 'runtime_limit': 600, 'quests_remain_disabled': True, 'server_patch_changed': False, 'live_windows_verified': False})
+ (OUT/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n');(OUT/'README.md').write_bytes((REPO/'piratia-bots/knowledge/ALPHA134.md').read_bytes())
  print(target);print(manifest['sha256'])
 if __name__=='__main__':main()
