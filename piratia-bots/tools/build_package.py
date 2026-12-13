@@ -5,8 +5,8 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT.parent / 'releases' / 'piratia' / 'auto-bots-127'
-NAME = 'Piratia-Auto-Bots-Alpha127'
+OUT = ROOT.parent / 'releases' / 'piratia' / 'auto-bots-128'
+NAME = 'Piratia-Auto-Bots-Alpha128'
 
 
 def main():
@@ -38,6 +38,7 @@ def main():
     sources += [ROOT/'knowledge/ALPHA121.md',ROOT/'knowledge/fleet-alpha120-audit121.json']
     sources += [ROOT/'knowledge/ALPHA122.md',ROOT/'knowledge/fleet-alpha121-audit122.json']
     sources += [ROOT/'knowledge/ALPHA123.md',ROOT/'knowledge/LEVELING-ANALYSIS123.md',ROOT/'knowledge/fleet-alpha122-audit123.json',ROOT/'knowledge/mob-gear-coverage123.json']
+    sources += [ROOT/'knowledge/ALPHA128.md',ROOT/'knowledge/fleet-alpha127-audit128.json']
     sources += [ROOT/'knowledge/ALPHA127.md',ROOT/'knowledge/reports-alpha126-audit127.json']
     sources += [ROOT/'knowledge/ALPHA126.md',ROOT/'knowledge/fleet-alpha125-audit126.json']
     sources += [ROOT/'knowledge/ALPHA125.md',ROOT/'knowledge/fleet-alpha124-audit125.json']
@@ -526,8 +527,9 @@ def main():
     manifest.update(alpha125={'bot_tests':1591,'new_regressions':9,'ready_wake_preserves_queue_position':True,'native_paid_second_sword_upgrade':True,'verified_glove_boot_offers_added_to_goals':True,'runtime_limit':600,'quests_remain_disabled':True,'server_patch_changed':False,'live_windows_verified':False},status='Alpha125: ready actor fairness, native second sword replacement and verified armour shopping goals.')
     manifest.update(alpha126={'bot_tests':1599,'new_regressions':8,'matching_move_ack_wait_seconds':30,'stale_move_ack_does_not_restart_walk':True,'missing_shop_npc_wait_seconds':8,'missing_shop_backoff_seconds':300,'required_trip_ticket_above_funded_gear':True,'native_shortened_route_and_collision_checks_retained':True,'action_stop_reason_diagnostics':True,'runtime_limit':600,'quests_remain_disabled':True,'server_patch_changed':False,'live_windows_verified':False},status='Alpha126: match outstanding movement ACKs before repeating routes, bound absent-seller approach and finish required ticket procurement.')
     manifest.update(alpha127={'bot_tests':1613,'new_regressions':14,'stalled_partial_frame_recovery_seconds':120,'fresh_partial_frame_and_complete_frame_protected':True,'raw_buffer_bytes_preserved':True,'optional_cross_city_supplies_require_session_xp':True,'primary_weapon_trip_tickets_urgent_food_and_fairy_food_exempt':True,'periodic_frame_progress_diagnostics':True,'runtime_limit':600,'quests_remain_disabled':True,'server_patch_changed':False,'live_windows_verified':False},status='Alpha127: bound silent incomplete-frame suppression and defer optional cross-city procurement until real session XP.')
+    manifest.update(alpha128={'bot_tests':1618,'new_regressions':5,'buffered_frames_bypass_fresh_maintenance_gate':True,'complete_wire_input_is_backlog':True,'decode_frame_limit':128,'decode_cpu_quantum_seconds':.004,'decode_wall_limit_seconds':.008,'cipher_read_ownership_preserved':True,'real_local_ciphered_streams_tested':600,'burst_frames_tested':38400,'native_own_ack_after512_broadcasts_tested':True,'runtime_limit':600,'quests_remain_disabled':True,'server_patch_changed':False,'live_windows_verified':False},status='Alpha128: drain ready native buffers independently of maintenance timestamps and process input backlog before gameplay decisions.')
     (OUT / 'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
-    (OUT / 'README.md').write_bytes((ROOT / 'knowledge/ALPHA127.md').read_bytes())
+    (OUT / 'README.md').write_bytes((ROOT / 'knowledge/ALPHA128.md').read_bytes())
     print(artifact)
     print(manifest['sha256'])
 

@@ -2976,7 +2976,8 @@ def _hunt_steps(client, seconds, stop, report, navigation, tell, bot_name, chat_
                 catchup=bool(network_pump and network_pump.backlogged())
                 for _ in range(1023 if catchup else 63):
                     if time.thread_time()-drain_started>=(.012 if catchup else .004):break
-                    if network_pump is None or network_pump.queue.empty():break
+                    if network_pump is None:break
+                    if network_pump.queue.empty() and getattr(network_pump,'buffered_input_ready',lambda:False)() is not True:break
                     command,payload=network_pump.receive(time.monotonic()+.001);client.service(command,payload)
                     drained+=1
                 think_stats['network_events_applied']=think_stats.get('network_events_applied',0)+drained

@@ -17,7 +17,9 @@ MAX_OUT_FRAMES=256
 WRITE_DEADLINE=10.0 # Actual socket backpressure without progress, not queue age.
 CLOSE_DEADLINE=2.0
 REGISTER_TIMEOUT=10.0
-DECODE_QUANTUM=.001
+DECODE_FRAME_LIMIT=128
+DECODE_CPU_QUANTUM=.004
+DECODE_WALL_LIMIT=.008
 READ_QUANTUM=.004
 READER_FALLBACK_AFTER=.10
 
@@ -40,6 +42,11 @@ class Transport:
         self.receipts=deque();self.maximum_decode_seconds=0;self.decode_yields=0
         self.read_lock=threading.Lock();self.direct_flushes=0;self.fallback_reads=0
         self.local_ready=False;self.attached_at=time.monotonic()
+        self.actor_buffer_drains=0
+
+    def buffered_frame_ready(self):
+        buffer=self.wire.buffer
+        return len(buffer)>=2 and int.from_bytes(buffer[:2],'big')<=len(buffer)
 
     def flush(self):
         # Wire owns the per-connection RLock here. Never wait for the shared
@@ -52,6 +59,14 @@ class Transport:
 
     def service_if_late(self,now):
         if self.closed.is_set() or not (self.local_ready or self.ready.is_set()) or self.pump.stopping.is_set():return False
+        # Maintenance timestamps do not mean buffered packets were decoded.
+        # The actor can consume ready bytes even while its shared reader is fresh.
+        if self.buffered_frame_ready() or self.unpublished:
+            self.actor_buffer_drains+=1
+            try:return self.group.decode(self)
+            except Exception as error:
+                self.pump.error=error
+                raise
         if self.last_service is not None and now-self.last_service<READER_FALLBACK_AFTER:return False
         self.fallback_reads+=1
         try:
@@ -91,6 +106,7 @@ class Transport:
                 'decode_budget_yields':self.decode_yields,
                 'direct_nonblocking_flushes':self.direct_flushes,
                 'actor_read_fallbacks':self.fallback_reads,
+                'actor_buffer_drains':self.actor_buffer_drains,
                 'socket_nonblocking':self.wire.sock.gettimeout()==0,
                 'reader_phase':getattr(self.group,'phase',None),
                 'reader_phase_age_seconds':round(max(0,time.monotonic()-getattr(self.group,'phase_at',time.monotonic())),6),
@@ -229,19 +245,19 @@ class IOGroup:
     def decode_locked(self,t):
         # receive(now) only consumes complete already-buffered classic frames;
         # an incomplete frame times out before any socket read/select call.
-        started=time.monotonic()
+        started=time.monotonic();cpu_started=time.thread_time()
         try:
             if t.unpublished:
                 command,payload,stamp=t.unpublished
                 if not t.pump.publish(command,payload,nonblocking=True,received_at=stamp):return False
                 t.unpublished=None
-            for _ in range(8):
+            for _ in range(DECODE_FRAME_LIMIT):
                 try:command,payload=t.wire.receive(time.monotonic())
                 except TimeoutError:return False
                 stamp=time.monotonic()
                 if not t.pump.publish(command,payload,nonblocking=True,received_at=stamp):
                     t.unpublished=(command,payload,stamp);return False
-                if stamp-started>=DECODE_QUANTUM:break
+                if time.thread_time()-cpu_started>=DECODE_CPU_QUANTUM or stamp-started>=DECODE_WALL_LIMIT:break
             t.decode_yields+=1
             return True
         finally:t.maximum_decode_seconds=max(t.maximum_decode_seconds,time.monotonic()-started)

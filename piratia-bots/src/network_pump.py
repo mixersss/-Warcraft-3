@@ -102,7 +102,10 @@ class NetworkPump:
             count=len(self.queue.queue)
         unpublished=self.transport.unpublished if self.transport else None
         if unpublished:oldest=min(oldest,unpublished[2])
-        return count>=256 or now-oldest>=2
+        return count>=256 or now-oldest>=2 or self.buffered_input_ready()
+    def buffered_input_ready(self):
+        return bool(self.transport and not self.transport.closed.is_set() and
+                    (self.transport.unpublished is not None or self.transport.buffered_frame_ready()))
     def summary(self):
         now=time.monotonic()
         with self.queue.mutex:
