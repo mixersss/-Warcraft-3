@@ -180,16 +180,14 @@ class Regions:
         return {model:options[0][0] for model,options in self.hunting_arrival_camps(map_name,arrival).items()}
 
     @staticmethod
-    def distinct_arrival_points(arrival,points,radius=25000):
+    def distinct_arrival_points(arrival,points,radius=math.inf):
         options=[]
         for distance,point in sorted((math.dist(arrival,p),tuple(p)) for p in points):
-            if distance>radius or (options and distance>options[0][0]+4500):break
-            if all(math.dist(point,previous)>=2500 for _,previous in options):
-                options.append((distance,point))
-                if len(options)==3:break
+            if distance>radius:break
+            if not options or point!=options[-1][1]:options.append((distance,point))
         return tuple(options)
 
-    def hunting_arrival_camps(self,map_name,arrival,radius=25000):
+    def hunting_arrival_camps(self,map_name,arrival,radius=math.inf):
         if self.abandoned_mine_one(map_name,arrival):return {}
         sites=self._source_arrival_camps(map_name,arrival,radius)
         observations=self.hunt_observations.points(map_name)
@@ -215,7 +213,7 @@ class Regions:
         return self.hunting_arrival_camps(map_name,arrival,radius=math.inf)
 
     @lru_cache(maxsize=512)
-    def _source_arrival_camps(self,map_name,arrival,radius=25000):
+    def _source_arrival_camps(self,map_name,arrival,radius=math.inf):
         """Known camps on the same land component as a native arrival."""
         region=self.get(map_name)
         if not region:return {}

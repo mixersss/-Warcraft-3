@@ -81,6 +81,20 @@ class MobKnowledge:
             if distances:rows.append((model,min(distances)))
         return tuple(rows)
 
+    @lru_cache(maxsize=512)
+    def ground_on_map(self,map_name,point):
+        rows=[]
+        for model,locations in self.by_map.get(map_name,{}).items():
+            if self.monsters[model].get('territory')!=0:continue
+            distances=[]
+            for area in locations:
+                if area.get('conditions_not_evaluated'):continue
+                lo,hi=area['rectangle_cm']
+                near=(max(lo[0],min(hi[0],point[0])),max(lo[1],min(hi[1],point[1])))
+                distances.append(math.dist(point,near))
+            if distances:rows.append((model,min(distances)))
+        return tuple(rows)
+
     def nearest(self,model,map_name,position):
         best=None
         for location in self.by_map.get(map_name,{}).get(model,[]):

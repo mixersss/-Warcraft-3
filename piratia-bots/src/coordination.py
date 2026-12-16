@@ -99,10 +99,6 @@ class Coordination:
         """Keep a leased destination; otherwise prefer the least occupied real farm."""
         if not goals:return None
         goals=list(dict.fromkeys(tuple(p) for p in goals))
-        if not mine and origin is not None and len(goals)>24:
-            # Do not evaluate every destination against400leases under one
-            # shared lock. Only nearby real destinations can win this visit.
-            goals=sorted(goals,key=lambda p:math.dist(origin,p))[:24]
         owner=(owner,'mine') if mine else owner
         map_name=(map_name,'mine') if mine else map_name
         # Density scoring is read-only and can run outside the shared lock.
@@ -111,15 +107,20 @@ class Coordination:
         if previous and previous[1]>now and previous[0][0]==map_name and previous[0][1] in goals:
             selected=previous[0][1]
         else:
-            patches={}
+            patches={};exact={}
             for (name,point),until in list(self.zones.values()):
                 if name==map_name and until>now:
-                    patches.setdefault((point[0]//2500,point[1]//2500),[]).append(point)
+                    key=point[0]//2500,point[1]//2500
+                    sx,sy,n=patches.get(key,(0,0,0));patches[key]=(sx+point[0],sy+point[1],n+1)
+                    exact[point]=exact.get(point,0)+1
+            centres={key:((sx/n,sy/n),n) for key,(sx,sy,n) in patches.items()}
             def cost(point):
                 x,y=point[0]//2500,point[1]//2500
-                density=sum(max(0,2500-math.dist(point,p))+(1000 if point==p else 0)
-                            for i in range(x-1,x+2) for j in range(y-1,y+2)
-                            for p in patches.get((i,j),()))
+                density=exact.get(point,0)*1000
+                for i in range(x-1,x+2):
+                    for j in range(y-1,y+2):
+                        patch=centres.get((i,j))
+                        if patch:density+=max(0,2500-math.dist(point,patch[0]))*patch[1]
                 travel=math.dist(origin,point)*(.08 if mine else .2) if origin is not None else 0
                 return density+travel
             selected=min(goals,key=cost)

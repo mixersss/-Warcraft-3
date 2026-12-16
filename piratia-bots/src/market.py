@@ -235,6 +235,10 @@ class Market:
                 needs=self.crafting.stone_needs() if self.crafting else {}
                 self.reserve_needs=needs if isinstance(needs,dict) else {}
             needs=self.reserve_needs
+            step=getattr(self.crafting,'step',None)
+            units=getattr(step,'reserve_units',None)
+            if isinstance(units,dict) and identity in units:
+                return min(self.count(identity),units[identity])
             return min(self.count(identity),max(1,min(2,needs[identity]))) if identity in needs else (1 if identity in self.gem_goals() else 0)
         if self.catalog.focused and identity in self.catalog.focused_prices:return 0
         if self.broad_goods:
@@ -266,10 +270,13 @@ class Market:
         return not w.skills.get(241,{}).get('level',0) and w.own.values.get(13,0)<1
     def offers(self,policy):
         w=self.world;protected=self.protected(policy);result=[];reserved={}
+        forge_slots=getattr(self.crafting,'protected_slots',lambda:set())() if self.crafting else set()
+        forge_slots=forge_slots if isinstance(forge_slots,(set,list,tuple)) else set()
         capacity=min(18,max(6,w.skills.get(241,{}).get('level',0)*6))
         if not w.bag_ready or w.bag_disabled:return []
         priority={'kal':0,'refining':0,'gem':0,'rune':0,'scroll':0,'blueprint':0,'sealed':1,'gear':2}
         for slot,item in sorted(w.bag.items(),key=lambda pair:(priority.get(self.catalog.items.get(pair[1].identity,{}).get('category'),9),pair[0])):
+            if slot in forge_slots:continue
             meta=self.catalog.items.get(item.identity)
             if getattr(self,'gem_only',False) and item.identity not in self.gem_ids():continue
             if self.focused_goods and not self.broad_goods and item.identity!=684 and (not meta or meta['category']!='gear'):continue
@@ -376,10 +383,32 @@ class Market:
             w=self.world;cash=w.own.values.get(8,0);want=self.needed();free=(w.bag_capacity or 0)-len(w.bag)
             if w.bag_disabled or free<2:return
             budget=max(0,min(cash//5,cash-1000))
+            step=getattr(self.crafting,'step',None)
+            urgent_until=getattr(self.crafting,'development_until',0)
+            forge_purchase=(isinstance(urgent_until,(int,float)) and now<urgent_until
+                            and isinstance(getattr(step,'demands',None),dict) and bool(step.demands))
             pet=getattr(self.policy_reference,'petcare',None) if self.policy_reference else None
-            if pet:budget=min(budget,max(0,cash-1000-pet.savings()))
             town=getattr(self.policy_reference,'town',None) if self.policy_reference else None
-            if town:budget=min(budget,max(0,cash-1000-town.equipment_savings()))
+            if forge_purchase:
+                # At most the existing20% buying budget; keep real care/travel cash.
+                reserve=5000
+                if pet:
+                    reserve+=max(0,6-pet.count(2312))*self.life.prices.get(2312,0)
+                if town:
+                    healing=town.healing_supply_goal()
+                    if healing:reserve+=self.life.prices.get(healing[0],0)*min(20,healing[1])
+                    ticket=getattr(town,'emergency_ticket',None)
+                    if ticket and not town.count(ticket):reserve+=self.life.prices.get(ticket,0)
+                reserve=max(reserve,getattr(self.crafting,'funding_target',lambda n:0)(now))
+                if self.policy_reference:
+                    repair=getattr(self.policy_reference,'repair',None)
+                    if repair:reserve=max(reserve,repair.maintenance_funding_target()+100)
+                    journey=getattr(self.policy_reference,'hunt_travel',None)
+                    if journey:reserve=max(reserve,journey.funding_target())
+                budget=min(budget,max(0,cash-reserve))
+            else:
+                if pet:budget=min(budget,max(0,cash-1000-pet.savings()))
+                if town:budget=min(budget,max(0,cash-1000-town.equipment_savings()))
             for grid,price,item in offers:
                 if not item.valid or price<=0:continue
                 identity=item.identity
@@ -396,8 +425,12 @@ class Market:
                 if self.focused_goods and self.ordinary_gear(item):cap=round(cap*(1+min(2,sum(v for k,v in item.instance_attributes if 26<=k<=30)/20)))
                 if not cap or price>cap:continue
                 # Bound quantity by actual need, native stock and earned budget.
-                if price>budget:continue
-                quantity=min(item.count,max(1,want.get(identity,1)),budget//price,99)
+                limit=budget
+                if forge_purchase and identity not in step.demands:
+                    if pet:limit=min(limit,max(0,cash-1000-pet.savings()))
+                    if town:limit=min(limit,max(0,cash-1000-town.equipment_savings()))
+                if price>limit:continue
+                quantity=min(item.count,max(1,want.get(identity,1)),limit//price,99)
                 if self.forging_economy and self.crafting and identity in self.crafting.gem_units_needed:
                     units=2**max(0,item.max_energy-1);quantity=min(quantity,math.ceil(self.crafting.gem_units_needed[identity]/units))
                 if quantity<1:continue

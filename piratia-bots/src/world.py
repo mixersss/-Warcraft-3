@@ -157,7 +157,7 @@ class World:
         self.own_states = {}
         self.own_states_revision = 0
         self.own_action_revision = 0
-        self.items = {}
+        self.items = {};self.items_revision=0
         self.own_id = None
         self.map = None
         self.default_skill = None
@@ -346,9 +346,9 @@ class World:
             if not count or kind not in (0,1,2) or not all(0<=v<409600 for v in position):
                 raise ProtocolError('Invalid classic item appearance')
             if len(self.items)<1024 or identity in self.items:
-                self.items[identity] = (model,handle,position,kind,source,time.monotonic())
+                self.items[identity] = (model,handle,position,kind,source,time.monotonic());self.items_revision+=1
         elif command == 507:
-            self.items.pop(reader.long(),None)
+            self.items.pop(reader.long(),None);self.items_revision+=1
         elif command == 504:
             reader.byte()
             seen = entity(reader)

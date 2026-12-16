@@ -66,6 +66,12 @@ class CombatSkills:
         if choices:self.reason=''
         return min(choices)[-1] if choices else None
 
+    def next_damage_ready(self,now):
+        times=[when for identity,when in self.ready_at.items() if when>now
+               and self.rules.get(identity,{}).get('role')=='damage'
+               and self.usable(identity,now,ignore_cooldown=True)]
+        return min(times) if times else None
+
     def control(self,now):
         return 213 if self.world.own.values.get(1,0)<self.world.own.values.get(31,1)*.65 and self.usable(213,now) else None
 

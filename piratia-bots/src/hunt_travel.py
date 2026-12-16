@@ -145,7 +145,7 @@ class HuntTravel:
   return [dict(r,shopping_distance=max(purchase_distance,r.get('ticket_shop_distance',0)))
           for r in rows if self.blocked.get(self.route_key(r),0)<=now]
  def nearby(self,map_name,point):
-  known=self.knowledge.nearby_ground(map_name,tuple(point))
+  known=getattr(self.knowledge,'ground_on_map',self.knowledge.nearby_ground)(map_name,tuple(point))
   observations=getattr(self.regions,'hunt_observations',None)
   if not observations:return known
   points=observations.points(map_name)
@@ -155,7 +155,7 @@ class HuntTravel:
    mob=self.knowledge.get(model)
    if not mob or mob['territory']!=0:continue
    closest=min(math.dist(point,location) for location in locations)
-   if closest<=25000:merged[model]=min(closest,merged.get(model,math.inf))
+   merged[model]=min(closest,merged.get(model,math.inf))
   return tuple(merged.items())
  def rate(self,model,policy,now):
   w=self.world;own=w.own;mob=self.knowledge.get(model);level=own.values.get(0,1)
@@ -243,13 +243,17 @@ class HuntTravel:
   directory=getattr(self.regions,'directory',None)
   peers=directory.peers(self.name,now) if directory else {}
   def competitors(map_name,points):
+   grid={}
+   for _,point in points:grid.setdefault((point[0]//2500,point[1]//2500),[]).append(point)
+   def near(point):
+    x,y=point[0]//2500,point[1]//2500
+    return any(math.dist(point,p)<=2500 for i in range(x-1,x+2) for j in range(y-1,y+2)
+               for p in grid.get((i,j),()))
    count=0
    for row in peers.values():
-    present=(row.get('map')==map_name and row.get('position')
-             and any(math.dist(row['position'],point)<=2500 for _,point in points))
+    present=row.get('map')==map_name and row.get('position') and near(row['position'])
     planned=row.get('hunt_destination')
-    incoming=(planned and planned['until']>now and planned['map']==map_name
-              and any(math.dist(planned['point'],point)<=2500 for _,point in points))
+    incoming=planned and planned['until']>now and planned['map']==map_name and near(planned['point'])
     count+=bool(present or incoming)
    return count
   def rate(model):
@@ -575,4 +579,13 @@ class HuntTravel:
    if not npc:self.abort(now,'Нет видимой портальщицы');return False
    receipt=self.send(301,talk_request(npc.identity));self.context=dict(self.response_window(now,8,receipt),npc=npc.identity,stage='menu');return True
   return self.use_visible_event(now,policy,plan)
- def summary(self):return {'delivery_waits':self.delivery_waits,'stale_sites_released':self.stale_sites_released,'state':self.reason,'plan':self.plan,'camp_options':self.hunt_options,'site_camp':self.site_camp,'preferred_model':self.preferred_model,'requests':self.requests,'confirmed_arrivals':self.confirmed,'timeouts':self.timeouts,'mine_door_requests':self.mine_requests,'confirmed_mine_arrivals':self.mine_arrivals,'last_arrival':self.last_arrival,'known_island_portals':len(self.data['island_nodes']),'known_tickets':len(self.data['tickets']),'known_entrances':len(self.data['entrances']),'spawn_regions_are_not_live_mob_positions':True}
+ @staticmethod
+ def plan_preview(plan):
+  if not plan:return plan
+  result=dict(plan)
+  if 'landing_camps' in result:
+   result['landing_point_count']=sum(len(points) for _,points in result['landing_camps'])
+   result['landing_camps']=[(arrival,list(points)[:16]) for arrival,points in result['landing_camps']]
+   result['landing_points_preview_only']=True
+  return result
+ def summary(self):return {'delivery_waits':self.delivery_waits,'stale_sites_released':self.stale_sites_released,'state':self.reason,'plan':self.plan_preview(self.plan),'camp_options':[self.plan_preview(p) for p in self.hunt_options],'site_camp':(self.site_camp[0],self.site_camp[1],self.site_camp[2][:16]) if self.site_camp else None,'site_camp_point_count':len(self.site_camp[2]) if self.site_camp else 0,'preferred_model':self.preferred_model,'requests':self.requests,'confirmed_arrivals':self.confirmed,'timeouts':self.timeouts,'mine_door_requests':self.mine_requests,'confirmed_mine_arrivals':self.mine_arrivals,'last_arrival':self.last_arrival,'known_island_portals':len(self.data['island_nodes']),'known_tickets':len(self.data['tickets']),'known_entrances':len(self.data['entrances']),'spawn_regions_are_not_live_mob_positions':True}

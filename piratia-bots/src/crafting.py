@@ -7,6 +7,7 @@ import time
 from adventure import talk_request
 from classic_wire import Reader,ProtocolError
 from inventory import BagItem
+from weapon_recovery import fingerprint
 from mechanics import forge_parts
 from owner_shops import npc_near
 from town import function_request
@@ -41,22 +42,26 @@ class Crafting:
         self.name=name;self.context=None;self.pending=None;self.target=None;self.op=None
         self.retry=0;self.visit_until=0;self.requests=0;self.confirmed=0;self.timeouts=0;self.rejected=0
         self.reason='';self.goals=[];self.demand={};self.required_levels={};self.gem_units_needed={};self.clock=0
+        from step_forge import StepForge
+        self.step=StepForge(self)
+        self.development_until=0;self.recent_loss=False;self.combine_op=None
         self.is_specialist=int.from_bytes(hashlib.sha256((name+':forge').encode()).digest()[:4],'big')%100<20
     @property
-    def busy(self):return bool(self.context or self.pending or self.target)
+    def busy(self):return bool(self.context or self.pending or self.target or self.step.busy)
     def count(self,identity):return sum(i.count for i in self.world.bag.values() if i.identity==identity)
     def slot(self,identity,level=None,exclude=()):
         return next((s for s,i in self.world.bag.items() if i.identity==identity and i.valid and s not in exclude and (level is None or i.max_energy==level)),None)
     def due(self,now):
         return (now>=self.retry and self.world.own.values.get(0,0)>=35
-                and self.economy.phase(self.world,now)=='craft')
+                and (self.economy.phase(self.world,now)=='craft' or now<self.development_until))
     def worn(self):
         result=[];w=self.world
         for link,identity in sorted(w.own.equipment.items()):
             details=w.own.equipment_details.get(link,{})
             g=self.gear.effective(identity,details)
-            if (not g or details.get('identity')!=identity or details.get('valid') is not True or g['level']<35
-                    or g['kind'] not in self.knowledge.data['forgeable_item_kinds']):continue
+            if (not g or details.get('identity')!=identity or details.get('valid') is not True):continue
+            if g['level']<35 and not (self.step.enabled and g['kind'] in (20,25,26)):continue
+            if g['kind'] not in self.knowledge.data['forgeable_item_kinds'] and not (self.step.enabled and g['kind'] in (20,25,26)):continue
             item=BagItem(identity,1,details.get('endurance',0),details.get('max_endurance',0),details.get('energy',0),details.get('max_energy',0),details.get('forge',0),True,details.get('parameters',(0,0)),details.get('instance_attributes',()))
             result.append((link,item))
         return sorted(result,key=lambda row:(forge_parts(row[1].parameters[0])['total_level'],row[0]))
@@ -160,22 +165,62 @@ class Crafting:
                     if piece is None:return None
                 return materials(((identity,level+1),(885,level+1)),(state['total_level']+1)*100000,1,gem_type=stone)
         return None
+    def urgent_purchase_goals(self,now):
+        return self.purchase_goals() if self.step.enabled and now<self.development_until else []
+
+    def funding_target(self,now):
+        return 52000 if self.step.enabled and now<self.development_until and self.needs_combination() else 0
+
+    def protected_slots(self):
+        if not self.step.enabled:return set()
+        plan=self.step.propose()
+        if not plan or plan['kind']!='transfer':return set()
+        source=plan['source_item']
+        return {s for s,i in self.world.bag.items() if fingerprint(i)==fingerprint(source)}
+
     def purchase_goals(self):
+        if self.step.enabled:
+            self.step.propose()
+            if self.combination() is None and self.needs_combination() and self.slot(886) is None:
+                return [(886,1,'свиток объединения нужных самоцветов')]
+            return []
         if self.busy or not self.due(time.monotonic()):return []
         candidates=self.worn()
         if candidates:self.propose(candidates[0][1],-1)
         return [(i,n,why) for i,n,why in self.goals if n>0]
     def stone_needs(self):
         if not self.world.own or self.world.own.values.get(0,0)<35:return {}
+        if self.step.enabled:
+            self.step.propose()
+            self.required_levels=dict(self.step.required_levels)
+            self.gem_units_needed=dict(self.step.demands)
+            return {i:n for i,n in self.step.demands.items() if n>0}
         candidates=self.worn()
         if candidates:self.propose(candidates[0][1],-1)
         return {i:max(0,n-self.count(i)) for i,n in self.demand.items() if self.count(i)<n}
+    def needs_combination(self):
+        return any(level>1 for level in self.step.required_levels.values())
+
+    def combination(self):
+        if self.world.own.values.get(8,0)<52000:return None
+        scroll=self.slot(886)
+        if scroll is None:return None
+        for identity,desired in self.step.required_levels.items():
+            for rank in range(min(8,desired-1),0,-1):
+                slots=[s for s,i in self.world.bag.items() if i.identity==identity and i.valid and i.max_energy==rank and i.count==1]
+                if len(slots)>=2:
+                    a,b=slots[:2]
+                    return Operation(2,(scroll,a,b),50000,a,self.world.bag[a],
+                        ((scroll,886,self.world.bag[scroll].count),(b,identity,1)))
+        return None
+
     def finish(self,now,reason,failed=False):
-        self.context=None;self.pending=None;self.op=None;self.reason=reason
+        self.context=None;self.pending=None;self.op=None;self.combine_op=None;self.reason=reason
         self.retry=now+(120 if failed else 20);self.visit_until=0
         # Keep a removed equipment item for an ordinary native re-equip step.
         if self.target:self.pending={'stage':'reequip','deadline':now+10}
     def observe(self,command,payload,now):
+        if self.step.observe(command,payload,now):return True
         if not self.context or not self.op:return False
         c=self.context;mode=self.op.mode
         if command==802 and c['stage']=='menu':
@@ -183,8 +228,13 @@ class Crafting:
             if n>64:raise ProtocolError('Unsupported crafting menu')
             labels=[r.string() for _ in range(n)]
             if npc!=c['npc']:return False
-            if LABELS[mode] not in labels:self.rejected+=1;self.finish(now,'НПС не предлагает нужную операцию',True);return True
-            self.send(301,function_request(npc,page,labels.index(LABELS[mode])))
+            localized={1:'Вставить самоцветы',2:'Объединить самоцветы',3:'Создать гнёзда',4:'Слить аппарель',5:'Усилить аппарель'}
+            label=LABELS[mode] if LABELS[mode] in labels else localized[mode]
+            if label not in labels and 'Обычные услуги кузнеца' in labels:
+                self.send(301,function_request(npc,page,labels.index('Обычные услуги кузнеца')))
+                c['deadline']=now+8;return True
+            if label not in labels:self.rejected+=1;self.finish(now,'НПС не предлагает нужную операцию',True);return True
+            self.send(301,function_request(npc,page,labels.index(label)))
             c.update(stage='ui',deadline=now+8);return True
         if command==OPEN[mode] and c['stage']=='ui':
             self.send(525,request(mode,self.op.slots));self.requests+=1
@@ -229,6 +279,17 @@ class Crafting:
         return False
     def tick(self,now,policy,safe=True,dialogue_busy=False):
         self.clock=now;w=self.world
+        if not self.busy and getattr(policy,'transaction_busy',lambda:False)() is True:return False
+        if self.step.busy:
+            used=self.step.tick(now,policy,safe,dialogue_busy);self.reason=self.step.reason
+            return used
+        if self.step.enabled and not (self.pending or self.context or self.combine_op):
+            if not self.due(now):return False
+            proposed=self.step.propose()
+            self.combine_op=None if proposed else self.combination()
+            if self.combine_op is None:
+                used=self.step.tick(now,policy,safe,dialogue_busy);self.reason=self.step.reason
+                return used
         if self.pending:
             p=self.pending
             if p['stage']=='unfix':
@@ -267,7 +328,7 @@ class Crafting:
             candidates=self.worn()
             if not candidates:return False
             link,item=candidates[0];slot=-1
-        op=self.propose(item,slot)
+        op=self.combine_op or self.propose(item,slot)
         if not op:
             if self.target:self.finish(now,'Нужны материалы; возвращает экипировку',False);return True
             return False
@@ -294,6 +355,6 @@ class Crafting:
         self.op=op
         self.send(301,talk_request(npc.identity));self.context={'npc':npc.identity,'stage':'menu','deadline':now+8};return True
     def summary(self):
-        return {'state':self.reason,'requests':self.requests,'confirmed':self.confirmed,'rejected':self.rejected,'timeouts':self.timeouts,
+        return {'step_forge':{'stage':self.step.stage,'confirmed_steps':self.step.confirmed,'confirmed_transfers':self.step.transferred,'failures':self.step.failed,'bag_journal_active':self.step.inventory.busy,'bag_journal_error':self.step.inventory.error},'state':self.reason,'requests':self.requests,'confirmed':self.confirmed,'rejected':self.rejected,'timeouts':self.timeouts,
                 'stage':self.pending or self.context,'native_operation':self.op.mode if self.op else None,'material_goals':self.goals,
                 'gem_needs':self.demand,'native_gold_and_inventory_required':True,'specialist':self.is_specialist}

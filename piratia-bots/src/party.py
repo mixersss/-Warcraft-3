@@ -5,7 +5,7 @@ from classic_wire import Reader,string,ProtocolError
 class BotDirectory:
     def __init__(self):
         self.lock=threading.Lock();self.rows={};self.invites={};self.update_deferrals=0
-        self.annotations=queue.SimpleQueue()
+        self.annotations=queue.SimpleQueue();self.last_known={}
     def update(self,name,index,map_name,position,level,now):
         # A periodic presence heartbeat must not park a combat worker behind
         # hundreds of other heartbeats. Retry next pulse; party events below
@@ -19,8 +19,21 @@ class BotDirectory:
                 if who in self.rows:self.rows[who]=dict(self.rows[who],**fields)
             old=self.rows.get(name,{})
             self.rows[name]=dict(old,index=index,map=map_name,position=position,level=level,until=now+15)
+            self.last_known[name]={'index':index,'map':map_name,'position':tuple(position),'level':level,'seen_at':now,'connected':True}
             return True
         finally:self.lock.release()
+    def world_snapshot(self,now):
+        # Knowledge has no distance/map cutoff. Stale knowledge is explicitly labelled.
+        return {name:dict(row,age_seconds=max(0,now-row['seen_at']),
+                          fresh=row['connected'] and now-row['seen_at']<=15)
+                for name,row in list(self.last_known.items())}
+
+    def knowledge_summary(self,now):
+        rows=list(self.last_known.values())
+        return {'known_bots':len(rows),'fresh_bots':sum(r['connected'] and now-r['seen_at']<=15 for r in rows),
+                'maps':len({r['map'] for r in rows}),'geographic_cutoff':None,
+                'stale_positions_are_not_live_entities':True}
+
     def active_count(self,now):
         return sum(row['until']>now for row in list(self.rows.values()))
     def annotate(self,name,**fields):
@@ -62,6 +75,7 @@ class BotDirectory:
         self.clear_team(name)
         with self.lock:
             self.rows.pop(name,None)
+            if name in self.last_known:self.last_known[name]=dict(self.last_known[name],connected=False)
             self.invites={n:v for n,v in self.invites.items() if n!=name and v[0]!=name}
     def peers(self,name,now):
         return {k:dict(v) for k,v in list(self.rows.items()) if v['until']>now and k!=name}

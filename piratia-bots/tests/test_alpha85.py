@@ -31,13 +31,13 @@ class HuntCatalogueTests(unittest.TestCase):
         self.assertEqual(set(knowledge.ground_models_in_band(38,46)),expected)
         self.assertNotIn(136,expected)
 
-    def test_three_distinct_camps_do_not_send_everyone_to_the_first_cell(self):
+    def test_all_known_camps_remain_available_and_spread_assignments(self):
         _,policy=test_alpha76.Combat76Tests().policy()
         coord=Coordination()
         origin=(0,0)
         points=[(4000,0),(4100,0),(7000,0),(10000,0),(13000,0)]
         options=policy.spread_camp_goals(points,origin)
-        self.assertEqual(options,[(4000,0),(7000,0),(10000,0)])
+        self.assertEqual(options,points)
         assigned={coord.choose_zone(str(i),'garner',options,100,origin) for i in range(12)}
         self.assertEqual(assigned,set(options))
         zone=coord.choose_zone('0','garner',options,100,origin)

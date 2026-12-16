@@ -1,6 +1,7 @@
 """Bounded multi-leg hunt routes over verified land components and native exits."""
 import heapq
 import math
+import time
 from functools import lru_cache
 
 
@@ -8,7 +9,7 @@ class HuntItinerary:
     def __init__(self,regions):
         self.regions=regions
         data=regions.hunting_travel_data or {}
-        self.edges=[]
+        self.edges=[];self.searches={}
         for e in data.get('entrances',()):
             self.edges.append(dict(e,kind='event',event_model=e['model'],fare=0))
         for node in data.get('island_nodes',()):
@@ -39,7 +40,35 @@ class HuntItinerary:
             if points:result.append((int(key),points))
         return tuple(result)
 
+    def release(self,name):
+        old=self.searches.pop(name,None)
+        if old:old[2].close()
+
     def find(self,travel,policy,now):
+        if travel.world.own.values.get(0,1)<40:return None
+        budgeted=getattr(getattr(policy,'nav',None),'incremental',False) is True
+        if not budgeted:
+            task=self.find_steps(travel,policy,now,False)
+            try:
+                while True:next(task)
+            except StopIteration as result:return result.value
+        own=travel.world.own;target=getattr(travel,'journey',None)
+        signature=(id(travel.world),travel.world.map,self.component(travel.world.map,tuple(policy.position(now))),
+                   tuple(own.values.get(k) for k in (0,4,29,31,32,33,34,35,42,44)),
+                   tuple(sorted(own.equipment.items())),
+                   (target.get('map'),target.get('model')) if target else None)
+        previous=self.searches.get(travel.name)
+        if not previous or previous[0]!=signature or own.values.get(8,0)<previous[1]:
+            task=self.find_steps(travel,policy,now,True)
+            self.searches[travel.name]=(signature,own.values.get(8,0),task)
+        else:task=previous[2]
+        try:next(task)
+        except StopIteration as result:
+            self.searches.pop(travel.name,None);return result.value
+        from route_search import RoutePending
+        raise RoutePending()
+
+    def find_steps(self,travel,policy,now,budgeted):
         own=travel.world.own;level=own.values.get(0,1)
         if level<40:return None
         speed=max(100,own.values.get(44,480));cash=own.values.get(8,0)
@@ -58,8 +87,11 @@ class HuntItinerary:
             cost=(math.dist(policy.position(now),route.get('position',policy.position(now)))+
                   route.get('shopping_distance',0))/speed+30
             heapq.heappush(queue,(cost,serial,[route],route.get('fare',0)))
-        visits=0
-        while queue and visits<64:
+        visits=0;batch=0;cpu=time.thread_time();wall=time.monotonic()
+        while queue:
+            if budgeted and batch and (batch>=8 or time.thread_time()-cpu>=.003 or time.monotonic()-wall>=.008):
+                yield None
+                batch=0;cpu=time.thread_time();wall=time.monotonic()
             cost,_,legs,paid=heapq.heappop(queue);leg=legs[-1]
             name=leg['to_map'];arrival=tuple(leg['arrival_cm'])
             component=self.component(name,arrival)
@@ -68,21 +100,23 @@ class HuntItinerary:
             # walking costs. Evaluate each real arrival, not just the first one.
             state=name,component,arrival
             if best.get(state,math.inf)<=cost:continue
-            best[state]=cost;visits+=1
+            best[state]=cost;visits+=1;batch+=1
             if self.regions.get(name):
                 for key,source_points in self.camps(name,component,level,floor):
+                    if budgeted and (time.thread_time()-cpu>=.003 or time.monotonic()-wall>=.008):
+                        yield None
+                        batch=0;cpu=time.thread_time();wall=time.monotonic()
                     if target and (name,key)!=(target['map'],target['model']):continue
                     if key not in rates:rates[key]=travel.rate(key,policy,now)
                     rate=rates[key]
                     if not rate:continue
-                    points=sorted(source_points,key=lambda p:math.dist(arrival,p))[:3]
+                    points=sorted(source_points,key=lambda p:math.dist(arrival,p))
                     if not points:continue
                     duration=cost+math.dist(arrival,points[0])/speed
                     if (name==travel.world.map and component==origin_component
                             and duration+10>=math.dist(origin,points[0])/speed):continue
                     score=rate*600/(600+duration+paid/400)
                     if winner is None or score>winner[0]:winner=score,legs,name,key,points
-            if len(legs)>=5:continue
             for edge in self.departures(name,component):
                 if edge['to_map'] not in self.regions.map_catalog:continue
                 if travel.blocked.get(travel.route_key(edge),0)>now:continue

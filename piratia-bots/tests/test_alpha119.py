@@ -53,7 +53,10 @@ class SharedIO119Tests(unittest.TestCase):
   c,s=self.client();p=self.pump(c)
   s.sendall(frame(504,b'world')+frame(537)+frame(515,bytes(range(20))))
   self.assertEqual(read_exact(s,4),frame(17));self.assertEqual(read_exact(s,24),frame(15,bytes(range(20))))
-  self.assertEqual(p.receive(time.monotonic()+3),(504,b'world'));self.assertEqual(p.pings,2)
+  self.assertEqual(p.receive(time.monotonic()+3),(504,b'world'))
+  until=time.monotonic()+1
+  while p.pings<2 and time.monotonic()<until:time.sleep(.001)
+  self.assertEqual(p.pings,2) # Send completion and its diagnostic counter are asynchronous.
  def test_600_native_connections_use_five_readers_and_keep_individual_packets(self):
   pairs=[self.client() for _ in range(600)]
   with concurrent.futures.ThreadPoolExecutor(16) as pool:pumps=list(pool.map(lambda row:self.pump(row[0]),pairs))
@@ -63,7 +66,10 @@ class SharedIO119Tests(unittest.TestCase):
    self.assertEqual(p.receive(time.monotonic()+5),(509,struct.pack('>I',i)))
    self.assertEqual(p.receive(time.monotonic()+5),(504,struct.pack('>I',600-i)))
   for c,s in pairs:c.wire.send(6,b'own')
-  for c,s in pairs:self.assertEqual(read_exact(s,7),frame(6,b'own'))
+  for c,s in pairs:
+   size=read_exact(s,2)
+   while size==b'\0\2':size=read_exact(s,2) # Legal keepalive during a long600-client setup.
+   self.assertEqual(size+read_exact(s,int.from_bytes(size,'big')-2),frame(6,b'own'))
   with concurrent.futures.ThreadPoolExecutor(16) as pool:list(pool.map(lambda p:p.close(),pumps))
   self.assertTrue(all(p.transport.closed.is_set() for p in pumps))
  def test_stateful_ciphers_are_isolated_and_ordered_in_both_directions(self):

@@ -1,5 +1,5 @@
 """Normal NPC purchases and occasional city breaks; money/inventory are server-owned."""
-import math,struct
+import math,struct,time
 from classic_wire import Reader,ProtocolError
 from adventure import talk_request
 from owner_shops import npc_near
@@ -79,6 +79,9 @@ class Town:
                 self.petcare.any_fairy() and self.petcare.count(2312)<getattr(self.petcare,'food_stock_target',lambda:6)()):result.add(2312)
         if self.emergency_ticket and not self.count(self.emergency_ticket):result.add(self.emergency_ticket)
         if self.development.item():result.add(self.development.item())
+        if self.crafting:
+            goals=getattr(self.crafting,'urgent_purchase_goals',lambda now:[])(time.monotonic())
+            result.update(i for i,_,_ in goals)
         sword=self.crusader_sword_goal()
         if sword:result.add(sword)
         fruit=getattr(self.petcare,'ripe_fruit',lambda:None)()
@@ -307,6 +310,7 @@ class Town:
                 available=[prices[i] for i in offered&set(foods) if prices.get(i,0)>0]
                 if available and not any(i.valid and i.identity in foods for i in w.bag.values()):costs.append(100+4*min(available))
         costs.append(self.development.funding_target())
+        if self.crafting:costs.append(getattr(self.crafting,'funding_target',lambda now:0)(time.monotonic()))
         fruit=getattr(self.petcare,'ripe_fruit',lambda:None)()
         if fruit and not self.count(fruit) and prices.get(fruit,0)>0:costs.append(prices[fruit]+100)
         return max(costs,default=0)
@@ -471,7 +475,13 @@ class Town:
                                      and not w.skills.get(book['skill'],{}).get('level')
                                      and own.values.get(7,0)>=book.get('cost',1)
                                      and self.life.can_learn(w,book))
-                        if not (earned or identity in combat_items or identity in trip_items or survival or pet_food or safety_book or identity==sword_goal):continue
+                        last=getattr(getattr(policy,'learning',None),'last_progress_at',None)
+                        recovery_gear=(identity==self.development.item() and self.development_ready()
+                                       and own.values.get(0,0)>=35 and last is not None and now-last>=180
+                                       and (self.gear.upgrade(own,identity,free)
+                                            or getattr(self.gear,'offhand_upgrade',lambda *a:None)(own,identity,free)))
+                        forge_supply=bool(self.crafting and identity in {i for i,_,_ in getattr(self.crafting,'urgent_purchase_goals',lambda n:[])(now)})
+                        if not (earned or identity in combat_items or identity in trip_items or survival or pet_food or safety_book or identity==sword_goal or recovery_gear or forge_supply):continue
                     urgent=(identity in combat_items or identity==self.emergency_ticket or identity in trip_items
                             or identity==self.development.item()
                             or self.local_maintenance and identity==self.local_maintenance[0]
@@ -522,12 +532,21 @@ class Town:
         if not component or not nearest:return True
         own=component(policy.position(now))
         if not own:return False
-        # Match the actual NPC approach radius. A visible/source NPC may stand
-        # on a blocked center tile; any checked nearby approach on our land is OK.
+        blocked=getattr(getattr(nav,'local',None),'blocked_cells',())
+        blockers=tuple(sorted(blocked)) if isinstance(blocked,(dict,set,list,tuple)) else None
+        key=(id(nav),self.world.map,own,tuple(point),blockers)
+        cache=getattr(self,'supplier_land_cache',None)
+        if cache is None:cache=self.supplier_land_cache={}
+        if blockers is not None and key in cache:return cache[key]
+        reachable=False
         for dx,dy in ((-150,0),(150,0),(0,-150),(0,150),(-100,-100),(100,-100),(-100,100),(100,100),(0,0)):
             goal=nearest((point[0]+dx,point[1]+dy),1)
-            if goal and math.dist(goal,point)<=220 and component(goal)==own:return True
-        return False
+            if goal and math.dist(goal,point)<=220 and component(goal)==own:
+                reachable=True;break
+        if blockers is not None:
+            cache[key]=reachable
+            while len(cache)>256:cache.pop(next(iter(cache)))
+        return reachable
 
     def nearby_fairy_fruit(self,policy,now):
         fruit=getattr(self.petcare,'ripe_fruit',lambda:None)()
@@ -823,7 +842,11 @@ class Town:
         for dx,dy in ((-150,0),(150,0),(0,-150),(0,150),(-100,-100),(100,-100),(-100,100),(100,100),(0,0)):
             goal=policy.nav.nearest((centre[0]+dx,centre[1]+dy),1)
             if goal and math.dist(goal,centre)<=220 and goal not in goals:goals.append(goal)
-        goals.sort(key=lambda goal:math.dist(policy.position(now),goal))
+        # Stable different approaches within the same short interaction ring.
+        # Every candidate still goes through native pathfinding and range checks.
+        preferred=self.world.own_id%max(1,len(goals))
+        order={goal:(index-preferred)%max(1,len(goals)) for index,goal in enumerate(goals)}
+        goals.sort(key=lambda goal:(int(math.dist(policy.position(now),goal)//600),order[goal]))
         for goal in goals:
             if policy.move_to(goal,now):return True
         self.finish(now,300);return False

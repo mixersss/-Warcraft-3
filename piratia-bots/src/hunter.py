@@ -126,7 +126,7 @@ class Hunter:
         self.move_revision = -1
         self.move_waits = 0
         self.owner=str(seed or world.own.identity)
-        self.coordination=None
+        self.coordination=None;self.bot_directory=None
         self.target_key=None
         self.combat_since=None
         self.last_damage_at=0
@@ -143,6 +143,9 @@ class Hunter:
         self.camp_arrival_until=0
         self.paid_camp_probe=None
         self.goal_blacklist={}
+        from walk_decisions import WalkDecisions
+        self.walk_decisions=WalkDecisions()
+        self.coasted_walk=False
         from hunt_intent import HuntIntent
         self.hunt_intent=HuntIntent()
         self.tactic='quests'
@@ -982,14 +985,9 @@ class Hunter:
         return goals
 
     def spread_camp_goals(self,goals,origin):
-        choices=[self.search_goal] if self.search_goal in goals else []
-        maximum=min(distance(origin,point) for point in goals)+18000
-        for point in goals:
-            if (distance(origin,point)<=maximum
-                    and all(distance(point,chosen)>=2500 for chosen in choices)):
-                choices.append(point)
-                if len(choices)==3:break
-        return choices
+        # Knowledge has no geographic shortlist. Density and travel time rank
+        # every verified candidate, including distant alternatives.
+        return list(dict.fromkeys(tuple(point) for point in goals))
 
     def move_to_camp(self,goal,goals,now,origin):
         try:
@@ -1473,11 +1471,13 @@ class Hunter:
         self.combat_wakes+=1
         return True
 
-    def decision_interval(self,bot_index,network_pump):
+    def decision_interval(self,bot_index,network_pump,now=None):
         busy=self.transaction_busy()
         if self.fast_progression and not busy:
             if self.target is not None or self.pending_action:
-                return .15+(bot_index%5)*.015
+                interval=.15+(bot_index%5)*.015
+                ready=self.combat_skills.next_damage_ready(self.clock) if self.combat_skills else None
+                return min(interval,max(.02,ready-(self.clock if now is None else now))) if ready is not None else interval
             # A native accepted walk is already running. New nearby monsters,
             # attacks and stop acknowledgements still wake through revisions.
             own=self.world.own
@@ -1503,6 +1503,8 @@ class Hunter:
         self.move_goal=None
         if self.loot:self.loot.note_attack(target.identity,now)
         self.next_action=now+(.15 if spell else self.attack_interval)
+        ready=self.combat_skills.next_damage_ready(now) if self.combat_skills else None
+        if ready is not None:self.next_action=min(self.next_action,ready)
 
     def immediate_defence(self,now,target):
         if not target or self.target or self.pending_action or self.transaction_busy():
@@ -1590,12 +1592,14 @@ class Hunter:
         nav=self.nav;incremental=getattr(nav,'incremental',False) is True
         from route_search import RoutePending
         previous,since=self.mode,self.mode_since
+        self.coasted_walk=False
         if hasattr(nav,'expire_obstacles'):nav.expire_obstacles(time.monotonic() if now is None else now)
         if incremental:nav.begin_turn()
         try:return self._tick(now)
         except RoutePending:self.change('планирует безопасный маршрут; продолжает принимать сеть')
         finally:
             self.decision_work.mark(None)
+            if not self.coasted_walk:self.walk_decisions.record(self,self.clock)
             if incremental:nav.end_turn()
             # Ignore transient states within one decision in both diagnostics
             # and the Windows console. Report the final state, not every branch.
@@ -1627,6 +1631,8 @@ class Hunter:
                 self.move_goal=None;self.clear_zone()
                 self.next_action=min(now,self.next_action)
         self.progress_monitor.tick(now,self)
+        if self.escape_plan and getattr(self.escape_plan,'tick_idle',lambda *a:False)(now,self) is True:
+            self.change(self.escape_plan.reason);return
         if own and (own.values.get(HP,1)<=0 or own.state>=5):
             if self.shortcut and self.shortcut.busy:self.shortcut.abort(now,'персонаж погиб')
             self.learning.observe(self.world,now)
@@ -1680,15 +1686,24 @@ class Hunter:
         if self.repair and self.repair.busy:
             if self.repair.tick(now,self,False):self.change(self.repair.reason or 'ожидает ремонт от сервера');return
         if (self.equipment and isinstance(getattr(self.equipment,'weapon_recovery',None),WeaponRecovery)
+                and not (self.crafting and self.crafting.busy)
                 and not self.equipment.pending and self.equipment.weapon_recovery.tick(now,self)):
             self.change(self.equipment.weapon_recovery.reason);self.next_action=now+.2;return
         self.cancel_protected_fight(now)
+        if self.walk_decisions.continue_walk(self,now):
+            self.coasted_walk=True;self.next_action=now+.2
+            self.change('продолжает подтверждённый путь; следит за появлением мобов');return
         if self.refresh_class_intent:self.refresh_class_intent()
         if self.adventure and hasattr(self.adventure,'review_objective'):
             current=self.world.entities.get(self.target)
             self.adventure.review_objective(now,busy=bool(current and current.alive))
         prior_funding=self.supply_funding_goal
         self.decision_work.mark('funding_and_priorities')
+        if self.crafting:
+            last=self.learning.last_progress_at
+            if last is not None and now-last>=180:
+                self.crafting.development_until=now+60
+                self.crafting.recent_loss=self.learning.session_loss>0
         self.supply_funding_goal=0
         self.supply_funding_models=set()
         if (self.economy and getattr(self.economy,'all_mobs_patchouli',False) and self.town and self.region
@@ -1884,7 +1899,7 @@ class Hunter:
         if (self.petcare and not self.transaction_busy() and
                 self.petcare.tick(now,self,safe=not self.target,dialogue_busy=any(getattr(f,'context',None) for f in (self.town,self.vendor,self.travel,self.adventure,self.career,self.story) if f))):
             self.change(self.petcare.reason);self.next_action=now+.2;return
-        if self.equipment and self.equipment.tick(now,self,safe=not self.target and not defence):
+        if self.equipment and not (self.crafting and self.crafting.busy) and self.equipment.tick(now,self,safe=not self.target and not defence):
             self.next_action=now+.2
             self.change('надевает подходящую экипировку')
             return
@@ -2070,7 +2085,12 @@ class Hunter:
         self.decision_work.mark('town_supplies')
         if self.task('town',self.town,lambda:self.town.tick(now,self,safe,dialogue_busy or bool(self.career and self.career.context) or bool(self.story and self.story.context)),now):
             self.drop_target();self.pause_camp(now);self.change(self.town.reason);return
-        if self.crafting and (own.values.get(LV,1)<40 or self.crafting.busy) and self.crafting.tick(now,self,safe,market_dialogue):
+        if self.crafting:
+            last=self.learning.last_progress_at
+            if last is not None and now-last>=180:
+                self.crafting.development_until=now+60
+                self.crafting.recent_loss=self.learning.session_loss>0
+        if self.crafting and self.crafting.tick(now,self,safe,market_dialogue):
             self.drop_target();self.clear_zone();self.change(self.crafting.reason);return
         if self.xp_boosters and self.xp_boosters.tick(now,self,safe,market_dialogue):
             self.change(self.xp_boosters.reason);self.next_action=now+.2;return
@@ -2246,7 +2266,8 @@ class Hunter:
                     if failed['reason']==1 and now-self.last_attack_stop>2:
                         self.action_open=True;self.last_attack_stop=now
             if waiting_spell:
-                self.change('боевой навык перезаряжается');self.next_action=now+.25;return
+                ready=self.combat_skills.next_damage_ready(now)
+                self.change('боевой навык перезаряжается');self.next_action=min(now+.25,ready) if ready is not None else now+.25;return
             if not spell and not self.world.default_skill:
                 self.change('ожидание обычной атаки от сервера')
                 return
@@ -2313,8 +2334,7 @@ class Hunter:
                 # Spread bots across nearby sites without sending one far away
                 # merely because the nearest good patch is shared.
                 gap=6500 if self.fast_progression else 3000
-                goals=[p for p in goals if (self.search_recovery and p==self.search_goal)
-                       or distance(origin,p)<=closest+gap]
+                goals=list(goals)
         using_recovery=bool(goals)
         if self.paused_camp and not (self.supply_funding_goal or self.raising_travel_funds):
             map_name,point,expires=self.paused_camp
@@ -2394,7 +2414,7 @@ class Hunter:
                     'map':self.world.map,'points_cm':[list(p) for p in points],
                     'coordinates':[[round(p[0]/100,2),round(p[1]/100,2)] for p in points]})
         paused=self.paused_camp
-        return {'sites':sites,'current_goal_cm':self.search_goal,'camp_choices_cm':self.camp_choices,
+        return {'sites':sites,'current_goal_cm':self.search_goal,'camp_choices_cm':self.camp_choices[:32],'camp_choice_count':len(self.camp_choices),'camp_choices_preview_only':True,
                 'leveling_tier':max(40,self.world.own.values.get(LV,1)//10*10) if self.world.own.values.get(LV,1)>=40 else None,
                 'xp_priority_40plus':self.fast_progression and self.world.own.values.get(LV,1)>=40,
                 'camp_route_deadline_remaining_seconds':max(0,self.search_deadline-self.clock) if self.search_goal else 0,
@@ -2426,7 +2446,7 @@ class Hunter:
         return adaptive
 
     def summary(self):
-        return {'hunt_intent':self.hunt_intent.summary(),'delivery_timer_rebases':self.delivery_timer_rebases,'escape_plan':self.escape_plan.summary() if self.escape_plan else {},'economy':self.economy.summary(self.world,self.clock) if self.economy else {},'farm_reason':self.farm_reason(),'npc_knowledge':self.npc_knowledge.summary(self.world.map,self.world.own.position) if self.npc_knowledge else {},'combat_skills':self.combat_skills.summary() if self.combat_skills else {},'combat_safety':{'zone_revision':getattr(self.nav,'combat_zone_revision','unknown'),'protected_fights_stopped':self.protected_fights_stopped,'protected_target_checks':self.protected_target_checks,'last_protected_target':self.last_protected_target,'immune_fights_released':self.immune_fights_released,'own_position_allows_combat':self.combat_allowed(self.world.own.position) if self.world.own else None},'portal_shortcut':self.shortcut.summary() if self.shortcut else {},'offmesh_recovery':{'reason':self.offmesh_reason,'route':list(self.offmesh_route),'retry_in_seconds':max(0,self.offmesh_next-self.clock),'rejected_steps':len(self.offmesh_blocked)},'mob_knowledge':self.mob_knowledge.summary(self.world.map,self.world.own.position,self.world.own.values.get(LV,1)) if self.mob_knowledge else {},'tactic':self.tactic,'activity':self.activity.summary(),'stuck_return':self.stuck_return.summary(),'offmesh_recovery_requests':self.offmesh_requests,'schedule':self.tactic_schedule.summary() if self.tactic_schedule else None,'state': self.mode,'state_seconds':max(0,self.clock-self.mode_since),
+        return {'fleet_knowledge':self.bot_directory.knowledge_summary(self.clock) if self.bot_directory else {},'cheap_confirmed_walk_ticks':self.walk_decisions.skips,'hunt_intent':self.hunt_intent.summary(),'delivery_timer_rebases':self.delivery_timer_rebases,'escape_plan':self.escape_plan.summary() if self.escape_plan else {},'economy':self.economy.summary(self.world,self.clock) if self.economy else {},'farm_reason':self.farm_reason(),'npc_knowledge':self.npc_knowledge.summary(self.world.map,self.world.own.position) if self.npc_knowledge else {},'combat_skills':self.combat_skills.summary() if self.combat_skills else {},'combat_safety':{'zone_revision':getattr(self.nav,'combat_zone_revision','unknown'),'protected_fights_stopped':self.protected_fights_stopped,'protected_target_checks':self.protected_target_checks,'last_protected_target':self.last_protected_target,'immune_fights_released':self.immune_fights_released,'own_position_allows_combat':self.combat_allowed(self.world.own.position) if self.world.own else None},'portal_shortcut':self.shortcut.summary() if self.shortcut else {},'offmesh_recovery':{'reason':self.offmesh_reason,'route':list(self.offmesh_route),'retry_in_seconds':max(0,self.offmesh_next-self.clock),'rejected_steps':len(self.offmesh_blocked)},'mob_knowledge':self.mob_knowledge.summary(self.world.map,self.world.own.position,self.world.own.values.get(LV,1)) if self.mob_knowledge else {},'tactic':self.tactic,'activity':self.activity.summary(),'stuck_return':self.stuck_return.summary(),'offmesh_recovery_requests':self.offmesh_requests,'schedule':self.tactic_schedule.summary() if self.tactic_schedule else None,'state': self.mode,'state_seconds':max(0,self.clock-self.mode_since),
                 'combat_reaction':{'confirmed_cast_followups':self.cast_followups,'last_cast_finish_to_next_request_seconds':self.last_cast_followup_seconds,'maximum_cast_finish_to_next_request_seconds':self.max_cast_followup_seconds,'clock_origin':'own source stop decoded, not server hit time'},'action_stop_reasons':dict(self.action_stop_reasons),'movement_ack_waits':getattr(self,'movement_ack_waits',0),'camp_errands_deferred':getattr(self,'camp_errands_deferred',0),'camp_selection_cache_hits':getattr(self,'camp_cache_hits',0),'empty_camps_shared':getattr(self,'empty_camp_observations',0),'background_planning_task':self.background_task,'quest_combat_priority':self.quest_combat_ready,'movement_obstacles':{'unexpected_stops':self.blocked_move_stops,'accepted_routes_without_native_progress':self.native_move_stalls,'last_step':self.last_blocked_step},'retreat':{'active':self.resting,'goal_cm':self.retreat_goal,'replans_after_stop':self.retreat_replans},'inventory_blocker':self.inventory_blocker,'farm_plan':{'target':self.target_explanation(),'character_level':self.world.own.values.get(LV),'models':sorted(self.planned_models()),'replans':self.farm_plan_changes},
                 'hunting_learning':self.learning.summary(),'hunting_coordinates':self.hunting_coordinates(),
                 'movement_ack':{'requested_packet':self.move_packet,'native_packet':self.world.move_packet_number,
@@ -2512,6 +2532,7 @@ def _hunt_steps(client, seconds, stop, report, navigation, tell, bot_name, chat_
     from coordination import TacticSchedule
     policy.tactic_schedule=TacticSchedule(tactic,bot_name)
     policy.coordination=getattr(navigation,'coordination',None)
+    policy.bot_directory=getattr(navigation,'directory',None)
     policy.mob_knowledge=getattr(navigation,'mob_knowledge',None)
     policy.learning.catalog=policy.mob_knowledge
     observations=getattr(navigation,'hunt_observations',None)
@@ -2710,6 +2731,9 @@ def _hunt_steps(client, seconds, stop, report, navigation, tell, bot_name, chat_
             policy.economy.cycle=None
             policy.crafting=Crafting(world,catalog,policy.mechanics,life,policy.economy,client.wire.send,bot_name)
             if policy.economy.economic_role!='gem_seller' and policy.crafting.is_specialist:policy.economy.economic_role='crafter'
+            if bot_index:
+                from step_forge import StepForge
+                policy.crafting.step=StepForge(policy.crafting,Path(__file__).resolve().parents[1]/'data'/f'forge-inventory-{bot_index:03d}.json')
             policy.town.crafting=policy.crafting
             from xp_boosters import XPBoosters
             policy.xp_boosters=XPBoosters(world,life,policy.economy);policy.town.xp_boosters=policy.xp_boosters
@@ -3103,7 +3127,7 @@ def _hunt_steps(client, seconds, stop, report, navigation, tell, bot_name, chat_
                 # Under contention a decision can exceed its normal interval.
                 # Start the idle wait at completion, avoiding a permanently
                 # overdue timer. New combat/ack frames still wake immediately.
-                next_think=time.monotonic()+policy.decision_interval(bot_index,network_pump)
+                next_think=time.monotonic()+policy.decision_interval(bot_index,network_pump,time.monotonic())
             if now>=next_snapshot:
                 snapshot_wall=time.monotonic();snapshot_cpu=time.thread_time()
                 snapshot(now)
@@ -3113,6 +3137,8 @@ def _hunt_steps(client, seconds, stop, report, navigation, tell, bot_name, chat_
             if time.monotonic()-client.wire.last_send > 2:
                 client.wire.heartbeat()
     finally:
+        graph=getattr(getattr(policy.hunt_travel,'regions',None),'hunt_itinerary',None)
+        if graph and hasattr(graph,'release'):graph.release(policy.hunt_travel.name)
         if network_pump:
             network_pump.close();report.result['network_pump']=network_pump.summary()
         if 'think_stats' in locals():
