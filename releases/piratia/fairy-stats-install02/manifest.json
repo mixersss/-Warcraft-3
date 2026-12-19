@@ -1,0 +1,46 @@
+{
+  "artifact": "PKO-Fairy-Stats-Install02.zip",
+  "bytes": 33706,
+  "sha256": "716acf51a42edc8e3f624fe281d553903f33612033233689e68b4d435216db92",
+  "verification": {
+    "lua_version": "5.0",
+    "assertions": 6312,
+    "api_simulated": true,
+    "native_windows_test_run": false,
+    "resource_files_compared": 514,
+    "changed_files": [
+      "script/MisScript/NpcScript01.lua"
+    ],
+    "full_copy_syntax_passed": true,
+    "source_untouched": true,
+    "rollback_and_refusal_tests_passed": true,
+    "game_server_unchanged": true,
+    "game_server_sha256": "f60aa51c8a8d08ee097bc4a6003b5a07dd97f6dc5d6ea8ae4c8425fa3660f6c5",
+    "bot_sources_changed": false,
+    "database_changed": false,
+    "food_purchase_and_sale_in_dot_bots_changed": false,
+    "single_fairy_ownership_limit_implemented": false,
+    "bank_cleanup_implemented": false,
+    "standard_slots_tested": 48,
+    "expanded_slot_tested": 255,
+    "simulated_characters": 600,
+    "format": "Install02: same Lua payload; allow reviewed legacy Owner56 coral timer",
+    "direct_installer_logic_tested": true,
+    "windows_file_dialog_tested": false,
+    "rollback_exact_bytes_tested": true,
+    "refuses_changed_source_functions": true,
+    "lua_payload_unchanged_from_test01": true,
+    "legacy_coral_ids": [
+      817,
+      867,
+      635
+    ],
+    "legacy_coral_timer_sha256": "b3847d8f6d983579c55aecff60fb8e4a82daadbcf8b21ca59efbbdcae0bef305",
+    "legacy_coral_lua_compatibility_verified": true,
+    "live_coral_gameplay_verified": false,
+    "coral_compatibility_assertions": 6339,
+    "legacy_coral_installer_integration_passed": true,
+    "unknown_legacy_timer_refused": true,
+    "legacy_coral_source_bytes_preserved": true
+  }
+}
