@@ -1,0 +1,50 @@
+{
+  "artifact": "PKO-Fairy-Stats-Install03.zip",
+  "bytes": 40308,
+  "sha256": "2eba30326310053a745b72a044a9720fc022a9712974ffde9bc8bbdcc3e6e92a",
+  "verification": {
+    "format": "Install03 unified server policy; known Install01/02 upgrade supported",
+    "lua_version": "5.0",
+    "assertions": 6801,
+    "api_simulated": true,
+    "native_windows_test_run": false,
+    "windows_file_dialog_tested": false,
+    "live_client_appearance_verified": false,
+    "live_hits_per_second_measured": false,
+    "live_client_stat_allocation_200_verified": false,
+    "changed_server_resource_files": [
+      "script/MisScript/NpcScript01.lua"
+    ],
+    "base_stat_cap": 200,
+    "base_agi_attack_rate_cap_300_removed": true,
+    "attack_interval_native_attribute": 42,
+    "attack_interval_minimum_ms": 1,
+    "literally_unbounded_attack_frequency": false,
+    "class_coefficients_and_real_extended_formulas_tested": true,
+    "virtual_fairy_appearance_implemented": true,
+    "appearance_opcode": 547,
+    "appearance_four_entry_byte_serialization_tested": true,
+    "all_48_bag_slots_and_expanded_slot_255_tested": true,
+    "no_inventory_movement_for_appearance": true,
+    "legacy_coral_ids": [
+      817,
+      867,
+      635
+    ],
+    "legacy_coral_compatibility_tested": true,
+    "direct_installer_logic_tested": true,
+    "upgrade_existing_install01_02_tested": true,
+    "later_edits_protected": true,
+    "rollback_exact_bytes_tested": true,
+    "full_combined_npc_lua50_syntax_passed": true,
+    "game_server_unchanged": true,
+    "game_server_sha256": "f60aa51c8a8d08ee097bc4a6003b5a07dd97f6dc5d6ea8ae4c8425fa3660f6c5",
+    "policy_sha256": "9e710bbefd9ebb073eecd9da3d6dcad7671e8f842d0d5a3cf3366ce8b416a512",
+    "bot_sources_changed": false,
+    "client_files_changed": false,
+    "database_changed": false,
+    "food_purchase_and_sale_in_dot_bots_changed": false,
+    "single_fairy_ownership_limit_implemented": false,
+    "bank_cleanup_implemented": false
+  }
+}
