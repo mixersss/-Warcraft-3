@@ -1,0 +1,34 @@
+{
+  "artifact": "PKO-Fairy-Stats-Install01.zip",
+  "bytes": 28179,
+  "sha256": "ae7ce3ee6479a818de8497affadda8eaaed7943e6ac7c3db6f13c94b8f181730",
+  "verification": {
+    "lua_version": "5.0",
+    "assertions": 6312,
+    "api_simulated": true,
+    "native_windows_test_run": false,
+    "resource_files_compared": 514,
+    "changed_files": [
+      "script/MisScript/NpcScript01.lua"
+    ],
+    "full_copy_syntax_passed": true,
+    "source_untouched": true,
+    "rollback_and_refusal_tests_passed": true,
+    "game_server_unchanged": true,
+    "game_server_sha256": "f60aa51c8a8d08ee097bc4a6003b5a07dd97f6dc5d6ea8ae4c8425fa3660f6c5",
+    "bot_sources_changed": false,
+    "database_changed": false,
+    "food_purchase_and_sale_in_dot_bots_changed": false,
+    "single_fairy_ownership_limit_implemented": false,
+    "bank_cleanup_implemented": false,
+    "standard_slots_tested": 48,
+    "expanded_slot_tested": 255,
+    "simulated_characters": 600,
+    "format": "direct installer requested by owner; same Lua payload as Test01",
+    "direct_installer_logic_tested": true,
+    "windows_file_dialog_tested": false,
+    "rollback_exact_bytes_tested": true,
+    "refuses_changed_source_functions": true,
+    "lua_payload_unchanged_from_test01": true
+  }
+}
