@@ -1,0 +1,27 @@
+{
+  "release": "Economy Stats Install06-Fix01",
+  "upgrade_from": "Install05",
+  "native_fruit_drop": true,
+  "native_original_exe_drop_path_inspected": true,
+  "fruit_roll_percent": 3,
+  "duplicate_legacy_fruit_roll_removed": true,
+  "file_copy_monster_definitions": 608,
+  "lua50_assertions": 8345,
+  "upgrade_preview_repeat_restore_failure_rollback": true,
+  "server_only": true,
+  "client_changed": false,
+  "bot_source_assets_data_changed": false,
+  "item_info_changed": false,
+  "database_changed": false,
+  "game_server_executable_changed": false,
+  "live_gameplay_verified": false,
+  "generic_old_ground_helper_error_cause_proven": false,
+  "policy_sha256": "130417cbc3e7e5f67cfbe719b23e413f784fd419e30ffb9a557e44b871d12ba9",
+  "empty_binary_encodings": [
+    "ten zero pairs",
+    "zero pair followed by nine minus-one sentinel pairs"
+  ],
+  "actual_uploaded_monster_records_verified": 608,
+  "nonempty_and_malformed_tables_still_refused": true,
+  "lua_payload_unchanged_from_install06": true
+}
