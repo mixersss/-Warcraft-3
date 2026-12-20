@@ -1,0 +1,17 @@
+{
+  "release": "ItemLoaderFix01",
+  "actual_source_txt_sha256": "4972a715d3769edcf43b3c807ff6ae9dc9ca791e19db50623059960613451742",
+  "first_invalid_id": 6400,
+  "first_invalid_line": 5208,
+  "quarantined_rows": 78,
+  "valid_unique_ids": 5236,
+  "valid_row_bytes_preserved": true,
+  "native_frontend_failure_reproduced": true,
+  "private_copy_prepare_finalize_restore_failure_tests_passed": true,
+  "native_memory_binary_comparison_tested_with_simulated_memory": true,
+  "native_reader_previously_confirmed_by_owner_live_report": true,
+  "this_repair_live_run_performed_here": false,
+  "process_memory_write": false,
+  "client_bot_lua_database_changes": false,
+  "native_post_start_verification_required": true
+}
