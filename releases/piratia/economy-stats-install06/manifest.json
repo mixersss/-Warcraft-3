@@ -1,0 +1,40 @@
+{
+  "artifact": "PKO-Economy-Stats-Install06.zip",
+  "bytes": 30767,
+  "sha256": "dc229e7bbf656143f0e07bd5e65f018ec0c1167ed8abbfac95967d6bca2efbfa",
+  "verification": {
+    "release": "Economy Stats Install06",
+    "upgrade_from": "Install05",
+    "native_fruit_drop": true,
+    "native_original_exe_drop_path_inspected": true,
+    "fruit_roll_percent": 3,
+    "duplicate_legacy_fruit_roll_removed": true,
+    "file_copy_monster_definitions": 608,
+    "lua50_assertions": 8345,
+    "upgrade_preview_repeat_restore_failure_rollback": true,
+    "server_only": true,
+    "client_changed": false,
+    "bot_source_assets_data_changed": false,
+    "item_info_changed": false,
+    "database_changed": false,
+    "game_server_executable_changed": false,
+    "live_gameplay_verified": false,
+    "generic_old_ground_helper_error_cause_proven": false,
+    "policy_sha256": "130417cbc3e7e5f67cfbe719b23e413f784fd419e30ffb9a557e44b871d12ba9"
+  },
+  "source_files": [
+    "INSTALL.cmd",
+    "PREVIEW.cmd",
+    "README-RU.md",
+    "RESTORE.cmd",
+    "TECHNICAL-NOTES.md",
+    "fairy_policy.lua",
+    "install.py",
+    "monster_tables.py",
+    "tests/check.py",
+    "tests/legacy_corals.lua",
+    "tests/legacy_native_trade.lua",
+    "tests/policy_cases.lua",
+    "verification.json"
+  ]
+}
