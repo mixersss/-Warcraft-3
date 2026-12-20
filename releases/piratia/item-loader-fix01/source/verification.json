@@ -1,5 +1,5 @@
 {
-  "release": "ItemLoaderFix01",
+  "release": "ItemLoaderFix01 with policy07",
   "actual_source_txt_sha256": "4972a715d3769edcf43b3c807ff6ae9dc9ca791e19db50623059960613451742",
   "first_invalid_id": 6400,
   "first_invalid_line": 5208,
@@ -12,6 +12,16 @@
   "native_reader_previously_confirmed_by_owner_live_report": true,
   "this_repair_live_run_performed_here": false,
   "process_memory_write": false,
-  "client_bot_lua_database_changes": false,
+  "client_changed": false,
+  "bot_code_and_data_changed": false,
+  "database_changed": false,
+  "owned_lua_policy_updated": true,
+  "policy_sha256": "e3a0dbf8b39525c5a72a9391994fd5796ea73c24b85db65cc2240a351d7a4e7a",
+  "lua50_assertions": 8395,
+  "ap_regular": 5,
+  "ap_after60": 7,
+  "ap_tenth_level_total": 15,
+  "fruit_roll_percent": 8,
+  "gem_roll_percent": 3,
   "native_post_start_verification_required": true
 }

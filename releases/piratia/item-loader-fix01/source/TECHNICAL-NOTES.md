@@ -5,7 +5,8 @@ each, no overlong2048-byte rows and no inline comment truncation. First
 out-of-range ID6400 is line5208. The78 out-of-range IDs precede fruits4283..4287
 at lines5324..5328. Removing only those78 lines leaves5248 numeric rows,
 5236 unique legal IDs; duplicate-ID order is preserved (the native reader
-uses the last definition). No valid row bytes or Lua functions are rewritten.
+uses the last definition). No valid TXT row bytes are rewritten. The known owned Lua policy is separately
+upgraded from version6 to7, preserving every byte outside its marker block.
 
 Actual live report: three pinned GameServers,179samples each, controls1847/860
 loaded, all five fruit bExist flags zero; client fruit count5/5; server pool
@@ -38,3 +39,14 @@ owner's LiveCheck01 run; the full repair/verification workflow still needs
 its first owner-side application. Artificial snapshots test finalization;
 they are not reported as a live native compiler run. No private inputs,
 logs, executable files or raw tables are distributed in this release.
+
+
+Requested policy change in the same update: AP5 per ordinary level before60,
+AP7 after60, totalAP15 on every10th level; TP remains2 plus previous bonuses.
+No retroactive AP/TP changes or SQL updates. One native random fruit roll8%,
+independent of the unchanged gem3% roll; no duplicated corpse-helper fruit roll.
+Only policy version/log, AP formula/milestone and native fruit threshold changed.
+8395 Lua5.0 assertions pass with simulated native APIs, including cumulative
+AP671 from levels2..100 starting at4, all five fruit selectors, eight successful
+outcomes per100, unchanged original functions/fairy/corals/shop/native trade.
+These are not a live Windows drop or level-up demonstration.

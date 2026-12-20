@@ -4,6 +4,10 @@ from pathlib import Path
 from core import SCHEMAS,FRUITS,catalogue,read,u32
 ROOT=Path(__file__).resolve().parent
 SOURCE_SHA='4972a715d3769edcf43b3c807ff6ae9dc9ca791e19db50623059960613451742'
+POLICY_SHA='e3a0dbf8b39525c5a72a9391994fd5796ea73c24b85db65cc2240a351d7a4e7a'
+OLD_POLICY_SHA='130417cbc3e7e5f67cfbe719b23e413f784fd419e30ffb9a557e44b871d12ba9'
+BEGIN=b'\n-- BEGIN OWNER_FAIRY_POLICY_01\n';END=b'\n-- END OWNER_FAIRY_POLICY_01\n'
+NPC=Path('script/MisScript/NpcScript01.lua')
 RECEIPT='owner-item-loader-fix01.json'
 REMOVED_IDS=set(range(6400,6408))|set(range(6410,6440))|set(range(6450,6490))
 def sha(b):return hashlib.sha256(b).hexdigest()
@@ -60,7 +64,14 @@ def prepare(exe,preview=False):
   if sha(text.read_bytes())!=r['fixed_text_sha256']:raise ValueError('TXT was edited after repair')
   return r
  text=find(resource,'ItemInfo.txt');binary=find(resource,'ItemInfo.bin');ledgerpath=resource/'owner-city-shops-v2.json'
- before={p:p.read_bytes() for p in (text,binary,ledgerpath)};fixed,quarantine,analysis=normalize(before[text]);ledger=json.loads(before[ledgerpath])
+ before={p:p.read_bytes() for p in (text,binary,ledgerpath,resource/NPC)};fixed,quarantine,analysis=normalize(before[text]);ledger=json.loads(before[ledgerpath])
+ source=before[resource/NPC]
+ if source.count(BEGIN)!=1 or source.count(END)!=1:raise ValueError('Unknown existing owned policy markers')
+ start=source.index(BEGIN)+len(BEGIN);end=source.index(END,start)
+ if sha(source[start:end])!=OLD_POLICY_SHA:raise ValueError('Current policy is not the known Install06; no replacement')
+ payload=(ROOT/'fairy_policy.lua').read_bytes()
+ if sha(payload)!=POLICY_SHA:raise ValueError('New policy differs from verified release')
+ newnpc=source[:start]+payload+source[end:]
  rawbin=before[binary]
  if len(rawbin)<4 or struct.unpack_from('<I',rawbin)[0]!=868 or (len(rawbin)-4)%868:raise ValueError('Unknown existing item BIN format')
  fruit_rows={struct.unpack_from('<I',rawbin,o+100)[0]:rawbin[o:o+868] for o in range(4,len(rawbin),868) if struct.unpack_from('<I',rawbin,o+100)[0] in FRUITS}
@@ -86,16 +97,19 @@ def prepare(exe,preview=False):
  sidecar=backup/'unsupported-ids-not-loaded.txt';sidecar.write_bytes(quarantine)
  if sidecar.read_bytes()!=quarantine:raise ValueError('Quarantine backup verification failed')
  hashes[keys[text]]=sha(fixed)
- ledger['owner_item_loader_fix01']={'phase':'prepared','original_txt_sha256':SOURCE_SHA,'fixed_txt_sha256':sha(fixed),'quarantined_ids':analysis['quarantined_ids']}
+ npc_keys=[name for name in hashes if name.casefold()==NPC.as_posix().casefold()]
+ if len(npc_keys)!=1:raise ValueError('Missing/ambiguous NPC policy in shop proof')
+ hashes[npc_keys[0]]=sha(newnpc)
+ ledger['owner_item_loader_fix01']={'phase':'prepared','original_txt_sha256':SOURCE_SHA,'fixed_txt_sha256':sha(fixed),'quarantined_ids':analysis['quarantined_ids'],'ap_before60':5,'ap_after60':7,'ap_tenth_level_total':15,'fruit_roll_percent':8}
  prepared_ledger=encode(ledger)
  r={'schema':1,'phase':'prepared','resource':str(resource),'exe':str(exe),'text_name':text.name,'binary_name':binary.name,'ledger_name':ledgerpath.name,
-    'fixed_text_sha256':sha(fixed),'prepared_ledger_sha256':sha(prepared_ledger),'binary_proof_key':keys[binary],'analysis':analysis,'files':files,'backup':backup.name,'native_verification_required':True}
+    'fixed_text_sha256':sha(fixed),'prepared_ledger_sha256':sha(prepared_ledger),'policy_sha256':sha(payload),'policy_file_sha256':sha(newnpc),'binary_proof_key':keys[binary],'analysis':analysis,'files':files,'backup':backup.name,'native_verification_required':True}
  written=[]
  try:
   stopped()
   for p,b in {**checked,**before}.items():
    if p.read_bytes()!=b:raise ValueError('File changed during preparation')
-  atomic(text,fixed);written.append(text);atomic(ledgerpath,prepared_ledger);written.append(ledgerpath);atomic(receipt,encode(r))
+  atomic(text,fixed);written.append(text);atomic(resource/NPC,newnpc);written.append(resource/NPC);atomic(ledgerpath,prepared_ledger);written.append(ledgerpath);atomic(receipt,encode(r))
  except BaseException:
   for p in reversed(written):atomic(p,before[p])
   raise
@@ -123,7 +137,7 @@ def native_binary_matches(mem,base,binary,expected_ids):
 def finalize(resource,r,binary,proof):
  text=safe(resource,r['text_name']);binpath=safe(resource,r['binary_name']);ledgerpath=safe(resource,r['ledger_name'])
  if not proof.get('native_bin_matches_memory') or proof.get('fruit_count')!=5 or proof.get('verified_rows')!=r['analysis']['valid_unique_ids']:raise ValueError('Native verification has not succeeded')
- if sha(text.read_bytes())!=r['fixed_text_sha256'] or binpath.read_bytes()!=binary:raise ValueError('Catalogue changed during native verification')
+ if sha(text.read_bytes())!=r['fixed_text_sha256'] or binpath.read_bytes()!=binary or sha((resource/NPC).read_bytes())!=r['policy_file_sha256']:raise ValueError('Catalogue/policy changed during native verification')
  current_ledger=ledgerpath.read_bytes()
  if sha(current_ledger)!=r['prepared_ledger_sha256']:raise ValueError('Shop proof changed during verification')
  ledger=json.loads(current_ledger);ledger['installed_sha256'][r['binary_proof_key']]=sha(binary);ledger['owner_item_loader_fix01']['phase']='verified';newledger=encode(ledger)
@@ -138,7 +152,10 @@ def verify_live(exe,seconds=240):
  from windows_reader import Process,processes
  exe=exe.resolve();resource=exe.parent/'resource';receipt=resource/RECEIPT;r=json.loads(receipt.read_bytes())
  if Path(r['resource']).resolve()!=resource:raise ValueError('Receipt server differs')
- if r['phase']=='verified':return {'phase':'verified','already_repaired':True,'native_proof':r.get('native_proof')}
+ if r['phase']=='verified':
+  for row in r['files']:
+   if sha(safe(resource,row['name']).read_bytes())!=row['after']:raise ValueError('Repaired file was later edited: '+row['name'])
+  return {'phase':'verified','already_repaired':True,'native_proof':r.get('native_proof')}
  print('TXT repaired. START ALL GAMESERVERS NOW; keep this window open.')
  print('Waiting for loaded fruits5/5 and native BIN verification...')
  started=time.monotonic();stable_since=started;last_pids=set();last_error='No matching GameServer processes yet';last_status=0;last_file=None;stable_file=0
@@ -181,7 +198,7 @@ def restore(exe):
   p=safe(resource,row['name']);old[p]=safe(resource,row['backup']).read_bytes();current[p]=p.read_bytes()
   expected=row.get('after')
   if expected is None:
-   expected=r['fixed_text_sha256'] if row['name']==r['text_name'] else r['prepared_ledger_sha256'] if row['name']==r['ledger_name'] else row['before']
+   expected=r['fixed_text_sha256'] if row['name']==r['text_name'] else r['prepared_ledger_sha256'] if row['name']==r['ledger_name'] else r['policy_file_sha256'] if row['name']==NPC.as_posix() else row['before']
   if sha(old[p])!=row['before'] or sha(current[p])!=expected:raise ValueError('Later changes or unfinished native rebuild; verify first: '+str(p))
  written=[]
  try:

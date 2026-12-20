@@ -3,7 +3,7 @@ import sys,struct,json,tempfile,shutil
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import repair as r
-source,exe_source=map(Path,sys.argv[1:]);raw=source.read_bytes();fixed,quarantine,a=r.normalize(raw)
+source,exe_source,old_policy=map(Path,sys.argv[1:]);raw=source.read_bytes();fixed,quarantine,a=r.normalize(raw)
 assert a['first_native_stop']=={'line':5208,'id':6400};assert len(a['quarantined_ids'])==78;assert a['valid_unique_ids']==5236
 assert b''.join(line for line in raw.splitlines(keepends=True) if not(line.split(b'\t')[0].strip().isdigit() and int(line.split(b'\t')[0])>=6000))==fixed
 assert b''.join(line for line in raw.splitlines(keepends=True) if line.split(b'\t')[0].strip().isdigit() and int(line.split(b'\t')[0])>=6000)==quarantine
@@ -40,11 +40,11 @@ except ValueError:pass
 else:raise AssertionError('Changed native output accepted')
 print('PASS: complete5236-row native BIN/RAM agreement required; altered BIN refused')
 def fixture(root):
- exe=root/'GameServer.exe';shutil.copy2(exe_source,exe);resource=root/'resource';resource.mkdir();(resource/'ItemInfo.txt').write_bytes(raw);(resource/'ItemInfo.bin').write_bytes(binary(r.FRUITS));(resource/'keep.lua').write_bytes(b'preserve Dot and server scripts')
- ledger={'installed_sha256':{n:r.sha((resource/n).read_bytes()) for n in ('ItemInfo.txt','ItemInfo.bin','keep.lua')}};(resource/'owner-city-shops-v2.json').write_bytes(r.encode(ledger));return exe,resource
+ exe=root/'GameServer.exe';shutil.copy2(exe_source,exe);resource=root/'resource';resource.mkdir();(resource/'ItemInfo.txt').write_bytes(raw);(resource/'ItemInfo.bin').write_bytes(binary(r.FRUITS));(resource/'keep.lua').write_bytes(b'preserve Dot and server scripts');npc=resource/r.NPC;npc.parent.mkdir(parents=True);npc.write_bytes(b'-- preserve external prefix\n'+r.BEGIN+old_policy.read_bytes()+r.END+b'-- preserve external suffix\n')
+ ledger={'installed_sha256':{n:r.sha((resource/n).read_bytes()) for n in ('ItemInfo.txt','ItemInfo.bin','keep.lua',r.NPC.as_posix())}};(resource/'owner-city-shops-v2.json').write_bytes(r.encode(ledger));return exe,resource
 with tempfile.TemporaryDirectory() as tmp:
- root=Path(tmp);exe,resource=fixture(root);before={p.name:p.read_bytes() for p in resource.iterdir()}
- assert r.prepare(exe,True)['no_files_changed'];assert {p.name:p.read_bytes() for p in resource.iterdir()}==before
+ root=Path(tmp);exe,resource=fixture(root);before={p.relative_to(resource).as_posix():p.read_bytes() for p in resource.rglob('*') if p.is_file() and not any('backup-' in q for q in p.parts)}
+ assert r.prepare(exe,True)['no_files_changed'];assert {p.relative_to(resource).as_posix():p.read_bytes() for p in resource.rglob('*') if p.is_file() and not any('backup-' in q for q in p.parts)}==before
  prepared=r.prepare(exe);assert prepared['phase']=='prepared';assert (resource/'ItemInfo.txt').read_bytes()==fixed;assert (resource/'ItemInfo.bin').read_bytes()==before['ItemInfo.bin'];assert (resource/'keep.lua').read_bytes()==before['keep.lua']
  assert r.prepare(exe)['phase']=='prepared'
  # Native regeneration is simulated here; real verification is in Windows.
@@ -55,10 +55,10 @@ with tempfile.TemporaryDirectory() as tmp:
  assert r.restore(exe)['restored'];assert all((resource/name).read_bytes()==b for name,b in before.items())
  print('PASS: preview no writes; prepare preserves BIN/scripts; resumed prepare; verified native fingerprint update; exact rollback')
 with tempfile.TemporaryDirectory() as tmp:
- exe,resource=fixture(Path(tmp));before={p.name:p.read_bytes() for p in resource.iterdir()};original=r.atomic;calls=[0]
+ exe,resource=fixture(Path(tmp));before={p.relative_to(resource).as_posix():p.read_bytes() for p in resource.rglob('*') if p.is_file() and not any('backup-' in q for q in p.parts)};original=r.atomic;calls=[0]
  def fail(path,data):
   calls[0]+=1
-  if calls[0]==2:raise OSError('injected disk error')
+  if calls[0]==3:raise OSError('injected disk error')
   return original(path,data)
  r.atomic=fail
  try:r.prepare(exe)
