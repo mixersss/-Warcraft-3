@@ -1,0 +1,20 @@
+{
+  "release": "Economy Stats Install05",
+  "native_identity_regression": {
+    "old_submitted_bin_missing_fruits": true,
+    "new_nID_100_resolves_five_fruits": true,
+    "apple_1847_preserved": true,
+    "all_other_bytes_except_armour_prices_preserved": true
+  },
+  "chest_gloves_boots": 38,
+  "new_merchant_offers": 28,
+  "lua50_assertions": 7318,
+  "independent_fruit_roll_percent": 3,
+  "file_copy_upgrade_restore_failure_rollback": true,
+  "secondary_client_repeat": true,
+  "bot_source_changed": false,
+  "database_changed": false,
+  "game_server_executable_changed": false,
+  "live_gameplay_verified": false,
+  "policy_sha256": "6aa77e7c525216863736f6b7cee40f940f6e4aca1e5a3731fd91aa888d207221"
+}
