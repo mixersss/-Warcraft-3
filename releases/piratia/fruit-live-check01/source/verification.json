@@ -1,0 +1,13 @@
+{
+  "tool": "FruitLiveCheck01",
+  "purpose": "Read-only loaded item catalogues and live ground pool diagnostics",
+  "tests_passed": 10,
+  "windows_api_executed_here": false,
+  "native_layouts_checked_in_supplied_executables": true,
+  "process_access_mask": "0x410",
+  "process_memory_write": false,
+  "debug_attach": false,
+  "server_client_bot_database_files_changed": false,
+  "executable_hashes_pinned": true,
+  "private_reports_bundled": false
+}
